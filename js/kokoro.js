@@ -44,8 +44,13 @@ export function onStatus(f) { listeners.add(f); return () => listeners.delete(f)
 const cfg = () => store.get('settings', {});
 export const enabled = () => cfg().engine === 'kokoro' && !!store.get('kokoro', {}).downloaded;
 export const voiceId = () => VOICES[cfg().kvoice] || 'af_heart';
-const speed = () => Math.max(0.7, Math.min(1.4, (cfg().rate || 0.85) / 0.85));
-const key = (text, v) => 'k:' + (v || voiceId()) + ':' + speed().toFixed(2) + ':' + text.trim().toLowerCase();
+const speed = () => Math.max(0.6, Math.min(1.6, (cfg().rate || 0.85) / 0.85));
+// Kokoro has no pitch setting. Pitch = play the clip faster or slower (higher or lower), and make the clip
+// at a matching opposite speed, so the speech speed stays what the speed slider says.
+export const pitch = () => Math.max(0.7, Math.min(1.4, cfg().pitch || 1));
+const makeSpeed = () => Math.max(0.5, Math.min(2, speed() / pitch()));
+const prefix = (v) => 'k:' + (v || voiceId()) + ':' + speed().toFixed(2) + ':' + pitch().toFixed(2) + ':';
+const key = (text, v) => prefix(v) + text.trim().toLowerCase();
 
 export function load(show) {
   if (ready) return Promise.resolve(true);
@@ -60,7 +65,7 @@ export function load(show) {
 
 async function render(text, v) {
   await load();
-  const r = await call('gen', { text, voice: v || voiceId(), speed: speed() });
+  const r = await call('gen', { text, voice: v || voiceId(), speed: makeSpeed() });
   await audio.put(key(text, v), r.blob);
   return r.blob;
 }
@@ -96,7 +101,7 @@ function playBuf(b) {
   const c = audioCtx(); if (!c) return false;
   if (c.state !== 'running') c.resume().catch(() => {});
   stopNow();
-  src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start();
+  src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch(); src.connect(c.destination); src.start();
   return true;
 }
 const making = new Set();
@@ -125,7 +130,8 @@ export function sayParts(parts) {
   if (c.state !== 'running') c.resume().catch(() => {});
   stopNow();
   let t = c.currentTime + 0.01; const srcs = [];
-  bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration + 0.06; });
+  const pr = pitch();
+  bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pr; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration / pr + 0.06; });
   src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
   return true;
 }
@@ -148,6 +154,8 @@ export function prepare(words) {
   const list = Array.from(new Set(words.map((w) => (w || '').trim()).filter(Boolean)));
   preparing = (async () => {
     await load(true);
+    // clips made for another voice, speed or pitch are no longer used: free the space
+    try { const keep = prefix(); const all = await audio.all(); for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && k.indexOf(keep) !== 0) { await audio.del(k); bufs.delete(k); } } catch (e) {}
     emit({ phase: 'preparing', done: 0, total: list.length });
     let done = 0;
     for (const w of list) {

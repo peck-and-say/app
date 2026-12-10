@@ -17,6 +17,7 @@ class Component extends DCLogic {
       if(id){const v=(s.getVoices()||[]).find(x=>x.voiceURI===id);if(v){u.voice=v;u.lang=v.lang;}}
       s.speak(u);}catch(e){}
   }
+  kRemake(eng){clearTimeout(this._kp);if(eng!=='kokoro'||!store.get('kokoro',{}).downloaded)return;this._kp=setTimeout(()=>{if(this.props.onSet)this.props.onSet('kokoroPrepare',true);},1500);}
   init(key){const p=this.props||{};const m={theme:p.themeVal,font:p.fontVal,adv:p.advVal,pal:p.palVal};return m[key];}
   seg(key,opts,def){const st=this.state||{};const ini=this.init(key);const cur=st[key]!=null?st[key]:(ini!=null?ini:def);return opts.map(o=>({label:o[1],pressed:o[0]===cur?'true':'false',bg:o[0]===cur?'var(--ink)':'var(--card)',fg:o[0]===cur?'var(--inv)':'var(--ink)',pick:()=>{const p={};p[key]=o[0];this.setState(p);if(this.props.onSet)this.props.onSet(key,o[0]);}}));}
   renderVals() {
@@ -63,7 +64,7 @@ class Component extends DCLogic {
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
       sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone)KK.say(sample,KK.VOICES[kv]).then(ok=>{if(!ok)this.speak(sample);});else this.speak(sample);},
       rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
-      onRate:(e)=>this.setState({rate:parseFloat(e.target.value)}),onPitch:(e)=>this.setState({pitch:parseFloat(e.target.value)}),
+      onRate:(e)=>{this.setState({rate:parseFloat(e.target.value)});this.kRemake(eng);},onPitch:(e)=>{this.setState({pitch:parseFloat(e.target.value)});this.kRemake(eng);},
       voices:voices,noVoices:voices.length===0,voiceCount:voices.length+' English voices',
       segTheme:this.seg('theme',[['light','light'],['dark','dark'],['auto','match iPad']],'light'),
       segFont:this.seg('font',[['geo','geometric'],['round','rounded'],['friendly','friendly']],'geo'),
