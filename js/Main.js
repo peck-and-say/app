@@ -56,6 +56,7 @@ class Component extends DCLogic {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
     const t=THEMES[themeId]||THEMES.light;
+    try{const bg=themeId==='dark'?'#24314C':'#EEE7DC';if(document.body.style.background!==bg){document.documentElement.style.background=bg;document.body.style.background=bg;}}catch(e){}
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
     const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;

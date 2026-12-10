@@ -3,8 +3,16 @@ import Main from './Main.js';
 
 // The board is designed at 1133x744, the iPad mini's landscape size. Scale to fit anything else.
 const stage = document.getElementById('stage');
+// iPadOS always shows the status bar (clock, battery) over home screen web apps.
+// Keep the board below it, and let the page color behind it match the theme.
+const probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden';
+document.body.appendChild(probe);
 function fit() {
-  const s = Math.min(window.innerWidth / 1133, window.innerHeight / 744);
+  const top = probe.getBoundingClientRect().height || 0;
+  const H = window.innerHeight - top;
+  const s = Math.min(window.innerWidth / 1133, H / 744);
+  stage.style.top = (top + H / 2) + 'px';
   stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
 }
 window.addEventListener('resize', fit);
