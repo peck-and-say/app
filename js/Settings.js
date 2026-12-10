@@ -72,7 +72,7 @@ class Component extends DCLogic {
       sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone){this.setState({saying:true});KK.say(sample,KK.VOICES[kv]).then(ok=>{this.setState({saying:false});if(!ok)window.alert('Kokoro could not say that just now. Try again, or switch to iPad voices.');});}else this.speak(fixWords(sample));},hearLabel:st.saying?'Making…':'Hear It',
       rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
       onRate:(e)=>{this.setState({rate:parseFloat(e.target.value)});this.kRemake(eng);},onPitch:(e)=>{this.setState({pitch:parseFloat(e.target.value)});this.kRemake(eng);},
-      voices:voices,noVoices:voices.length<=1,voiceCount:(voices.length-1)+' English voices',
+      kWarn:eng==='kokoro'&&kDone,voices:voices,noVoices:voices.length<=1,voiceCount:(voices.length-1)+' English voices',
       segTheme:this.seg('theme',[['light','Light'],['dark','Dark'],['auto','Match iPad']],'light'),
       segFont:this.seg('font',[['geo','Geometric'],['round','Rounded'],['friendly','Friendly']],'geo'),
       palSw:(()=>{const PS={tier:{light:{fill:{noun:'#E1E3E8',verb:'#CDEDC7',desc:'#CCE0F8',soc:'#E0D3F7',imp:'#F8CFCA',pron:'#F8E08C'},edge:{noun:'#7E8594',verb:'#3E9B4F',desc:'#3D7BD0',soc:'#8456D1',imp:'#CC4A42',pron:'#A27606'}},dark:{fill:{noun:'#596277',verb:'#2E7A47',desc:'#2F63B5',soc:'#6A44B5',imp:'#AE3A37',pron:'#D9A62A'},edge:{noun:'#9AA3B5',verb:'#6FD08A',desc:'#7FB1FF',soc:'#B794FF',imp:'#FF8A80',pron:'#FFE08A'}}},classic:{light:{fill:{noun:'#F3E3D3',verb:'#D3EDCB',desc:'#CFE1F8',soc:'#EED4EE',imp:'#F8CCC6',pron:'#FCE29A'}},dark:{fill:{noun:'#D2B9A2',verb:'#ABD3A0',desc:'#A6C2EA',soc:'#D6AEDC',imp:'#E6A096',pron:'#EBC970'}}}};const pid=(st.pal||this.init('pal')||'tier')==='classic'?'classic':'tier';const P=PS[pid][this.props.themeDark?'dark':'light'];return [['noun','things'],['verb','actions'],['desc','describing'],['soc','social'],['imp','important'],['pron','I want']].map(k=>({name:k[1],fill:P.fill[k[0]],ring:P.edge?('inset 0 0 0 2px '+P.edge[k[0]]):'inset 0 0 0 1px rgba(0,0,0,.08)'}));})(),
@@ -145,6 +145,7 @@ ${v.hearLabel}
 <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>Lower</span><span>Higher</span></div>
 </div>
 </div>
+${(v.kWarn)?html`<div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--soft); font-size: 14px; line-height: 1.4; color: var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="10" style="fill: none; stroke: currentColor; stroke-width: 2px"></circle><path d="M12 7v6M12 16.5v.5" style="fill: none; stroke: currentColor; stroke-width: 2.2px; stroke-linecap: round"></path></svg><span>With Kokoro, changing speed, pitch or voice remakes every card's sound. That takes a few minutes, with a progress screen. Cancel stops it, and a card that is still missing its new sound gets it the first time it's tapped.</span></div>`:null}
 ${(v.isNeural)?html`
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px">
 <div style="position: relative; padding: 12px 14px 12px 18px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; gap: 16px">
