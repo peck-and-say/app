@@ -21,7 +21,8 @@ fit();
 render(h(Main, {}), stage);
 
 // Kokoro: load every card's ready-made sound into memory now, so taps play instantly.
-import('./kokoro.js').then((k) => { if (k.enabled()) k.warm(); }).catch(() => {});
+// Also start the voice engine in the background, so a card without a sound yet can be made in about a second.
+import('./kokoro.js').then((k) => { if (k.enabled()) { k.warm(); setTimeout(() => k.load().catch(() => {}), 1500); } }).catch(() => {});
 
 // Ask Safari to keep our storage even when the iPad runs low on space.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

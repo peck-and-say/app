@@ -110,6 +110,13 @@ export function audioCtx() {
   }
   return actx;
 }
+// A fresh player, made inside a tap (iPadOS lets a player made during a touch start right away).
+export function resetCtx() {
+  try { if (actx && actx.state !== 'closed') actx.close().catch(() => {}); } catch (e) {}
+  actx = null; unlocked = false;
+  const c = audioCtx(); if (c) wake();
+  return c;
+}
 // iPadOS counts a finished touch (touchend / click) as permission, so listen for those too, and play one silent sample to unlock.
 let unlocked = false;
 const wake = () => {
