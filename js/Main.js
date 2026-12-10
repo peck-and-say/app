@@ -61,7 +61,7 @@ class Component extends DCLogic {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
     const t=THEMES[themeId]||THEMES.light;
-    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=t.bg;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',themeId==='dark'?'#1F2A42':'#EEE7DC');}}catch(e){}
+    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=themeId==='dark'?'#1F2A42':'#EEE7DC';const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',themeId==='dark'?'#1F2A42':'#EEE7DC');}}catch(e){}
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
     const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;
