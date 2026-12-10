@@ -3,6 +3,7 @@ import Icon from './Icon.js';
 import Settings from './Settings.js';
 import AddForm from './AddForm.js';
 import { attachDrag } from './drag.js';
+import { speakParts } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
 const STARTERS={iwant:1,isee:1,ihear:1,ifeel:1};
 const PAGES=[
@@ -146,7 +147,7 @@ class Component extends DCLogic {
       stripBg:speaking?t.stripSpeak:t.strip,
       stripRing:speaking?t.ringSpeak:t.stripShadow,
       sayStarter:()=>this.say(LABEL[starter]),
-      speak:()=>{const snd0=(this.state&&this.state.snd)||{};const w=this.cur().map(x=>snd0['say:'+x.id]||x.label).join(' ');this.say((LABEL[starter]+' '+w).trim());this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
+      speak:()=>{const snd0=(this.state&&this.state.snd)||{};speakParts([LABEL[starter]].concat(this.cur().map(x=>snd0['say:'+x.id]||x.label)));this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
       clear:()=>this.setState({strip:[]})
     };
   }

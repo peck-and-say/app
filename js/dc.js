@@ -66,6 +66,16 @@ export function speak(text, opt) {
   KK.stopNow();
   ipadSpeak(text, opt);
 }
+// "say it": the sentence in Kokoro from the cards' own clips when they're all ready, otherwise the iPad voice.
+export function speakParts(parts) {
+  const text = parts.filter(Boolean).join(' ').trim();
+  if (text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (KK.sayParts(parts)) return;
+  }
+  KK.stopNow();
+  ipadSpeak(text);
+}
 export function ipadSpeak(text, opt) {
   try {
     const s = window.speechSynthesis; if (!s || !text) return;

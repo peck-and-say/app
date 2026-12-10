@@ -116,6 +116,20 @@ export function sayNow(text, v) {
   return false;
 }
 
+// A sentence from cards: plays each card's ready clip back to back, instantly. False if any clip is missing.
+export function sayParts(parts) {
+  const list = parts.map((t) => (t || '').trim()).filter(Boolean);
+  const bs = list.map((t) => bufs.get(key(t)));
+  if (!bs.length || bs.some((b) => !b)) { list.forEach((t) => { if (!bufs.get(key(t))) makeLater(t); }); return false; }
+  const c = audioCtx(); if (!c) return false;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  stopNow();
+  let t = c.currentTime + 0.01; const srcs = [];
+  bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration + 0.06; });
+  src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
+  return true;
+}
+
 // For grown-up previews: waits for the clip if needed, then plays it.
 export async function say(text, v) {
   if (!text) return true;
