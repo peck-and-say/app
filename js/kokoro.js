@@ -1,7 +1,7 @@
 // Kokoro neural voices, run on the iPad itself (in a background worker, see kokoro-worker.js).
 // The model (about 90 MB) downloads once and is then kept by the browser for offline use.
 // Every word is rendered once to a short audio clip and saved, so taps play instantly.
-import { store, audio, play } from './dc.js';
+import { store, audio, audioCtx } from './dc.js';
 import { showBusy, hideBusy } from './busy.js';
 
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
@@ -65,24 +65,65 @@ async function render(text, v) {
   return r.blob;
 }
 
-const urls = new Map();
-async function clip(text, v) {
-  const k = key(text, v);
-  if (urls.has(k)) return urls.get(k);
-  const all = await audio.getOne(k);
-  if (!all) return null;
-  const u = URL.createObjectURL(all); urls.set(k, u); return u;
+// Every clip is kept decoded in memory, so a tap plays it with no delay.
+const bufs = new Map();
+function trim(b) {
+  // drop the quiet lead-in Kokoro puts before each word
+  const d = b.getChannelData(0); let i = 0;
+  while (i < d.length && Math.abs(d[i]) < 0.01) i++;
+  i = Math.max(0, i - Math.round(b.sampleRate * 0.01));
+  if (i < b.sampleRate * 0.02) return b;
+  const c = audioCtx(); const out = c.createBuffer(b.numberOfChannels, b.length - i, b.sampleRate);
+  for (let ch = 0; ch < b.numberOfChannels; ch++) out.copyToChannel(b.getChannelData(ch).subarray(i), ch);
+  return out;
+}
+async function decode(k, blob) {
+  const c = audioCtx(); if (!c) return null;
+  const ab = await blob.arrayBuffer();
+  const b = await new Promise((res, rej) => c.decodeAudioData(ab, res, rej));
+  const t = trim(b); bufs.set(k, t); return t;
+}
+let warming = null;
+export function warm() {
+  if (!warming) warming = audio.all().then(async (all) => {
+    for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
+  }).catch(() => {});
+  return warming;
+}
+let src = null;
+export function stopNow() { if (src) { try { src.stop(); } catch (e) {} src = null; } }
+function playBuf(b) {
+  const c = audioCtx(); if (!c) return false;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  stopNow();
+  src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start();
+  return true;
+}
+const making = new Set();
+function makeLater(text, v) {
+  const k = key(text, v); if (making.has(k)) return; making.add(k);
+  render(text, v).then((blob) => decode(k, blob)).catch(() => {}).finally(() => making.delete(k));
 }
 
-// Speak with Kokoro. Plays the saved clip; if there is none yet, makes it now (a second or two) and saves it.
-// Returns false when Kokoro can't be used, so the caller can fall back to the iPad voice.
+// Instant: plays the ready clip and returns true. If there's none yet, returns false at once
+// (the caller uses the iPad voice) and makes the clip in the background for next time.
+export function sayNow(text, v) {
+  if (!text) return true;
+  const b = bufs.get(key(text, v));
+  if (b) return playBuf(b);
+  if (!bufs.size) warm();
+  makeLater(text, v);
+  return false;
+}
+
+// For grown-up previews: waits for the clip if needed, then plays it.
 export async function say(text, v) {
   if (!text) return true;
   try {
-    let u = await clip(text, v);
-    if (!u) { const b = await render(text, v); u = URL.createObjectURL(b); urls.set(key(text, v), u); }
-    await play(u);
-    return true;
+    const k = key(text, v);
+    let b = bufs.get(k);
+    if (!b) { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); }
+    return playBuf(b);
   } catch (e) { console.warn('kokoro say failed', e); return false; }
 }
 
@@ -96,7 +137,7 @@ export function prepare(words) {
     emit({ phase: 'preparing', done: 0, total: list.length });
     let done = 0;
     for (const w of list) {
-      try { if (!(await audio.getOne(key(w)))) await render(w); } catch (e) { console.warn('kokoro prepare failed', w, e); }
+      try { const k = key(w); if (!bufs.has(k)) { const got = await audio.getOne(k); await decode(k, got || await render(w)); } } catch (e) { console.warn('kokoro prepare failed', w, e); }
       done++; emit({ phase: 'preparing', done, total: list.length });
     }
     emit({ phase: 'ready' });

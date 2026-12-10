@@ -1,6 +1,7 @@
 // Small runtime shared by every screen: rendering, saved settings, saved audio, speech.
 import { h, Component } from './vendor/preact.module.js';
 import htm from './vendor/htm.module.js';
+import * as KK from './kokoro.js';
 
 export const html = htm.bind(h);
 
@@ -56,12 +57,13 @@ export const audio = {
 
 // ---------- speech ----------
 export function speak(text, opt) {
-  // Kokoro voices, when a grown-up turned them on and the model is downloaded. Falls back to the iPad voice.
+  // Kokoro voices, when a grown-up turned them on and the model is downloaded.
+  // Plays a ready-made clip instantly; a word with no clip yet uses the iPad voice now (Kokoro makes its clip for next time).
   if (!opt && text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-    import('./kokoro.js').then((k) => k.say(text)).then((ok) => { if (!ok) ipadSpeak(text, opt); }).catch(() => ipadSpeak(text, opt));
-    return;
+    if (KK.sayNow(text)) return;
   }
+  KK.stopNow();
   ipadSpeak(text, opt);
 }
 export function ipadSpeak(text, opt) {
@@ -76,6 +78,18 @@ export function ipadSpeak(text, opt) {
     s.speak(u);
   } catch (e) {}
 }
+// One audio context for instant playback. iPadOS only lets it make sound after a touch, so wake it on every touch.
+let actx = null;
+export function audioCtx() {
+  if (!actx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // play even with the silent switch on
+    try { actx = new C(); } catch (e) { return null; }
+  }
+  return actx;
+}
+document.addEventListener('pointerdown', () => { const c = audioCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }, { capture: true, passive: true });
+
 let player = null;
 export function play(url) {
   try { if (player) player.pause(); player = new Audio(url); return player.play(); } catch (e) { return Promise.reject(e); }

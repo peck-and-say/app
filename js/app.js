@@ -20,6 +20,9 @@ fit();
 
 render(h(Main, {}), stage);
 
+// Kokoro: load every card's ready-made sound into memory now, so taps play instantly.
+import('./kokoro.js').then((k) => { if (k.enabled()) k.warm(); }).catch(() => {});
+
 // Ask Safari to keep our storage even when the iPad runs low on space.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
