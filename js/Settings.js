@@ -72,6 +72,7 @@ class Component extends DCLogic {
       voices:voices,noVoices:voices.length===0,voiceCount:voices.length+' English voices',
       segTheme:this.seg('theme',[['light','Light'],['dark','Dark'],['auto','Match iPad']],'light'),
       segFont:this.seg('font',[['geo','Geometric'],['round','Rounded'],['friendly','Friendly']],'geo'),
+      palSw:(()=>{const PS={tier:{light:{fill:{noun:'#E1E3E8',verb:'#CDEDC7',desc:'#CCE0F8',soc:'#E0D3F7',imp:'#F8CFCA',pron:'#F8E08C'},edge:{noun:'#7E8594',verb:'#3E9B4F',desc:'#3D7BD0',soc:'#8456D1',imp:'#CC4A42',pron:'#A27606'}},dark:{fill:{noun:'#596277',verb:'#2E7A47',desc:'#2F63B5',soc:'#6A44B5',imp:'#AE3A37',pron:'#D9A62A'},edge:{noun:'#9AA3B5',verb:'#6FD08A',desc:'#7FB1FF',soc:'#B794FF',imp:'#FF8A80',pron:'#FFE08A'}}},classic:{light:{fill:{noun:'#F3E3D3',verb:'#D3EDCB',desc:'#CFE1F8',soc:'#EED4EE',imp:'#F8CCC6',pron:'#FCE29A'}},dark:{fill:{noun:'#D2B9A2',verb:'#ABD3A0',desc:'#A6C2EA',soc:'#D6AEDC',imp:'#E6A096',pron:'#EBC970'}}}};const pid=(st.pal||this.init('pal')||'tier')==='classic'?'classic':'tier';const P=PS[pid][this.props.themeDark?'dark':'light'];return [['noun','things'],['verb','actions'],['desc','describing'],['soc','social'],['imp','important'],['pron','I want']].map(k=>({name:k[1],fill:P.fill[k[0]],ring:P.edge?('inset 0 0 0 2px '+P.edge[k[0]]):'inset 0 0 0 1px rgba(0,0,0,.08)'}));})(),
       segPal:this.seg('pal',[['tier','Bright'],['classic','Classic']],'tier'),
       fontSample:{geo:"Futura, 'Futura PT', 'Jost', sans-serif",round:"'Nunito', system-ui, sans-serif",friendly:"'Fredoka', 'Nunito', system-ui, sans-serif"}[fid],sampleW:fid==='round'?800:600,
       fontNote:{geo:'Geometric uses Futura, with the simple “a” and “g” children learn to write.',round:'Rounded uses Nunito in extra bold: soft ends, sturdy strokes, easy to read from a distance.',friendly:'Friendly uses Fredoka: round and bouncy, like a picture book.'}[fid],
@@ -102,7 +103,7 @@ ${n.label}
 <span style="font-size: 14px; font-weight: 600; color: var(--ink)">Version 0.2.0 · Build ${v.build}</span>
 <span>Released Dec 10, 2026</span>
 <span>Symbols: OpenMoji, CC BY-SA 4.0</span>
-${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: flex-start; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Update Ready · Tap to Install</button>`:null}
+${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Update Ready · Tap to Install</button>`:null}
 </div>
 </nav>
 
@@ -218,6 +219,9 @@ ${(v.segFont||[]).map((o)=>html`
 ${(v.segPal||[]).map((o)=>html`
 <button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
+<span aria-label="Color preview" style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+${(v.palSw||[]).map((w)=>html`<span title="${w.name}" style="width: 38px; height: 38px; border-radius: 11px; background: ${w.fill}; box-shadow: ${w.ring}; transition: background .2s ease, box-shadow .2s ease"></span>`)}
+</span>
 </div>
 <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted2)">Bright uses bolder fills with an outline, growing richer from things to “I want”. Classic is the soft Fitzgerald Key look used on many printed picture cards. Both keep the same color for each word type.</p>
 </div>
