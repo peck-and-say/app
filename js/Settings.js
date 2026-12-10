@@ -2,6 +2,7 @@ import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import { saveBackup, restoreBackup } from './backup.js';
 import * as KK from './kokoro.js';
 import { BUILD } from './version.js';
+import { fixWords } from './dc.js';
 const SECTIONS=[['voice','voice','#3D6B4C'],['look','appearance','#E0B730'],['board','board','#E8893A'],['lock','grown-up lock','#D9483D'],['backup','backup','#4F8FD9']];
 class Component extends DCLogic {
   componentDidMount(){
@@ -62,7 +63,7 @@ class Component extends DCLogic {
       editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
       resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
-      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone)KK.say(sample,KK.VOICES[kv]).then(ok=>{if(!ok)this.speak(sample);});else this.speak(sample);},
+      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone)KK.say(sample,KK.VOICES[kv]).then(ok=>{if(!ok)this.speak(fixWords(sample));});else this.speak(fixWords(sample));},
       rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
       onRate:(e)=>{this.setState({rate:parseFloat(e.target.value)});this.kRemake(eng);},onPitch:(e)=>{this.setState({pitch:parseFloat(e.target.value)});this.kRemake(eng);},
       voices:voices,noVoices:voices.length===0,voiceCount:voices.length+' English voices',
@@ -93,7 +94,7 @@ ${n.label}
 </button>
 `)}
 <div style="flex: 1"></div>
-<p style="margin: 0 6px; font-size: 13px; line-height: 1.45; color: var(--muted2)">Only reachable through the grown-up lock. Changes save on this iPad straight away.</p>
+<p style="margin: 0 6px; font-size: 13px; line-height: 1.45; color: var(--muted2)">Only reachable through the grown-up lock. Changes save on this iPad right away.</p>
 <div style="margin: 4px 6px 0; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted2)">
 <span style="font-size: 14px; font-weight: 600; color: var(--ink)">version 0.2.0 · build ${v.build}</span>
 <span>released Dec 10, 2026</span>

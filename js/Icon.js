@@ -102,6 +102,10 @@ export default function Icon(props){
   const id=props.icon||'blank';
   const size=parseInt(props.size,10)||96;
   const ink=props.ink==='none'?null:(props.ink||'#000000');
+  // No symbol chosen yet: a dim dashed placeholder.
+  if(id==='missing'){
+    return html`<div style=${'width:'+size+'px;height:'+size+'px;opacity:.38'}><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display:block"><rect x="12" y="12" width="76" height="76" rx="16" style="fill:none;stroke:currentColor;stroke-width:4;stroke-dasharray:9 7"/><path d="M30 68l14-16 10 11 8-8 10 13Z" style="fill:currentColor"/><circle cx="62" cy="36" r="6" style="fill:currentColor"/></svg></div>`;
+  }
   // A symbol a grown-up uploaded (SVG or PNG), kept on this iPad.
   if(/^u\d+$/.test(id)){
     const src=(store.get('syms',{})||{})[id];

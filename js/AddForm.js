@@ -34,7 +34,7 @@ class Component extends DCLogic {
     const dots=[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'}));
     const cats=CATS.map(c=>({label:c[1],pressed:c[0]===cat?'true':'false',bg:c[0]===cat?'var(--ink)':'var(--card)',fg:c[0]===cat?'var(--inv)':'var(--ink)',pick:()=>this.setState({cat:c[0]})}));
     const types=TYPES.map(t=>({label:t[1],tint:PAL[t[0]],pressed:t[0]===type?'true':'false',bg:t[0]===type?'var(--card)':'transparent',ring:t[0]===type?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({type:t[0]})}));
-    const ready=!!(q&&sym)&&(voice==='rec'?!!recUrl:voice==='file'?!!fileUrl:true);
+    const ready=!!q&&(voice==='rec'?!!recUrl:voice==='file'?!!fileUrl:true);
     const voices=VOICES.map(v=>({label:v[1],pressed:v[0]===voice?'true':'false',dot:v[0]===voice?1:0,bg:v[0]===voice?'var(--card)':'transparent',ring:v[0]===voice?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({voice:v[0]})}));
     const catLabel=(CATS.find(c=>c[0]===cat)||CATS[6])[1];
     return {
@@ -66,7 +66,7 @@ class Component extends DCLogic {
       saveDisabled:ready?'false':'true',saveOpacity:ready?1:0.4,
       upLabel:/^u\d+$/.test(sym||'')?'your SVG ✓':'upload SVG',upRing:/^u\d+$/.test(sym||'')?'inset 0 0 0 3px var(--ink)':'none',
       onSvg:(e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const isSvg=/svg/i.test(f.type)||/\.svg$/i.test(f.name);const isPng=/png/i.test(f.type)||/\.png$/i.test(f.name);if(!isSvg&&!isPng){window.alert('Please pick an SVG (or PNG) file.');return;}if(f.size>400000){window.alert('That file is too big for a symbol (over 400 KB).');return;}const rd=new FileReader();rd.onload=()=>{let url=rd.result;if(isSvg){const txt=String(url);if(!/<svg[\s>]/i.test(txt)){window.alert('That file does not look like an SVG.');return;}url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);}const id='u'+Date.now();const all=Object.assign({},store.get('syms',{}));all[id]=url;try{store.set('syms',all);}catch(x){window.alert('Not enough room on this iPad to keep that symbol.');return;}this.setState({sym:id});};if(isSvg)rd.readAsText(f);else rd.readAsDataURL(f);},
-      save:()=>{if(!ready)return;if(this.props.onAdd)this.props.onAdd({id:sym,label:word.trim(),cat:cat,type:type,say:(say||'').trim(),url:voice==='rec'?recUrl:voice==='file'?fileUrl:null,editOf:this.props.edit||null});if(this.props.edit){if(this.props.onClose)this.props.onClose();}else this.setState({step:'saved'});}
+      save:()=>{if(!ready)return;if(this.props.onAdd)this.props.onAdd({id:sym||'missing',label:word.trim(),cat:cat,type:type,say:(say||'').trim(),url:voice==='rec'?recUrl:voice==='file'?fileUrl:null,editOf:this.props.edit||null});if(this.props.edit){if(this.props.onClose)this.props.onClose();}else this.setState({step:'saved'});}
     };
   }
 }
@@ -120,7 +120,7 @@ ${(v.hasSym)?html`
 <${Icon} icon=${v.symId} size=${v.previewSize}/>
 `:null}
 ${(v.noSym)?html`
-<span style="font-size: 15px; color: var(--muted2); text-align: center; padding: 0 12px">pick a symbol</span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink)"><${Icon} icon="missing" size="72"/><span style="font-size: 13px; color: var(--muted2); text-align: center">no symbol yet</span></span>
 `:null}
 </div>
 <span style="font-size: 22px; font-weight: 600; text-align: center; line-height: 1.15; color: ${v.previewColor}">${v.previewLabel}</span>

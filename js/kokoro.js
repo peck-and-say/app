@@ -1,7 +1,7 @@
 // Kokoro neural voices, run on the iPad itself (in a background worker, see kokoro-worker.js).
 // The model (about 90 MB) downloads once and is then kept by the browser for offline use.
 // Every word is rendered once to a short audio clip and saved, so taps play instantly.
-import { store, audio, audioCtx } from './dc.js';
+import { store, audio, audioCtx, fixWords } from './dc.js';
 import { showBusy, hideBusy } from './busy.js';
 
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
@@ -35,8 +35,8 @@ export const status = { phase: 'idle', pct: 0, done: 0, total: 0, error: '' }; /
 function emit(p) { Object.assign(status, p); listeners.forEach((f) => { try { f(status); } catch (e) {} }); }
 // While downloading or making sounds, a full-screen progress card blocks taps (Ross: no half-working board).
 onStatus((s) => {
-  if (s.phase === 'loading') showBusy('downloading Kokoro', 'A one-time download of about 90 MB. Please keep the app open.', (s.pct || 0) / 100);
-  else if (s.phase === 'preparing') showBusy('making card sounds · ' + s.done + ' of ' + s.total, 'Kokoro is making a sound for each card, so taps play instantly. Please keep the app open.', s.total ? s.done / s.total : 0);
+  if (s.phase === 'loading') showBusy('downloading Kokoro', 'A one-time download of about 90 MB. Please keep the app open.', (s.pct || 0) / 100, cancel);
+  else if (s.phase === 'preparing') showBusy('making card sounds · ' + s.done + ' of ' + s.total, 'Kokoro is making a sound for each card, so taps play instantly. Please keep the app open.', s.total ? s.done / s.total : 0, cancel);
   else hideBusy();
 });
 export function onStatus(f) { listeners.add(f); return () => listeners.delete(f); }
@@ -139,12 +139,26 @@ export function sayParts(parts) {
 // For grown-up previews: waits for the clip if needed, then plays it.
 export async function say(text, v) {
   if (!text) return true;
+  text = fixWords(text);
   try {
     const k = key(text, v);
     let b = bufs.get(k);
     if (!b) { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); }
     return playBuf(b);
   } catch (e) { console.warn('kokoro say failed', e); return false; }
+}
+
+// Cancel: stop downloading, or stop making sounds after the current one. Sounds already made are kept;
+// a card without one uses the iPad voice until its Kokoro sound is made.
+let stopPrep = false;
+export function cancel() {
+  stopPrep = true;
+  if (!ready && worker) {
+    try { worker.terminate(); } catch (e) {}
+    waiting.forEach((w) => w.rej(new Error('cancelled'))); waiting.clear();
+    worker = null; loading = null; loud = false;
+  }
+  emit({ phase: ready ? 'ready' : 'idle', error: '' });
 }
 
 // Make clips for every word on the board ahead of time.
@@ -158,9 +172,11 @@ export function prepare(words) {
     try { const keep = prefix(); const all = await audio.all(); for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && k.indexOf(keep) !== 0) { await audio.del(k); bufs.delete(k); } } catch (e) {}
     emit({ phase: 'preparing', done: 0, total: list.length });
     let done = 0;
+    stopPrep = false;
     for (const w of list) {
+      if (stopPrep) break;
       try { const k = key(w); if (!bufs.has(k)) { const got = await audio.getOne(k); await decode(k, got || await render(w)); } } catch (e) { console.warn('kokoro prepare failed', w, e); }
-      done++; emit({ phase: 'preparing', done, total: list.length });
+      done++; if (!stopPrep) emit({ phase: 'preparing', done, total: list.length });
     }
     emit({ phase: 'ready' });
   })().finally(() => { preparing = null; });

@@ -62,6 +62,7 @@ class Component extends DCLogic {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
     const t=THEMES[themeId]||THEMES.light;
+    try{const ov0=st.ov||{},sn0=st.snd||{},pd={};PAGES.forEach(p=>(ov0[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{const sy=(sn0['say:'+it.id]||'').trim();if(sy&&it.label&&sy.toLowerCase()!==it.label.trim().toLowerCase())pd[it.label.trim().toLowerCase()]=sy;}));const pj=JSON.stringify(pd);if(pj!==this._pj){this._pj=pj;store.set('pron',pd);}}catch(e){}
     try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=themeId==='dark'?'#1F2A42':'#EEE7DC';const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',themeId==='dark'?'#1F2A42':'#EEE7DC');}}catch(e){}
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);

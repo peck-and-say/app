@@ -56,7 +56,18 @@ export const audio = {
 };
 
 // ---------- speech ----------
+// Pronunciation list: every card's "what it says" spelling, applied to any text the app speaks
+// (sample sentence, sentences), not only to taps on that card.
+export function fixWords(text) {
+  const d = store.get('pron', {}); const ks = Object.keys(d || {});
+  if (!text || !ks.length) return text;
+  ks.sort((a, b) => b.length - a.length);
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('\\b(' + ks.map(esc).join('|') + ')\\b', 'gi');
+  return text.replace(re, (m) => d[m.toLowerCase()] || m);
+}
 export function speak(text, opt) {
+  text = fixWords(text);
   // Kokoro voices, when a grown-up turned them on and the model is downloaded.
   // Plays a ready-made clip instantly; a word with no clip yet uses the iPad voice now (Kokoro makes its clip for next time).
   if (!opt && text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
@@ -68,6 +79,7 @@ export function speak(text, opt) {
 }
 // "say it": the sentence in Kokoro from the cards' own clips when they're all ready, otherwise the iPad voice.
 export function speakParts(parts) {
+  parts = parts.map(fixWords);
   const text = parts.filter(Boolean).join(' ').trim();
   if (text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
