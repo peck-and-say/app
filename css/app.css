@@ -30,3 +30,4 @@ button:active{transform:scale(.97)}
 input{font-family:inherit;color:var(--ink);outline:none}
 input[type=range]{accent-color:#3D6B4C}
 input:focus{border-color:#3D6B4C !important}
+@keyframes pk-spinr{to{transform:rotate(360deg)}}.pk-spin{animation:pk-spinr .8s linear infinite}

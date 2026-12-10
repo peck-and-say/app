@@ -47,3 +47,28 @@ export function hideBusy() {
   e.style.opacity = '0';
   hideT = setTimeout(() => { e.remove(); if (fading === e) fading = null; }, 220);
 }
+
+// Small "working…" pill in the board header for quiet background work (loading voices, making a sound),
+// so the app never looks frozen. It doesn't block anything.
+const jobs = new Map(); let pill = null, pillT = null, seqJ = 0;
+export function work(label) {
+  const id = ++seqJ; jobs.set(id, label); renderPill();
+  return () => { jobs.delete(id); renderPill(); };
+}
+function renderPill() {
+  clearTimeout(pillT);
+  if (!jobs.size) { pillT = setTimeout(() => { if (pill && !jobs.size) pill.style.opacity = '0'; }, 250); return; }
+  const stage = document.getElementById('stage'); if (!stage) return;
+  if (!pill || !pill.isConnected) {
+    pill = document.createElement('div');
+    pill.setAttribute('role', 'status');
+    pill.style.cssText = 'position:absolute;left:600px;top:647px;transform:translateX(-50%);z-index:30;height:30px;padding:0 12px 0 8px;border-radius:15px;display:flex;align-items:center;gap:8px;font:600 13px Futura,"Futura PT",Jost,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s ease';
+    pill.innerHTML = '<span class="pk-spin" style="width:14px;height:14px;box-sizing:border-box;border-radius:7px;border:2px solid currentColor;border-right-color:transparent"></span><span class="p-label"></span>';
+    stage.appendChild(pill);
+  }
+  const dark = document.documentElement.dataset.theme === 'dark';
+  pill.style.background = dark ? '#34425F' : '#F3EEE6'; pill.style.color = dark ? '#EEF1F6' : '#5F574F';
+  pill.style.boxShadow = dark ? 'none' : '0 1px 0 rgba(60,40,20,0.06), 0 4px 12px rgba(60,40,20,0.08)';
+  pill.querySelector('.p-label').textContent = Array.from(jobs.values()).pop();
+  requestAnimationFrame(() => { if (pill && jobs.size) pill.style.opacity = '1'; });
+}

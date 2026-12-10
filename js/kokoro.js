@@ -2,7 +2,7 @@
 // The model (about 90 MB) downloads once and is then kept by the browser for offline use.
 // Every word is rendered once to a short audio clip and saved, so taps play instantly.
 import { store, audio, audioCtx, fixWords } from './dc.js';
-import { showBusy, hideBusy } from './busy.js';
+import { showBusy, hideBusy, work } from './busy.js';
 
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 export const VOICES = {
@@ -57,7 +57,9 @@ export function load(show) {
   if (show && !loud) { loud = true; emit({ phase: 'loading', pct: status.pct || 0, error: '' }); }
   if (loading) return loading;
   if (show) emit({ phase: 'loading', pct: 0, error: '' });
+  const done = show ? null : work('loading voice…');
   loading = call('load')
+    .finally(() => { if (done) done(); })
     .then(() => { ready = true; loud = false; store.set('kokoro', Object.assign({}, store.get('kokoro', {}), { downloaded: true })); if (status.phase === 'loading') emit({ phase: 'ready', pct: 100 }); return true; })
     .catch((e) => { loading = null; const was = loud; loud = false; if (was) emit({ phase: 'error', error: (e && e.message) || String(e) }); throw e; });
   return loading;
@@ -90,9 +92,9 @@ async function decode(k, blob) {
 }
 let warming = null;
 export function warm() {
-  if (!warming) warming = audio.all().then(async (all) => {
+  if (!warming) { const done = work('loading sounds…'); warming = audio.all().then(async (all) => {
     for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
-  }).catch(() => {});
+  }).catch(() => {}).finally(done); }
   return warming;
 }
 let src = null;
@@ -107,7 +109,8 @@ function playBuf(b) {
 const making = new Set();
 function makeLater(text, v) {
   const k = key(text, v); if (making.has(k)) return; making.add(k);
-  render(text, v).then((blob) => decode(k, blob)).catch(() => {}).finally(() => making.delete(k));
+  const done = work('making a sound…');
+  render(text, v).then((blob) => decode(k, blob)).catch(() => {}).finally(() => { making.delete(k); done(); });
 }
 
 // Instant: plays the ready clip and returns true. If there's none yet, returns false at once
@@ -166,7 +169,7 @@ export async function say(text, v) {
     const k = key(text, v);
     let b = bufs.get(k);
     if (!b && (!v || v === voiceId())) { const parts = fromClips(text); if (parts) return playList(parts); }
-    if (!b) { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); }
+    if (!b) { const done = work('making a sound…'); try { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); } finally { done(); } }
     return playBuf(b);
   } catch (e) { console.warn('kokoro say failed', e); return false; }
 }
