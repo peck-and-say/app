@@ -7,7 +7,7 @@ const SECTIONS=[['voice','Voice','#3D6B4C'],['look','Appearance','#E0B730'],['bo
 class Component extends DCLogic {
   componentDidMount(){
     this._up=()=>this.forceUpdate();window.addEventListener('pk-update',this._up);this._ks=KK.onStatus(()=>this.forceUpdate());
-    const load=()=>{try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices()||[];this.setState({voiceList:vs.map(v=>({name:v.name,lang:v.lang,uri:v.voiceURI,local:v.localService}))});}catch(e){}};
+    const load=()=>{try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices()||[];this.setState({voiceList:vs.map(v=>({name:v.name,lang:v.lang,uri:v.voiceURI,local:v.localService,def:!!v.default}))});}catch(e){}};
     load();
     try{if(window.speechSynthesis){this._vc=load;window.speechSynthesis.addEventListener('voiceschanged',load);}}catch(e){}
   }
@@ -27,8 +27,8 @@ class Component extends DCLogic {
     const sample=st.sample==null?'I want mochi':st.sample;
     const rate=st.rate||0.85,pitch=st.pitch||1;
     const all=(st.voiceList||[]).filter(v=>/^en/i.test(v.lang));
-    all.sort((a,b)=>{const q=(v)=>/premium/i.test(v.name)?0:/enhanced/i.test(v.name)?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
-    const sel=st.voice||(all[0]&&all[0].uri);
+    all.sort((a,b)=>{const q=(v)=>v.def?-1:/premium/i.test(v.name)?0:/enhanced/i.test(v.name)?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
+    const dv=all.find(v=>v.def);const sel=st.voice||(dv&&dv.uri)||null;
     const voices=all.slice(0,40).map(v=>{const on=v.uri===sel;const prem=/premium/i.test(v.name),enh=/enhanced/i.test(v.name);return {name:v.name.replace(/\s*\((Premium|Enhanced)\)/i,''),lang:v.lang,good:prem||enh,badge:prem?'premium':'enhanced',pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',pick:()=>{this.setState({voice:v.uri});this.speak(sample,v.uri);}};});
     const nav=SECTIONS.map(s=>{const on=s[0]===sec;return {label:s[1],dot:s[2],current:on?'page':'false',bg:on?'var(--card)':'transparent',shadow:on?'0 1px 0 var(--s06), 0 6px 16px var(--s06)':'none',weight:on?700:500,pick:()=>this.setState({sec:s[0]})};});
     const sw=(key,label,hint,def)=>{const ini=this.init(key);const on=st[key]!=null?st[key]:(ini!=null?ini:def);return {label:label,hint:hint,checked:on?'true':'false',track:on?'#3D6B4C':'var(--line)',side:on?'flex-end':'flex-start',toggle:()=>{const p={};p[key]=!on;this.setState(p);if(this.props.onSet)this.props.onSet(key,!on);}};};

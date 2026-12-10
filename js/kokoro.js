@@ -1,7 +1,7 @@
 // Kokoro neural voices, run on the iPad itself (in a background worker, see kokoro-worker.js).
 // The model (about 90 MB) downloads once and is then kept by the browser for offline use.
 // Every word is rendered once to a short audio clip and saved, so taps play instantly.
-import { store, audio, audioCtx, fixWords } from './dc.js';
+import { store, audio, audioCtx, fixWords, ipadSpeak } from './dc.js';
 import { showBusy, hideBusy, work } from './busy.js';
 
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
@@ -99,11 +99,18 @@ export function warm() {
 }
 let src = null;
 export function stopNow() { if (src) { try { src.stop(); } catch (e) {} src = null; } }
-function playBuf(b) {
+// iPadOS pauses ("interrupts") the audio context whenever the iPad voice has spoken. Wake it and play as soon as it
+// runs; if it won't wake within 300 ms, say the word with the iPad voice instead, so a tap is never silent.
+function whenRunning(c, go, text) {
+  if (c.state === 'running') { go(); return; }
+  let done = false;
+  c.resume().then(() => { if (!done) { done = true; go(); } }).catch(() => {});
+  setTimeout(() => { if (!done) { done = true; if (text) ipadSpeak(text); } }, 300);
+}
+function playBuf(b, text) {
   const c = audioCtx(); if (!c) return false;
-  if (c.state !== 'running') c.resume().catch(() => {});
   stopNow();
-  src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch(); src.connect(c.destination); src.start();
+  whenRunning(c, () => { src = c.createBufferSource(); src.buffer = b; src.playbackRate.value = pitch(); src.connect(c.destination); src.start(); }, text);
   return true;
 }
 const making = new Set();
@@ -118,7 +125,7 @@ function makeLater(text, v) {
 export function sayNow(text, v) {
   if (!text) return true;
   const b = bufs.get(key(text, v));
-  if (b) return playBuf(b);
+  if (b) return playBuf(b, text);
   if (!bufs.size) warm();
   makeLater(text, v);
   return false;
@@ -129,14 +136,7 @@ export function sayParts(parts) {
   const list = parts.map((t) => (t || '').trim()).filter(Boolean);
   const bs = list.map((t) => bufs.get(key(t)));
   if (!bs.length || bs.some((b) => !b)) { list.forEach((t) => { if (!bufs.get(key(t))) makeLater(t); }); return false; }
-  const c = audioCtx(); if (!c) return false;
-  if (c.state !== 'running') c.resume().catch(() => {});
-  stopNow();
-  let t = c.currentTime + 0.01; const srcs = [];
-  const pr = pitch();
-  bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pr; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration / pr + 0.06; });
-  src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
-  return true;
+  return playList(bs, list.join(' '));
 }
 
 // Any text from the clips we already have, longest card phrase first ("I want" + "moh chee"). Null if a piece is missing.
@@ -151,13 +151,14 @@ function fromClips(text) {
   }
   return out.length ? out : null;
 }
-function playList(bs) {
+function playList(bs, text) {
   const c = audioCtx(); if (!c) return false;
-  if (c.state !== 'running') c.resume().catch(() => {});
   stopNow();
-  const pr = pitch(); let t = c.currentTime + 0.01; const srcs = [];
-  bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pr; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration / pr + 0.06; });
-  src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
+  whenRunning(c, () => {
+    const pr = pitch(); let t = c.currentTime + 0.01; const srcs = [];
+    bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pr; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration / pr + 0.06; });
+    src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
+  }, text);
   return true;
 }
 
@@ -168,9 +169,9 @@ export async function say(text, v) {
   try {
     const k = key(text, v);
     let b = bufs.get(k);
-    if (!b && (!v || v === voiceId())) { const parts = fromClips(text); if (parts) return playList(parts); }
+    if (!b && (!v || v === voiceId())) { const parts = fromClips(text); if (parts) return playList(parts, text); }
     if (!b) { const done = work('Making a sound…'); try { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); } finally { done(); } }
-    return playBuf(b);
+    return playBuf(b, text);
   } catch (e) { console.warn('kokoro say failed', e); return false; }
 }
 
