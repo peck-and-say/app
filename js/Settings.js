@@ -63,6 +63,7 @@ class Component extends DCLogic {
       editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
       resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
+      sampleHas:!!sample,keepFocus:(e)=>e.preventDefault(),sampleClear:()=>{this.setState({sample:''});const i=document.getElementById('st-sample');if(i)i.focus();},sampleBlur:(e)=>{if(!(e.target.value||'').trim())this.setState({sample:'I want mochi'});},
       sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone)KK.say(sample,KK.VOICES[kv]).then(ok=>{if(!ok)this.speak(fixWords(sample));});else this.speak(fixWords(sample));},
       rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
       onRate:(e)=>{this.setState({rate:parseFloat(e.target.value)});this.kRemake(eng);},onPitch:(e)=>{this.setState({pitch:parseFloat(e.target.value)});this.kRemake(eng);},
@@ -119,7 +120,7 @@ ${(v.isSystem)?html`<p style="margin: 0; font-size: 15px; line-height: 1.45; col
 <div style="display: flex; gap: 12px; align-items: flex-end">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
 <label for="st-sample" style="font-size: 14px; font-weight: 600; color: var(--muted)">sample sentence</label>
-<input id="st-sample" value="${v.sample}" onInput="${v.onSample}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+<div style="position: relative; display: flex"><input id="st-sample" value="${v.sample}" onInput="${v.onSample}" onBlur="${v.sampleBlur}" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 52px 0 16px; font-size: 20px"/>${(v.sampleHas)?html`<button onPointerDown="${v.keepFocus}" onClick="${v.sampleClear}" aria-label="Clear the sample sentence" style="position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: var(--muted2)"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg></button>`:null}</div>
 </div>
 <button onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: 26px; background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: #FFFFFF"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: #FFFFFF; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
