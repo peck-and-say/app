@@ -1,0 +1,294 @@
+import { html, DCLogic, store, audio, speak, play } from './dc.js';
+import { saveBackup, restoreBackup } from './backup.js';
+const SECTIONS=[['voice','voice','#3D6B4C'],['look','appearance','#E0B730'],['board','board','#E8893A'],['lock','grown-up lock','#D9483D'],['backup','backup','#4F8FD9']];
+class Component extends DCLogic {
+  componentDidMount(){
+    this._up=()=>this.forceUpdate();window.addEventListener('pk-update',this._up);
+    const load=()=>{try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices()||[];this.setState({voiceList:vs.map(v=>({name:v.name,lang:v.lang,uri:v.voiceURI,local:v.localService}))});}catch(e){}};
+    load();
+    try{if(window.speechSynthesis){this._vc=load;window.speechSynthesis.addEventListener('voiceschanged',load);}}catch(e){}
+  }
+  componentWillUnmount(){window.removeEventListener('pk-update',this._up);try{if(this._vc)window.speechSynthesis.removeEventListener('voiceschanged',this._vc);}catch(e){}}
+  speak(text,uri){
+    try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);const st=this.state||{};
+      u.rate=st.rate||0.85;u.pitch=st.pitch||1;const id=uri||st.voice;
+      if(id){const v=(s.getVoices()||[]).find(x=>x.voiceURI===id);if(v){u.voice=v;u.lang=v.lang;}}
+      s.speak(u);}catch(e){}
+  }
+  init(key){const p=this.props||{};const m={theme:p.themeVal,font:p.fontVal,adv:p.advVal,pal:p.palVal};return m[key];}
+  seg(key,opts,def){const st=this.state||{};const ini=this.init(key);const cur=st[key]!=null?st[key]:(ini!=null?ini:def);return opts.map(o=>({label:o[1],pressed:o[0]===cur?'true':'false',bg:o[0]===cur?'var(--ink)':'var(--card)',fg:o[0]===cur?'var(--inv)':'var(--ink)',pick:()=>{const p={};p[key]=o[0];this.setState(p);if(this.props.onSet)this.props.onSet(key,o[0]);}}));}
+  renderVals() {
+    const st=this.state||{};
+    const sec=st.sec||'voice';
+    const sample=st.sample==null?'I want mochi':st.sample;
+    const rate=st.rate||0.85,pitch=st.pitch||1;
+    const all=(st.voiceList||[]).filter(v=>/^en/i.test(v.lang));
+    all.sort((a,b)=>{const q=(v)=>/premium/i.test(v.name)?0:/enhanced/i.test(v.name)?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
+    const sel=st.voice||(all[0]&&all[0].uri);
+    const voices=all.slice(0,40).map(v=>{const on=v.uri===sel;const prem=/premium/i.test(v.name),enh=/enhanced/i.test(v.name);return {name:v.name.replace(/\s*\((Premium|Enhanced)\)/i,''),lang:v.lang,good:prem||enh,badge:prem?'premium':'enhanced',pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',pick:()=>{this.setState({voice:v.uri});this.speak(sample,v.uri);}};});
+    const nav=SECTIONS.map(s=>{const on=s[0]===sec;return {label:s[1],dot:s[2],current:on?'page':'false',bg:on?'var(--card)':'transparent',shadow:on?'0 1px 0 var(--s06), 0 6px 16px var(--s06)':'none',weight:on?700:500,pick:()=>this.setState({sec:s[0]})};});
+    const sw=(key,label,hint,def)=>{const ini=this.init(key);const on=st[key]!=null?st[key]:(ini!=null?ini:def);return {label:label,hint:hint,checked:on?'true':'false',track:on?'#3D6B4C':'var(--line)',side:on?'flex-end':'flex-start',toggle:()=>{const p={};p[key]=!on;this.setState(p);if(this.props.onSet)this.props.onSet(key,!on);}};};
+    const fid=st.font||this.init('font')||'geo';
+    const eng=st.engine||'system';
+    const NV={kokoro:[['Heart','American',1],['Bella','American',1],['Eric','American',1],['Liam','American',1],['Nicole','American'],['Sarah','American'],['Michael','American'],['Adam','American'],['Emma','British'],['Isabella','British'],['George','British']],piper:[['Amy','American'],['Lessac','American'],['Ryan','American'],['Alba','British'],['Alan','British'],['Jenny','British']]};
+    return {
+      tv:(this.props.themeDark)?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2F2A26', 'inv': '#FFFFFF', 'muted': '#5F574F', 'faint': '#8A8178', 'sheet': '#F8F4EE', 'bg': '#EEE7DC', 'soft': '#EFE8DD', 'line': '#DCD3C6', 'card': '#FFFFFF', 's05': 'rgba(60,40,20,0.05)', 's06': 'rgba(60,40,20,0.06)', 's07': 'rgba(60,40,20,0.07)', 's08': 'rgba(60,40,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#6B625A'},
+      back:()=>{if(this.props.onBack)this.props.onBack();},
+      updateReady:!!window.PK_UPDATE,applyUpdate:()=>{if(window.PK_UPDATE)window.PK_UPDATE();},
+      pinNote:store.get('pin')?'set':'1234 until you change it',
+      changePin:()=>{const p=window.prompt('New 4-digit PIN for the grown-up lock:');if(p==null)return;if(!/^\d{4}$/.test(p.trim())){window.alert('The PIN needs exactly 4 digits. Nothing changed.');return;}const q=window.prompt('Type the new PIN again:');if(q==null)return;if(q.trim()!==p.trim()){window.alert('Those didn\'t match. Nothing changed.');return;}store.set('pin',p.trim());this.forceUpdate();window.alert('PIN changed.');},
+      saveBackup:()=>{saveBackup().then(()=>this.forceUpdate()).catch(e=>window.alert('Backup failed: '+e.message));},
+      restoreBackup:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!window.confirm('Replace everything on this iPad with this backup?'))return;restoreBackup(f).then(()=>location.reload()).catch(x=>window.alert('That file could not be restored: '+x.message));},
+      backupNote:store.get('lastBackup')?('last backup: '+new Date(store.get('lastBackup')).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'no backup yet',
+      wowStatus:(st.wowName||this.props.wowName)?('plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'uses the voice until you choose a file',
+      onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}try{new Audio(url).play();}catch(x){}},
+      nav:nav,
+      segEngine:this.seg('engine',[['system','iPad voices'],['kokoro','Kokoro (soon)']],'system'),
+      isSystem:eng==='system',isNeural:eng!=='system',
+      engineName:eng==='piper'?'Piper':'Kokoro',
+      engineBlurb:eng==='piper'?'A lighter neural voice that suits older iPads.':'Natural-sounding neural voices, clearly smoother than the built-in ones.',
+      neuralVoices:(NV[eng]||[]).map(v=>({name:v[0],accent:v[1],rec:!!v[2]})),isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
+      editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
+      resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
+      resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
+      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>this.speak(sample),
+      rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
+      onRate:(e)=>this.setState({rate:parseFloat(e.target.value)}),onPitch:(e)=>this.setState({pitch:parseFloat(e.target.value)}),
+      voices:voices,noVoices:voices.length===0,voiceCount:voices.length+' English voices',
+      segTheme:this.seg('theme',[['light','light'],['dark','dark'],['auto','match iPad']],'light'),
+      segFont:this.seg('font',[['geo','geometric'],['round','rounded'],['friendly','friendly']],'geo'),
+      segPal:this.seg('pal',[['tier','bright'],['classic','classic']],'tier'),
+      fontSample:{geo:"Futura, 'Futura PT', 'Jost', sans-serif",round:"'Nunito', system-ui, sans-serif",friendly:"'Fredoka', 'Nunito', system-ui, sans-serif"}[fid],sampleW:fid==='round'?800:600,
+      fontNote:{geo:'Geometric uses Futura, with the simple “a” and “g” children learn to write.',round:'Rounded uses Nunito in extra bold: soft ends, sturdy strokes, easy to read from a distance.',friendly:'Friendly uses Fredoka: round and bouncy, like a picture book.'}[fid],
+      segSize:this.seg('size',[['big','8 big cards'],['medium','15 medium (soon)']],'big'),
+      segStrip:this.seg('strip',[['3','3 cards'],['4','4 cards'],['5','5 cards']],'3'),
+      segHold:this.seg('hold',[['1','1 second'],['2','2 seconds'],['3','3 seconds']],'2'),
+      switches:[sw('adv','letters and numbers tab','Adds the abc 123 keyboard for spelling and counting.',false),sw('starter','reset starter on each tab','Opens with “I want”, and “I feel” on feelings.',true)]
+    };
+  }
+}
+Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; box-sizing: border-box; padding: 24px; display: flex; gap: 20px; background: var(--bg); font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink); overflow: hidden">
+
+<nav aria-label="Settings sections" style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 6px">
+<button onClick="${v.back}" style="height: 44px; align-self: flex-start; padding: 0 16px 0 10px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: var(--muted)">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" style="fill: none; stroke: var(--muted); stroke-width: 2.6px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+back to board
+</button>
+<h1 style="margin: 14px 0 10px 6px; font-size: 32px; font-weight: 700">settings</h1>
+${(v.nav||[]).map((n)=>html`
+<button onClick="${n.pick}" aria-current="${n.current}" style="height: 56px; border-radius: 18px; background: ${n.bg}; box-shadow: ${n.shadow}; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; font-weight: ${n.weight}; text-align: left">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: ${n.dot}"></span>
+${n.label}
+</button>
+`)}
+<div style="flex: 1"></div>
+<p style="margin: 0 6px; font-size: 13px; line-height: 1.45; color: var(--muted2)">Only reachable through the grown-up lock. Changes save on this iPad straight away.</p>
+<div style="margin: 4px 6px 0; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted2)">
+<span style="font-size: 14px; font-weight: 600; color: var(--ink)">version 0.1.0</span>
+<span>released Dec 10, 2026</span>
+<span>symbols: OpenMoji, CC BY-SA 4.0</span>
+${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">update ready · tap to install</button>`:null}
+</div>
+</nav>
+
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 26px 30px; border-radius: 26px; background: var(--sheet); box-shadow: 0 1px 0 var(--s05); display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+
+${(v.isVoice)?html`
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 26px; font-weight: 700; flex: 1">voice</h2>
+<span style="font-size: 13px; font-weight: 600; color: var(--muted2)">engine</span>
+${(v.segEngine||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: ${o.bg}; color: ${o.fg}; font-size: 14px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">These are the voices on this device. For more natural ones, download an Enhanced or Premium voice in iPad Settings › Accessibility › Spoken Content › Voices, then come back here.</p>
+</div>
+<div style="display: flex; gap: 12px; align-items: flex-end">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<label for="st-sample" style="font-size: 14px; font-weight: 600; color: var(--muted)">sample sentence</label>
+<input id="st-sample" value="${v.sample}" onInput="${v.onSample}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+</div>
+<button onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: 26px; background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: var(--card)"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg>
+hear it
+</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="st-rate" style="font-size: 14px; font-weight: 600; color: var(--muted)">speed · ${v.rateLabel}</label>
+<input id="st-rate" type="range" min="0.5" max="1.3" step="0.05" value="${v.rate}" onInput="${v.onRate}" style="width: 100%; height: 32px"/>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>slower</span><span>faster</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="st-pitch" style="font-size: 14px; font-weight: 600; color: var(--muted)">pitch · ${v.pitchLabel}</label>
+<input id="st-pitch" type="range" min="0.7" max="1.4" step="0.05" value="${v.pitch}" onInput="${v.onPitch}" style="width: 100%; height: 32px"/>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>lower</span><span>higher</span></div>
+</div>
+</div>
+${(v.isNeural)?html`
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="padding: 16px 18px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; gap: 16px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 17px; font-weight: 700">${v.engineName} <span style="font-weight: 500; color: var(--muted)">· advanced</span></span>
+<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of [SIZE]. Each card's audio is made once when you save it, so taps play instantly. Changing voice later remakes every card's audio in the background.</span>
+</span>
+<button style="height: 48px; flex: none; padding: 0 20px; border-radius: 24px; background: #3D6B4C; color: #FFFFFF; font-size: 16px; font-weight: 700">coming in a later version</button>
+</div>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">choose a voice · all of them unlock with the one download, tap to hear each</span>
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 8px; align-content: start; padding: 2px">
+${(v.neuralVoices||[]).map((nv)=>html`
+<div style="border-radius: 14px; background: var(--card); display: flex; align-items: center; gap: 10px; padding: 0 14px; opacity: 0.55">
+<span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink)"></span>
+<span style="font-size: 15px; font-weight: 600">${nv.name}</span>
+<span style="font-size: 12px; color: var(--muted2); flex: 1">${nv.accent}</span>
+${(nv.rec)?html`
+<span style="flex: none; height: 22px; padding: 0 8px; border-radius: 11px; background: #D5EDCD; font-size: 11px; font-weight: 600; display: flex; align-items: center">recommended</span>
+`:null}
+</div>
+`)}
+</div>
+</div>
+`:null}
+${(v.isSystem)?html`
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">choose a voice · ${v.voiceCount}</span>
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 60px; gap: 8px; align-content: start; padding: 2px">
+${(v.voices||[]).map((v)=>html`
+<button onClick="${v.pick}" aria-pressed="${v.pressed}" style="border-radius: 16px; background: var(--card); box-shadow: ${v.ring}; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; min-width: 0">
+<span style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 11px; border: 2px solid var(--ink); background: ${v.dot}; box-shadow: inset 0 0 0 4px var(--card)"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.name}</span>
+<span style="font-size: 12px; color: var(--muted2)">${v.lang}</span>
+</span>
+${(v.good)?html`
+<span style="flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: #D5EDCD; font-size: 12px; font-weight: 600; display: flex; align-items: center">${v.badge}</span>
+`:null}
+</button>
+`)}
+${(v.noVoices)?html`
+<p style="margin: 0; font-size: 15px; color: var(--muted2)">No voices found yet on this device. On the iPad this list fills with its installed voices.</p>
+`:null}
+</div>
+</div>
+`:null}
+`:null}
+
+${(v.isLook)?html`
+<h2 style="margin: 0; font-size: 26px; font-weight: 700">appearance</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">theme</span>
+<div style="display: flex; gap: 8px">
+${(v.segTheme||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">card lettering</span>
+<div style="display: flex; gap: 8px">
+${(v.segFont||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+<div style="display: flex; gap: 24px; align-items: baseline; padding: 14px 18px; border-radius: 18px; background: var(--card); font-family: ${v.fontSample}">
+<span style="font-size: 34px; font-weight: ${v.sampleW}">apple</span><span style="font-size: 34px; font-weight: ${v.sampleW}">grapes</span><span style="font-size: 34px; font-weight: ${v.sampleW}">I want</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted2)">${v.fontNote}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">card colors</span>
+<div style="display: flex; gap: 8px">
+${(v.segPal||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted2)">Bright uses bolder fills with an outline, growing richer from things to “I want”. Classic is the soft Fitzgerald Key look used on many printed picture cards. Both keep the same color for each word type.</p>
+</div>
+`:null}
+
+${(v.isBoard)?html`
+<div style="display: flex; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 26px; font-weight: 700; flex: 1">board</h2>
+<button onClick="${v.editCards}" style="height: 48px; padding: 0 20px 0 16px; border-radius: 24px; background: var(--ink); color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linejoin: round"></path></svg>
+edit cards
+</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">card size</span>
+<div style="display: flex; gap: 8px">
+${(v.segSize||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">sentence strip length</span>
+<div style="display: flex; gap: 8px">
+${(v.segStrip||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+</div>
+${(v.switches||[]).map((sw)=>html`
+<button onClick="${sw.toggle}" role="switch" aria-checked="${sw.checked}" style="min-height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px; text-align: left">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">${sw.label}</span><span style="font-size: 14px; color: var(--muted2)">${sw.hint}</span></span>
+<span style="width: 56px; height: 32px; flex: none; border-radius: 16px; background: ${sw.track}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${sw.side}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px var(--s20)"></span></span>
+</button>
+`)}
+<div style="position: relative; min-height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">“wow” card sound</span><span style="font-size: 14px; color: var(--muted2)">${v.wowStatus}</span></span>
+<label for="st-wow" style="height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ink); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; cursor: pointer">choose audio file</label>
+<input id="st-wow" type="file" accept="audio/*" onChange="${v.onWowFile}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; left: 0; top: 0"/>
+</div>
+`:null}
+
+${(v.isLock)?html`
+<h2 style="margin: 0; font-size: 26px; font-weight: 700">grown-up lock</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">press-and-hold time</span>
+<div style="display: flex; gap: 8px">
+${(v.segHold||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+</div>
+<button onClick="${v.changePin}" style="height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; font-size: 17px; font-weight: 600; text-align: left"><span>change PIN</span><span style="font-size: 14px; font-weight: 500; color: var(--muted2)">${v.pinNote}</span></button>
+<div style="padding: 16px 18px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 600">keep him in the app</span>
+<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Turn on Guided Access in iPad Settings › Accessibility › Guided Access, then triple-click the top button while the board is open.</span>
+</div>
+`:null}
+
+${(v.isBackup)?html`
+<h2 style="margin: 0; font-size: 26px; font-weight: 700">backup</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">Cards, recordings and settings live only on this iPad. Save a backup file to Files or iCloud Drive now and then, so nothing is lost if Safari clears its storage.</p>
+<div style="display: flex; gap: 12px">
+<button onClick="${v.saveBackup}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">save backup</button>
+<label style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">restore from backup<input type="file" accept=".json,application/json" onChange="${v.restoreBackup}" style="display: none"/></label>
+</div>
+<span style="font-size: 14px; color: var(--muted2)">${v.backupNote}</span>
+<div style="margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--card); display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 17px; font-weight: 600">reset to factory</span>
+<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Brings back the starting cards and categories, and removes every card, recording and sound you added. Settings and your PIN stay. Save a backup first.</span>
+${(v.resetIdle)?html`
+<button onClick="${v.resetAsk}" style="align-self: flex-start; height: 48px; padding: 0 22px; border-radius: 24px; background: #F7D0CB; color: #8E2A22; font-size: 16px; font-weight: 700">reset to factory…</button>
+`:null}
+${(v.resetAsking)?html`
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-size: 15px; font-weight: 600; color: #8E2A22">This can't be undone without a backup.</span>
+<button onClick="${v.resetCancel}" style="height: 48px; padding: 0 18px; border-radius: 24px; background: var(--soft); font-size: 16px; font-weight: 600">keep my cards</button>
+<button onClick="${v.resetDo}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: #C2453B; color: #FFFFFF; font-size: 16px; font-weight: 700">yes, reset</button>
+</div>
+`:null}
+${(v.resetDone)?html`
+<span style="font-size: 15px; font-weight: 600; color: #3D6B4C">Done. The board is back to its starting cards.</span>
+`:null}
+</div>
+`:null}
+
+</main>
+</div>`;
+Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "hold", "strip", "starter", "size", "sample", "sec"];
+export default Component;

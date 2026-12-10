@@ -1,0 +1,348 @@
+import { html, DCLogic, store, audio, speak, play } from './dc.js';
+import Icon from './Icon.js';
+import Settings from './Settings.js';
+import AddForm from './AddForm.js';
+
+const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
+const STARTERS={iwant:1,isee:1,ihear:1,ifeel:1};
+const PAGES=[
+ {id:'food',label:'food',icon:'apple',items:[['apple','apple'],['orangefruit','orange'],['raisins','raisins'],['crackers','crackers'],['nuggets','nuggets'],['meatballs','meatballs'],['cereal','cereal'],['toast','toast'],['pb','peanut butter'],['jelly','jelly'],['peas','peas'],['corn','corn']]},
+ {id:'drinks',label:'drinks',icon:'juice',items:[['juice','juice'],['water','water'],['milk','milk']]},
+ {id:'play',label:'play',icon:'puzzle',items:[['puzzle','puzzle'],['tablet','iPad'],['tv','cartoons'],['ball','ball'],['blocks','blocks'],['bubbles','bubbles'],['book','book'],['drum','music']]},
+ {id:'feel',label:'feelings',icon:'happy',items:[['happy','happy'],['sad','sad'],['mad','mad'],['tired','tired'],['hurt','hurt'],['scared','scared'],['wow','wow']]},
+ {id:'colors',label:'colors',icon:'blue',items:[['red','red'],['orange','orange'],['yellow','yellow'],['green','green'],['blue','blue'],['purple','purple'],['pink','pink'],['brown','brown']]},
+ {id:'places',label:'places',icon:'home',items:[['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed']]},
+ {id:'house',label:'household',icon:'mochi',items:[['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['blocks','blocks'],['lego','lego'],['figures','figures']]}
+];
+const CLS={iwant:'pron',isee:'pron',ihear:'pron',ifeel:'pron',more:'desc',big:'desc',little:'desc',help:'imp',stop:'imp',go:'verb',eat:'verb',drink:'verb',play:'verb',open:'verb',like:'verb',alldone:'soc',yes:'soc',no:'soc',wow:'soc'};
+PAGES[3].items.forEach(it=>{CLS[it[0]]='desc';});PAGES[4].items.forEach(it=>{CLS[it[0]]='desc';});
+const KEYS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch=>({ch:ch,shown:ch+ch.toLowerCase(),kind:'key'})).concat('0123456789'.split('').map(n=>({ch:n,shown:n,kind:'desc'})));
+const cls=(id)=>CLS[id]||'noun';
+// card colors. tier (default, 'bright' in settings): gray, green, blue, purple, red, gold by word type. classic: soft Fitzgerald Key.
+const PALS={
+ tier:{light:{fill:{noun:'#E1E3E8',verb:'#CDEDC7',desc:'#CCE0F8',soc:'#E0D3F7',imp:'#F8CFCA',pron:'#F8E08C'},edge:{noun:'#7E8594',verb:'#3E9B4F',desc:'#3D7BD0',soc:'#8456D1',imp:'#CC4A42',pron:'#A27606'}},
+       dark:{fill:{noun:'#596277',verb:'#2E7A47',desc:'#2F63B5',soc:'#6A44B5',imp:'#AE3A37',pron:'#D9A62A'},edge:{noun:'#9AA3B5',verb:'#6FD08A',desc:'#7FB1FF',soc:'#B794FF',imp:'#FF8A80',pron:'#FFE08A'}}},
+ classic:{light:{fill:{noun:'#F3E3D3',verb:'#D3EDCB',desc:'#CFE1F8',soc:'#EED4EE',imp:'#F8CCC6',pron:'#FCE29A'}},
+       dark:{fill:{noun:'#D2B9A2',verb:'#ABD3A0',desc:'#A6C2EA',soc:'#D6AEDC',imp:'#E6A096',pron:'#EBC970'}}}
+};
+const hex2=(h)=>{h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);};
+const lum=(h)=>{const c=hex2(h).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
+const shade=(h,amt)=>{const c=hex2(h).map(v=>Math.max(0,Math.min(255,Math.round(v*255+amt))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');};
+const look=(pal,theme,k,w)=>{const P=PALS[pal][theme];const f=P.fill[k];const ink=lum(f)>0.18?'#2A2622':'#FFFFFF';if(!P.edge)return {flat:f,bg:f,ring:'none',ink:'#2A2622'};
+  const glow=k==='pron'?(theme==='dark'?', 0 0 14px rgba(255,214,102,0.4)':', 0 0 10px rgba(214,160,20,0.3)'):'';
+  return {flat:f,bg:'linear-gradient(180deg, '+shade(f,theme==='dark'?22:16)+' 0%, '+f+' 70%)',ring:'inset 0 0 0 '+(w||2)+'px '+P.edge[k]+glow,ink:ink};};
+// shrink long labels so they stay on one line: about 0.6em per character in Futura
+const fit=(l,max,room)=>Math.max(11,Math.min(max,Math.floor(room/((l||'').length*0.6))))+'px';
+const LABEL={};CORE.forEach(it=>{LABEL[it[0]]=it[1];});
+const THEMES={
+ light:{bg:'#EEE7DC',text:'#2F2A26',muted:'#6B625A',tabOff:'#E2D9CB',tabOffText:'#5F574F',page:'#F8F4EE',pageShadow:'0 1px 0 rgba(60,40,20,0.05)',card:'#FFFFFF',cardShadow:'0 1px 0 rgba(60,40,20,0.06), 0 8px 20px rgba(60,40,20,0.07)',core:'#EFE8DD',strip:'#FFFFFF',stripSpeak:'#EAF3EC',ringSpeak:'0 0 0 4px #9CC5A8',stripShadow:'0 1px 0 rgba(60,40,20,0.06), 0 8px 20px rgba(60,40,20,0.05)',track:'#F3EEE6',dash:'#D6CCBE',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#E2D9CB',keySlot:'#F3EEE6',shade:'rgba(60,40,20,0.16)',fade0:'rgba(60,40,20,0)',knob:'#FFFFFF',knobSide:'flex-start',ring:'inset 0 0 0 3px #2F2A26',
+  pal:{pron:'#FFEDB0',verb:'#D5EDCD',desc:'#D5E5F8',noun:'#FDE0C4',soc:'#F8D7E3',imp:'#F7D0CB'}},
+ dark:{bg:'radial-gradient(120% 90% at 50% 0%, #2B3A57 0%, #1F2A42 60%, #1A2338 100%)',text:'#EEF1F6',muted:'#B4BDD0',tabOff:'#25314A',tabOffText:'#B4BDD0',page:'#2A3753',pageShadow:'none',card:'#34425F',cardShadow:'none',core:'#24304A',strip:'#2A3753',stripSpeak:'#2C4450',ringSpeak:'0 0 0 3px #8ED0C3',stripShadow:'none',track:'#222D45',dash:'#4A5A7A',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#34425F',keySlot:'#D9DEE8',shade:'rgba(5,8,18,0.5)',fade0:'rgba(5,8,18,0)',knob:'#1F2A42',knobSide:'flex-end',tileBg:'#46577C',ring:'0 0 0 3px #EEF1F6',
+  pal:{pron:'#E3D08E',verb:'#B3D3AA',desc:'#AEC5E6',noun:'#E5BF9B',soc:'#E2B5C6',imp:'#E0AAA2'}}
+};
+class Component extends DCLogic {
+  setTheme(v){v=v==='dark'?'dark':v==='auto'?'auto':'light';const cur=(this.state&&this.state.theme)||this.props.theme||'light';if(v===cur)return;const res=v==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;clearTimeout(this._v1);clearTimeout(this._v2);this.setState({veil:true,veilBg:res==='dark'?'#1F2A42':'#EEE7DC'});this._v1=setTimeout(()=>{this.setState({theme:v});this._v2=setTimeout(()=>this.setState({veil:false}),90);},210);}
+  say(t){speak(t);}
+  stripN(){return Math.max(3,Math.min(5,parseInt(store.get('settings',{}).strip||'3',10)||3));}
+  componentDidMount(){
+    const sn=Object.assign({},this.state.snd||{});Object.keys(sn).forEach(k=>{if(typeof sn[k]==='string'&&sn[k].indexOf('blob:')===0)delete sn[k];});
+    audio.all().then(all=>{const extra={};Object.keys(all).forEach(id=>{const u=URL.createObjectURL(all[id]);if(id==='wow')extra.wowUrl=u;else sn[id]=u;});this.setState(Object.assign({snd:sn},extra));}).catch(()=>this.setState({snd:sn}));
+    try{this._mq=window.matchMedia('(prefers-color-scheme: dark)');this._mqf=()=>this.forceUpdate();this._mq.addEventListener('change',this._mqf);}catch(e){}
+  }
+  cur(){return (this.state&&this.state.strip)||[];}
+  componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
+  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);this._au.play();}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||label);}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
+  renderVals() {
+    const st=this.state||{};
+    const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
+    const t=THEMES[themeId]||THEMES.light;
+    const palId=st.pal||'tier';
+    const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
+    const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;
+    const pageId=st.page||'house';
+    const starter=st.starter||(pageId==='feel'?'ifeel':'iwant');
+    
+    const strip=st.strip||[];
+    const adv=!!st.adv;
+    const ALL=adv?PAGES.concat([{id:'abc',label:'abc 123',icon:'abc',items:[]}]):PAGES;
+    const isKeys=pageId==='abc'&&adv;
+    const page=ALL.find(p=>p.id===pageId)||PAGES[0];
+    const editing=st.edit!==undefined?!!st.edit:this.props.mode==='edit';
+    const ov=st.ov||{};
+    const demoHid=this.props.mode==='edit'?{lego:1}:{};
+    const list=ov[page.id]||page.items.map(it=>({id:it[0],label:it[1],hidden:!!demoHid[it[0]]}));
+    const setList=(nl,extra)=>{const o=Object.assign({},(this.state&&this.state.ov)||{});o[page.id]=nl;this.setState(Object.assign({ov:o},extra||{}));};
+    const sh=st.sheet&&st.sheet.page===page.id?st.sheet:null;
+    const shItem=sh?list[sh.idx]:null;
+    const tabs=ALL.map(p=>{const on=p.id===page.id;return {id:p.id,label:p.label,icon:p.icon,iconSize:26,pressed:on?'true':'false',h:on?'64px':'56px',bg:on?t.page:t.tabOff,fg:on?t.text:t.tabOffText,weight:on?700:500,pick:()=>{if(p.id===page.id)return;clearTimeout(this._tf);this.setState({fadeG:true});this._tf=setTimeout(()=>{if(this._grid)this._grid.scrollTop=0;this.setState(Object.assign({page:p.id,scr:null,fadeG:false},store.get('settings',{}).starter===false?{}:{starter:p.id==='feel'?'ifeel':'iwant'}));},140);}};});
+    const core=CORE.map(it=>{const id=it[0],label=it[1];const isS=!!STARTERS[id];const on=isS&&id===starter;const L=LK(id);return {id:id,label:label,bg:L.bg,ink:L.ink,ring:on?(LK(id,3).ring!=='none'?LK(id,3).ring:t.ring):'none',tap:isS?()=>{this.say(label);this.setState({starter:id});}:()=>this.add(id,label)};});
+    const cards=isKeys?KEYS.map(k=>({id:'key',label:k.shown,say:k.ch,isPic:false,isKey:true,bg:k.kind==='desc'?P.desc:t.card,fg:k.kind==='desc'?'#2A2622':t.text,radius:'18px',pad:'0',tint:'none',tap:()=>this.add('key:'+k.kind,k.ch)})):list.map((it,i)=>({it:it,i:i})).filter(x=>editing||!x.it.hidden).map(x=>{const id=x.it.id,label=x.it.label,hid=!!x.it.hidden;return {id:id,sym:id.split('~')[0],label:label,say:label,aria:editing?('Edit '+label):label,isPic:true,isKey:false,isEdit:editing,fs:fit(label,22,148),op:editing&&hid?0.45:1,outline:editing&&hid?('3px dashed '+t.dash):'none',badgeBg:hid?t.track:t.say,badgeFg:hid?t.text:t.sayText,badgePad:'10px',badgeText:hid?'hidden':'edit',badgeIcon:hid?'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.4 2.9M6.2 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1':'M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4',bg:t.card,fg:t.text,radius:'24px',pad:'12px',tint:t.tileBg||LK(id).bg,tileRing:t.tileBg?'none':(PALS[palId].light.edge?('inset 0 0 0 1.5px '+PALS[palId].light.edge[xc[id]||cls(id)]+'59'):'none'),tap:editing?()=>this.setState({sheet:{page:page.id,idx:x.i,label:label,hidden:hid,confirm:false}}):()=>this.add(id,label)};});
+    const slots=Array.from({length:this.stripN()},(_,i)=>i).map(i=>{const it=strip[i];const key=it&&it.id.indexOf('key:')===0;return it?{filled:true,empty:false,isPic:!key,isKey:key,id:it.id,sym:it.id.split('~')[0],label:it.label,fs:fit(it.label,12,74),bg:key?(it.id==='key:desc'?P.desc:t.keySlot):LK(it.id).bg,ring:key?'none':LK(it.id).ring,ink:key?'#2A2622':LK(it.id).ink,remove:()=>{const cur=this.cur().slice();cur.splice(i,1);this.setState({strip:cur});}}:{filled:false,empty:true,isPic:false,isKey:false,id:'blank',label:'',bg:'transparent',remove:null};});
+    const showAdd=editing?!isKeys:page.id==='house';
+    const overflow=!isKeys&&(cards.length+(showAdd?1:0))>8;
+    const sc=(st.scr&&st.scr.page===page.id)?st.scr:{top:false,bot:overflow};
+    const speaking=!!st.speaking;
+    const fontId=st.font||({Geometric:'geo',Rounded:'round',Friendly:'friendly'}[this.props.labelFont||'Geometric']||'geo');
+    const pin=st.pin||'';
+    const digits=['1','2','3','4','5','6','7','8','9','','0','del'];
+    return {
+      tv:(themeId==='dark')?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2F2A26', 'inv': '#FFFFFF', 'muted': '#5F574F', 'faint': '#8A8178', 'sheet': '#F8F4EE', 'bg': '#EEE7DC', 'soft': '#EFE8DD', 'line': '#DCD3C6', 'card': '#FFFFFF', 's05': 'rgba(60,40,20,0.05)', 's06': 'rgba(60,40,20,0.06)', 's07': 'rgba(60,40,20,0.07)', 's08': 'rgba(60,40,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#6B625A'},
+      themeId:themeId,themePref:themePref,adv:adv,fontVal:fontId,fontId:fontId,wowName:st.wowName||'',
+      gearOffset:(135.1*(1-(st.gprog||0))).toFixed(1),
+      gearDown:()=>{clearInterval(this._g);const t0=Date.now();this._g=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/(1000*parseFloat(store.get('settings',{}).hold||'2')));if(p>=1){clearInterval(this._g);this.setState({gprog:0,pinOpen:true,pin:''});}else{this.setState({gprog:p});}},40);},
+      gearUp:()=>{clearInterval(this._g);if(this.state&&this.state.gprog)this.setState({gprog:0});},
+      pinOpen:!!st.pinOpen,settingsOpen:!!st.settingsOpen,
+      pinDots:[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'})),
+      pinKeys:digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;const cur=(this.state&&this.state.pin)||'';if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._pt);this._pt=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{pinOpen:false,pin:'',settingsOpen:true,pinWrong:false}:{pin:'',pinWrong:true}),280);}}})),
+      closePin:()=>this.setState({pinOpen:false,pin:'',pinWrong:false}),
+      pinTitle:st.pinWrong?'try again':'enter your PIN',
+      closeSettings:()=>{this.setState({setClosing:true});clearTimeout(this._sc);this._sc=setTimeout(()=>this.setState({settingsOpen:false,setClosing:false}),200);},
+      addOpen:st.addOpen!==undefined?!!st.addOpen:this.props.addOpen==='1',
+      openAdd:()=>this.setState({addOpen:true}),
+      closeAdd:()=>{this.setState({addClosing:true});clearTimeout(this._ac);this._ac=setTimeout(()=>this.setState({addOpen:false,addClosing:false}),200);},
+      addOp:st.addClosing?0:1,setOp:st.setClosing?0:1,gridOp:st.fadeG?0:1,gridY:st.fadeG?'6px':'0px',
+      onAdd:(c)=>{const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:false}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});if(c.url){sn[nid]=c.url;fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,page:pg.id,starter:pg.id==='feel'?'ifeel':'iwant',scr:null});},
+      onSet:(k,v)=>{if(k==='theme')this.setTheme(v);else if(k==='font')this.setState({font:v});else if(k==='wowAudio'){this.setState({wowUrl:v});fetch(v).then(r=>r.blob()).then(b=>audio.put('wow',b)).catch(()=>{});}else if(k==='wowName')this.setState({wowName:v});else if(k==='pal')this.setState({pal:v==='classic'?'classic':'tier'});else if(k==='edit')this.setState({edit:true,settingsOpen:false,sheet:null});else if(k==='factory'){this.setState({ov:{},strip:[],xcls:{},snd:{}});audio.all().then(all=>Promise.all(Object.keys(all).filter(id=>id!=='wow').map(id=>audio.del(id)))).catch(()=>{});}else if(k==='strip'||k==='hold'||k==='starter'){this.forceUpdate();}else if(k==='adv'){const cur=(this.state&&this.state.page)||'house';this.setState(v?{adv:true}:{adv:false,page:cur==='abc'?'house':cur});}},
+      t:t,isLight:themeId!=='dark',isDark:themeId==='dark',
+      themeLabel:themeId==='dark'?'Switch to light theme':'Switch to dark theme',
+      toggleTheme:()=>this.setTheme(themeId==='dark'?'light':'dark'),
+      veilOp:st.veil?1:0,veilBg:st.veilBg||'transparent',
+      darkOn:themeId==='dark'?'true':'false',knobX:themeId==='dark'?'44px':'4px',sunFill:themeId==='dark'?'none':'#F2C14E',sunInk:themeId==='dark'?'#8E99B2':'#A27606',moonFill:themeId==='dark'?'#F8E7A6':'none',moonInk:themeId==='dark'?'#D9B85A':'#8A8178',
+      tabs:tabs,core:core,cards:cards,slots:slots,showAdd:showAdd,addHint:editing?'goes at the end':'grown-ups only',
+      editing:editing,notEditing:!editing,coreOp:editing?0.4:1,corePe:editing?'none':'auto',doneEdit:()=>this.setState({edit:false,sheet:null}),
+      sheetOpen:!!(sh&&shItem),sheetMain:!!(sh&&!sh.confirm),sheetConfirm:!!(sh&&sh.confirm),
+      sheetId:shItem?shItem.id.split('~')[0]:'blank',sheetLabel:sh?sh.label:'',sheetTint:shItem?P[cls(shItem.id)]:'#FFFFFF',iconSheet:80,sheetOp:sh&&sh.hidden?0.5:1,
+      sheetHidden:sh&&sh.hidden?'true':'false',sheetTrack:sh&&sh.hidden?'#3D6B4C':'#CFC6B8',sheetSide:sh&&sh.hidden?'flex-end':'flex-start',
+      sheetPos:sh?('card '+(sh.idx+1)+' of '+list.length):'',sheetFirst:sh&&sh.idx===0?'true':'false',sheetLast:sh&&sh.idx===list.length-1?'true':'false',
+      sheetEarlierOp:sh&&sh.idx===0?0.4:1,sheetLaterOp:sh&&sh.idx===list.length-1?0.4:1,
+      sheetWord:(e)=>this.setState({sheet:Object.assign({},this.state.sheet,{label:e.target.value})}),
+      sheetHide:()=>this.setState({sheet:Object.assign({},this.state.sheet,{hidden:!this.state.sheet.hidden})}),
+      sheetEarlier:()=>{const s2=this.state.sheet;if(s2.idx===0)return;const nl=list.slice();const tmp=nl[s2.idx-1];nl[s2.idx-1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx-1})});},
+      sheetLater:()=>{const s2=this.state.sheet;if(s2.idx>=list.length-1)return;const nl=list.slice();const tmp=nl[s2.idx+1];nl[s2.idx+1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx+1})});},
+      sheetClose:()=>this.setState({sheet:null}),
+      sheetSave:()=>{const s2=this.state.sheet;const nl=list.slice();nl[s2.idx]=Object.assign({},nl[s2.idx],{label:(s2.label||'').trim()||nl[s2.idx].label,hidden:!!s2.hidden});setList(nl,{sheet:null});},
+      sheetAskDelete:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:true})}),
+      sheetBack:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:false})}),
+      sheetDelete:()=>{const s2=this.state.sheet;const nl=list.slice();nl.splice(s2.idx,1);setList(nl,{sheet:null});},
+      sheetDeleteNote:shItem&&page.items.some(it=>it[0]===shItem.id)?'This is one of the starting cards. Hiding it keeps it handy; if you delete it, “reset to factory” in settings brings it back.':'This removes the card, its symbol and its sound from this iPad. Hiding it instead keeps it for later.',
+      gridCols:isKeys?'repeat(9, minmax(0, 1fr))':'repeat(4, minmax(0, 1fr))',gridRows:isKeys?'repeat(4, minmax(0, 1fr))':'none',gridAuto:isKeys?'auto':'208px',
+      fadeTop:sc.top?1:0,fadeBot:sc.bot?1:0,
+      gridRef:(el)=>{this._grid=el;},
+      onGridScroll:(e)=>{const el=e.currentTarget;const top=el.scrollTop>4;const bot=el.scrollTop+el.clientHeight<el.scrollHeight-4;const cur=this.state&&this.state.scr;if(!cur||cur.page!==page.id||cur.top!==top||cur.bot!==bot)this.setState({scr:{page:page.id,top:top,bot:bot}});},gridGap:isKeys?'10px':'14px',
+      advLabel:adv?'Hide letters and numbers':'Show letters and numbers (advanced)',advPressed:adv?'true':'false',advBg:adv?t.say:t.toggleBg,advFg:adv?t.sayText:t.muted,
+      toggleAdv:()=>this.setState(adv?{adv:false,page:pageId==='abc'?'house':pageId}:{adv:true}),
+      starterId:starter,starterLabel:LABEL[starter],starterBg:LK(starter).bg,starterRing:LK(starter).ring,starterInk:LK(starter).ink,palId:palId,
+      font:{geo:"Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif",round:"'Nunito', system-ui, sans-serif",friendly:"'Fredoka', 'Nunito', system-ui, sans-serif"}[fontId]||"Futura, 'Futura PT', 'Jost', sans-serif",
+      iconL:88,iconS:42,iconC:36,iconAdd:48,
+      stripBg:speaking?t.stripSpeak:t.strip,
+      stripRing:speaking?t.ringSpeak:t.stripShadow,
+      sayStarter:()=>this.say(LABEL[starter]),
+      speak:()=>{const w=this.cur().map(x=>x.label).join(' ');this.say((LABEL[starter]+' '+w).trim());this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
+      clear:()=>this.setState({strip:[]})
+    };
+  }
+}
+Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: ${v.t.bg}; font-family: ${v.font}; color: ${v.t.text}; overflow: hidden">
+
+<div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
+${(v.tabs||[]).map((tab)=>html`
+<button onClick="${tab.pick}" aria-label="${tab.label}" aria-pressed="${tab.pressed}" style="width: 108px; flex: none; height: ${tab.h}; border-radius: 18px 18px 0 0; background: ${tab.bg}; color: ${tab.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: ${tab.weight}">
+<${Icon} icon=${tab.icon} size=${tab.iconSize}/>
+<span>${tab.label}</span>
+</button>
+`)}
+<div style="flex: 1"></div>
+<button onClick="${v.toggleTheme}" role="switch" aria-checked="${v.darkOn}" aria-label="Dark theme" style="width: 84px; height: 44px; flex: none; margin-bottom: 10px; box-sizing: border-box; padding: 4px; border-radius: 22px; background: ${v.t.toggleBg}; position: relative; display: flex; align-items: center; justify-content: space-between">
+<span aria-hidden="true" style="position: absolute; top: 4px; left: ${v.knobX}; width: 36px; height: 36px; border-radius: 18px; background: ${v.t.knob}; box-shadow: 0 1px 3px rgba(0,0,0,0.18); transition: left .3s cubic-bezier(.3,.7,.3,1)"></span>
+<span aria-hidden="true" style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" style="fill: ${v.sunFill}; stroke: ${v.sunInk}; stroke-width: 2px"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="fill: none; stroke: ${v.sunInk}; stroke-width: 2px; stroke-linecap: round"></path></svg></span>
+<span aria-hidden="true" style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" style="fill: ${v.moonFill}; stroke: ${v.moonInk}; stroke-width: 2px; stroke-linejoin: round"></path></svg></span>
+</button>
+<button onPointerDown="${v.gearDown}" onPointerUp="${v.gearUp}" onPointerLeave="${v.gearUp}" onPointerCancel="${v.gearUp}" aria-label="Settings for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: 24px; position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
+<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="24" cy="24" r="21.5" style="fill: none; stroke: ${v.t.say}; stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 135.1; stroke-dashoffset: ${v.gearOffset}; transform: rotate(-90deg); transform-origin: 24px 24px"></circle></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" style="fill: none; stroke: ${v.t.muted}; stroke-width: 2px"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" style="fill: none; stroke: ${v.t.muted}; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</button>
+</div>
+
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: 26px; background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; gap: 14px">
+<div style="flex: 1; min-width: 0; min-height: 0; position: relative; display: flex">
+<div ref="${v.gridRef}" onScroll="${v.onGridScroll}" style="flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: ${v.gridCols}; grid-template-rows: ${v.gridRows}; grid-auto-rows: ${v.gridAuto}; align-content: start; gap: ${v.gridGap}; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 2px 4px 8px; margin: -2px -4px -8px; opacity: ${v.gridOp}; transform: translateY(${v.gridY}); transition: opacity .16s ease, transform .2s ease">
+${(v.cards||[]).map((card)=>html`
+<button onClick="${card.tap}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
+${(card.isPic)?html`
+<div style="width: 116px; height: 116px; box-sizing: border-box; border-radius: 30px; background: ${card.tint}; box-shadow: ${card.tileRing}; display: flex; align-items: center; justify-content: center">
+<${Icon} icon=${card.sym} size=${v.iconL}/>
+</div>
+<span style="font-size: ${card.fs}; font-weight: 600; line-height: 1.15; text-align: center; white-space: nowrap">${card.label}</span>
+`:null}
+${(card.isEdit)?html`
+<span aria-hidden="true" style="position: absolute; left: 12px; top: 12px; display: grid; grid-template-columns: 5px 5px; gap: 4px">
+<span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span>
+</span>
+<span aria-hidden="true" style="position: absolute; right: 10px; top: 10px; height: 26px; box-sizing: border-box; padding: 0 10px 0 8px; border-radius: 13px; background: ${card.badgeBg}; color: ${card.badgeFg}; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 1px 2px rgba(40,30,20,0.18)">
+<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="${card.badgeIcon}" style="fill: none; stroke: ${card.badgeFg}; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+${card.badgeText}
+</span>
+`:null}
+${(card.isKey)?html`
+<span style="font-size: 40px; font-weight: 600; line-height: 1">${card.label}</span>
+`:null}
+</button>
+`)}
+${(v.showAdd)?html`
+<button onClick="${v.openAdd}" aria-label="Add a card, grown-ups only" style="scroll-snap-align: start; border-radius: 24px; box-sizing: border-box; border: 3px dashed ${v.t.dash}; color: ${v.t.muted}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+<${Icon} icon="add" size=${v.iconAdd}/>
+<span style="font-size: 19px; font-weight: 600">add a card</span>
+<span style="font-size: 14px; font-weight: 500">${v.addHint}</span>
+</button>
+`:null}
+</div>
+<div aria-hidden="true" style="position: absolute; left: -4px; right: -4px; top: -2px; height: 22px; pointer-events: none; border-radius: 14px 14px 0 0; background: linear-gradient(to bottom, ${v.t.shade}, ${v.t.fade0}); opacity: ${v.fadeTop}; transition: opacity .25s ease"></div>
+<div aria-hidden="true" style="position: absolute; left: -4px; right: -4px; bottom: -8px; height: 30px; pointer-events: none; border-radius: 0 0 14px 14px; background: linear-gradient(to top, ${v.t.shade}, ${v.t.fade0}); opacity: ${v.fadeBot}; transition: opacity .25s ease; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 6px; box-sizing: border-box">
+<div style="width: 40px; height: 22px; border-radius: 11px; background: ${v.t.card}; box-shadow: ${v.t.cardShadow}; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" style="fill: none; stroke: ${v.t.muted}; stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</div>
+</div>
+</div>
+<div style="width: 300px; flex: none; box-sizing: border-box; padding: 10px; border-radius: 22px; background: ${v.t.core}; opacity: ${v.coreOp}; pointer-events: ${v.corePe}; transition: opacity .25s ease; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 7px">
+${(v.core||[]).map((c)=>html`
+<button onClick="${c.tap}" aria-label="${c.label}" style="border-radius: 14px; background: ${c.bg}; color: ${c.ink}; box-shadow: ${c.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0">
+<${Icon} icon=${c.id} size=${v.iconC}/>
+<span style="font-size: 14px; font-weight: 600; line-height: 1.1">${c.label}</span>
+</button>
+`)}
+</div>
+</div>
+
+${(v.editing)?html`
+<div style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px 12px 12px 28px; border-radius: 28px; background: ${v.t.strip}; box-shadow: ${v.t.stripShadow}; display: flex; align-items: center; gap: 18px">
+<div style="width: 52px; height: 52px; flex: none; border-radius: 26px; background: ${v.t.track}; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" style="fill: none; stroke: ${v.t.text}; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 22px; font-weight: 700">editing cards</span>
+<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but he won't see them. Core words on the right stay put.</span>
+</div>
+<button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">done</button>
+</div>
+`:null}
+${(v.notEditing)?html`
+<div style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: 28px; background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
+<div style="display: flex; gap: 8px; padding: 4px; border-radius: 22px; background: ${v.t.track}">
+<button onClick="${v.sayStarter}" aria-label="${v.starterLabel}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<${Icon} icon=${v.starterId} size=${v.iconS}/>
+<span style="font-size: 15px; font-weight: 700">${v.starterLabel}</span>
+</button>
+${(v.slots||[]).map((slot)=>html`
+${(slot.filled)?html`
+<button onClick="${slot.remove}" aria-label="Remove ${slot.label}" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; padding: 4px; border-radius: 18px; background: ${slot.bg}; box-shadow: ${slot.ring}; color: ${slot.ink}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+${(slot.isPic)?html`
+<${Icon} icon=${slot.sym} size=${v.iconS}/>
+<span style="font-size: ${slot.fs}; font-weight: 600; line-height: 1.05; text-align: center; white-space: nowrap">${slot.label}</span>
+`:null}
+${(slot.isKey)?html`
+<span style="font-size: 40px; font-weight: 600; line-height: 1">${slot.label}</span>
+`:null}
+</button>
+`:null}
+${(slot.empty)?html`
+<div style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 3px dashed ${v.t.dash}"></div>
+`:null}
+`)}
+</div>
+<div style="flex: 1"></div>
+<button onClick="${v.clear}" aria-label="Throw away the sentence" style="width: 84px; height: 84px; flex: none; border-radius: 22px; background: ${v.t.track}; display: flex; align-items: center; justify-content: center">
+<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="19" y="5" width="10" height="6" rx="3" style="fill: #6E7B8C"></rect><rect x="8" y="9" width="32" height="6" rx="3" style="fill: #6E7B8C"></rect><path d="M11 17h26l-2.4 24.5a3 3 0 0 1-3 2.5H16.4a3 3 0 0 1-3-2.5Z" style="fill: #93A1B3"></path><rect x="17.5" y="22" width="3.5" height="16" rx="1.75" style="fill: #6E7B8C"></rect><rect x="27" y="22" width="3.5" height="16" rx="1.75" style="fill: #6E7B8C"></rect></svg>
+</button>
+<button onClick="${v.speak}" aria-label="Say the sentence" style="height: 84px; flex: none; padding: 0 32px 0 24px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700">
+<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: ${v.t.sayText}"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: ${v.t.sayText}; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
+say it
+</button>
+</div>
+`:null}
+
+
+${(v.sheetOpen)?html`
+<div class="pk-fade" style="position: absolute; inset: 0; z-index: 4; background: rgba(40,34,28,0.45); display: flex; align-items: center; justify-content: center">
+<div class="pk-rise" role="dialog" aria-label="Edit card" style="width: 640px; box-sizing: border-box; padding: 26px 28px 24px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
+${(v.sheetMain)?html`
+<div style="display: flex; gap: 24px">
+<div style="width: 170px; height: 190px; flex: none; border-radius: 24px; background: var(--card); opacity: ${v.sheetOp}; box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+<div style="width: 108px; height: 108px; border-radius: 28px; background: ${v.sheetTint}; display: flex; align-items: center; justify-content: center">
+<${Icon} icon=${v.sheetId} size=${v.iconSheet}/>
+</div>
+<span style="font-size: 20px; font-weight: 600; text-align: center; line-height: 1.15; padding: 0 8px">${v.sheetLabel}</span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">edit card</h1>
+<label for="ed-word" style="font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: -6px">word on the card</label>
+<input id="ed-word" value="${v.sheetLabel}" onInput="${v.sheetWord}" autocomplete="off" style="height: 50px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px; font-family: inherit; color: var(--ink); outline: none"/>
+<div style="display: flex; gap: 8px">
+<button onClick="${v.sheetEarlier}" aria-disabled="${v.sheetFirst}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetEarlierOp}">← move earlier</button>
+<button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">move later →</button>
+<span style="font-size: 14px; color: var(--muted2); align-self: center">${v.sheetPos}</span>
+</div>
+<button style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">change symbol, sound or category…</button>
+</div>
+</div>
+<button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">hide from the board</span><span style="font-size: 14px; color: var(--muted2)">For cards he isn't ready for yet. Nothing is deleted.</span></span>
+<span style="width: 56px; height: 32px; flex: none; border-radius: 16px; background: ${v.sheetTrack}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${v.sheetSide}"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--card); box-shadow: 0 1px 3px var(--s20)"></span></span>
+</button>
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: 26px; color: #B23A33; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" style="fill: none; stroke: #B23A33; stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+delete card
+</button>
+<div style="flex: 1"></div>
+<button onClick="${v.sheetClose}" style="height: 52px; padding: 0 20px; font-size: 18px; color: var(--muted)">cancel</button>
+<button onClick="${v.sheetSave}" style="height: 56px; padding: 0 30px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">save</button>
+</div>
+`:null}
+${(v.sheetConfirm)?html`
+<div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 8px 0 0">
+<div style="width: 120px; height: 120px; border-radius: 30px; background: ${v.sheetTint}; display: flex; align-items: center; justify-content: center">
+<${Icon} icon=${v.sheetId} size=${v.iconSheet}/>
+</div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">delete “${v.sheetLabel}”?</h1>
+<p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.45; color: var(--muted)">${v.sheetDeleteNote}</p>
+<div style="display: flex; gap: 12px; margin-top: 4px">
+<button onClick="${v.sheetBack}" style="height: 56px; padding: 0 26px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600">keep it</button>
+<button onClick="${v.sheetDelete}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #C2453B; color: #FFFFFF; font-size: 18px; font-weight: 700">delete</button>
+</div>
+</div>
+`:null}
+</div>
+</div>
+`:null}
+${(v.pinOpen)?html`
+<div class="pk-fade" style="position: absolute; inset: 0; z-index: 5; background: rgba(40,34,28,0.45); display: flex; align-items: center; justify-content: center">
+<div class="pk-rise" role="dialog" aria-label="Enter your PIN" style="width: 400px; box-sizing: border-box; padding: 32px 32px 20px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 18px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">${v.pinTitle}</h1>
+<div style="display: flex; gap: 16px">
+${(v.pinDots||[]).map((d)=>html`
+<div style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); background: ${d.bg}"></div>
+`)}
+</div>
+<div style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+${(v.pinKeys||[]).map((k)=>html`
+<button onClick="${k.tap}" aria-label="${k.aria}" style="height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
+`)}
+</div>
+<button onClick="${v.closePin}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">cancel</button>
+</div>
+</div>
+`:null}
+${(v.addOpen)?html`
+<div class="pk-fade" style="position: absolute; inset: 0; z-index: 7; opacity: ${v.addOp}; transition: opacity .2s ease">
+<${AddForm} theme=${v.themeId} onClose=${v.closeAdd} onAdd=${v.onAdd}/>
+</div>
+`:null}
+${(v.settingsOpen)?html`
+<div class="pk-fade" style="position: absolute; inset: 0; z-index: 6; opacity: ${v.setOp}; transition: opacity .2s ease">
+<${Settings} onBack=${v.closeSettings} onSet=${v.onSet} themeVal=${v.themePref} themeDark=${v.isDark} advVal=${v.adv} fontVal=${v.fontVal} palVal=${v.palId} wowName=${v.wowName}/>
+</div>
+`:null}
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 20; pointer-events: none; background: ${v.veilBg}; opacity: ${v.veilOp}; transition: opacity .17s ease"></div>
+</div>`;
+Component.persistKey = "board"; Component.persist = ["theme", "pal", "font", "adv", "ov", "xcls", "snd", "wowName"];
+export default Component;

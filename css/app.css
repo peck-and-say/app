@@ -1,0 +1,26 @@
+@font-face{font-family:'Nunito';font-weight:500;font-display:swap;src:url(../fonts/nunito-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(../fonts/nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:800 900;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:500;font-display:swap;src:url(../fonts/fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:600;font-display:swap;src:url(../fonts/fredoka-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:700 900;font-display:swap;src:url(../fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+
+html,body{margin:0;height:100%;overflow:hidden;background:#1A2338;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
+#stage{position:absolute;left:50%;top:50%;width:1133px;height:744px;transform-origin:50% 50%}
+
+button{transition:transform .12s ease}
+@keyframes pk-fade{from{opacity:0}to{opacity:1}}
+@keyframes pk-rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.pk-fade,main > *{animation:pk-fade .22s ease-out both}
+.pk-rise{animation:pk-rise .28s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+[data-font="round"] span,[data-font="round"] button,[data-font="round"] h1,[data-font="round"] p{font-weight:800 !important}
+a{color:#3D6B4C}a:hover{color:#30573E}
+button{font-family:inherit;border:0;padding:0;margin:0;cursor:pointer;color:inherit;background:none;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+input{font-family:inherit;color:var(--ink);outline:none}
+input[type=range]{accent-color:#3D6B4C}
+input:focus{border-color:#3D6B4C !important}

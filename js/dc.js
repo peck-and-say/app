@@ -1,0 +1,95 @@
+// Small runtime shared by every screen: rendering, saved settings, saved audio, speech.
+import { h, Component } from './vendor/preact.module.js';
+import htm from './vendor/htm.module.js';
+
+export const html = htm.bind(h);
+
+// ---------- saved settings (localStorage) ----------
+const NS = 'peckandsay.';
+export const store = {
+  get(key, def) {
+    try { const v = localStorage.getItem(NS + key); return v == null ? def : JSON.parse(v); } catch (e) { return def; }
+  },
+  set(key, val) {
+    try { localStorage.setItem(NS + key, JSON.stringify(val)); } catch (e) {}
+  },
+  keys() {
+    const out = [];
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(NS) === 0) out.push(k.slice(NS.length)); } } catch (e) {}
+    return out;
+  },
+  remove(key) { try { localStorage.removeItem(NS + key); } catch (e) {} }
+};
+
+// ---------- saved audio (IndexedDB) ----------
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('peckandsay', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('audio');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+function tx(mode, fn) {
+  return db().then((d) => new Promise((res, rej) => {
+    const t = d.transaction('audio', mode); const os = t.objectStore('audio');
+    const out = fn(os);
+    t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+    t.onerror = () => rej(t.error);
+  }));
+}
+export const audio = {
+  put: (id, blob) => tx('readwrite', (os) => os.put(blob, id)),
+  del: (id) => tx('readwrite', (os) => os.delete(id)),
+  clear: () => tx('readwrite', (os) => os.clear()),
+  all() {
+    return db().then((d) => new Promise((res, rej) => {
+      const out = {}; const t = d.transaction('audio', 'readonly'); const c = t.objectStore('audio').openCursor();
+      c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+    }));
+  }
+};
+
+// ---------- speech ----------
+export function speak(text, opt) {
+  try {
+    const s = window.speechSynthesis; if (!s || !text) return;
+    const sv = store.get('settings', {});
+    const p = Object.assign({ rate: sv.rate || 0.85, pitch: sv.pitch || 1, voice: sv.voice || null }, opt || {});
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = p.rate; u.pitch = p.pitch;
+    if (p.voice) { const v = (s.getVoices() || []).find((x) => x.voiceURI === p.voice); if (v) { u.voice = v; u.lang = v.lang; } }
+    s.speak(u);
+  } catch (e) {}
+}
+let player = null;
+export function play(url) {
+  try { if (player) player.pause(); player = new Audio(url); return player.play(); } catch (e) { return Promise.reject(e); }
+}
+
+// ---------- base class for the screens ----------
+// Screens were designed as "renderVals() returns values, template draws them".
+// persistKey + persist: state keys saved on this iPad and restored on launch.
+export class DCLogic extends Component {
+  constructor(props) {
+    super(props);
+    const C = this.constructor;
+    const saved = C.persistKey ? store.get(C.persistKey, {}) : {};
+    this.state = Object.assign({}, saved);
+  }
+  setState(patch, cb) {
+    const C = this.constructor;
+    super.setState(patch, () => {
+      if (C.persistKey && C.persist) {
+        const keep = {}; C.persist.forEach((k) => { if (this.state[k] !== undefined) keep[k] = this.state[k]; });
+        store.set(C.persistKey, keep);
+      }
+      if (cb) cb();
+    });
+  }
+  render() { return this.constructor.tpl(this.renderVals(), this); }
+}

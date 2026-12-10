@@ -1,0 +1,248 @@
+import { html, DCLogic, store, audio, speak, play } from './dc.js';
+import Icon from './Icon.js';
+
+const SYMS=[['apple','apple'],['orangefruit','orange'],['raisins','raisins'],['crackers','crackers'],['nuggets','nuggets'],['meatballs','meatballs'],['cereal','cereal'],['toast','toast'],['pb','peanut butter'],['jelly','jelly'],['peas','peas'],['corn','corn'],['juice','juice'],['water','water'],['milk','milk'],['puzzle','puzzle'],['tablet','iPad'],['tv','cartoons'],['ball','ball'],['blocks','blocks'],['bubbles','bubbles'],['book','book'],['drum','music'],['happy','happy'],['sad','sad'],['mad','mad'],['tired','tired'],['hurt','hurt'],['scared','scared'],['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed'],['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['lego','lego'],['figures','figures'],['eat','eat'],['drink','drink'],['play','play'],['go','go'],['stop','stop'],['open','open'],['more','more'],['help','help'],['big','big'],['little','little']];
+const CATS=[['food','food'],['drinks','drinks'],['play','play'],['feel','feelings'],['colors','colors'],['places','places'],['house','household']];
+const TYPES=[['noun','thing'],['verb','action'],['desc','describing'],['soc','social'],['imp','important'],['pron','I ___']];
+const VOICES=[['ipad','iPad voice'],['kokoro','Kokoro voice'],['rec','record my voice'],['file','sound file']];
+const PAL={pron:'#F8E08C',verb:'#CDEDC7',desc:'#CCE0F8',noun:'#E1E3E8',soc:'#E0D3F7',imp:'#F8CFCA'};
+class Component extends DCLogic {
+  speak(t){speak(t);}
+  componentWillUnmount(){clearInterval(this._h);clearTimeout(this._p);clearTimeout(this._rt);this.stopRec();}
+  stopRec(){try{if(this._mr&&this._mr.state!=='inactive')this._mr.stop();}catch(e){}}
+  play(url){try{if(this._au)this._au.pause();this._au=new Audio(url);this._au.play();}catch(e){}}
+  startRec(){if(!navigator.mediaDevices||!window.MediaRecorder){this.setState({recErr:true});return;}navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{const ch=[];const mr=new MediaRecorder(stream);this._mr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearTimeout(this._rt);const b=new Blob(ch,{type:mr.mimeType||'audio/mp4'});const u=URL.createObjectURL(b);this.setState({recording:false,recUrl:u,recLen:((Date.now()-this._r0)/1000).toFixed(1)});};this._r0=Date.now();mr.start();this.setState({recording:true,recErr:false});this._rt=setTimeout(()=>this.stopRec(),5000);}).catch(()=>this.setState({recErr:true,recording:false}));}
+  reset(){clearInterval(this._h);clearTimeout(this._p);this.stopRec();this.setState({step:'hold',prog:0,pin:'',word:'',sym:null,cat:'house',type:'noun',say:'',voice:'ipad',recUrl:null,recording:false,recErr:false,fileUrl:null,fileName:''});}
+  renderVals() {
+    const st=this.state||{};
+    const step=st.step||'hold';
+    const prog=st.prog||0;
+    const pin=st.pin||'';
+    const word=st.word||'';
+    const sym=st.sym||null;
+    const cat=st.cat||'house';
+    const type=st.type||'noun';
+    const say=st.say||'';
+    const voice=st.voice||'ipad';
+    const recUrl=st.recUrl||null;const recording=!!st.recording;const fileUrl=st.fileUrl||null;
+    const q=word.trim().toLowerCase();
+    const matches=q?SYMS.filter(s=>s[1].toLowerCase().indexOf(q)>=0||s[0].indexOf(q)>=0).slice(0,8):[];
+    const results=matches.map(s=>({id:s[0],name:s[1],pressed:s[0]===sym?'true':'false',ring:s[0]===sym?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06), 0 4px 12px var(--s06)',pick:()=>this.setState({sym:s[0]})}));
+    const digits=['1','2','3','4','5','6','7','8','9','','0','del'];
+    const keys=digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;const cur=(this.state&&this.state.pin)||'';if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._p);this._p=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{step:'form',pin:'',pinWrong:false}:{pin:'',pinWrong:true}),280);}}}));
+    const dots=[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'}));
+    const cats=CATS.map(c=>({label:c[1],pressed:c[0]===cat?'true':'false',bg:c[0]===cat?'var(--ink)':'var(--card)',fg:c[0]===cat?'var(--inv)':'var(--ink)',pick:()=>this.setState({cat:c[0]})}));
+    const types=TYPES.map(t=>({label:t[1],tint:PAL[t[0]],pressed:t[0]===type?'true':'false',bg:t[0]===type?'var(--card)':'transparent',ring:t[0]===type?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({type:t[0]})}));
+    const ready=!!(q&&sym)&&(voice==='rec'?!!recUrl:voice==='file'?!!fileUrl:true);
+    const voices=VOICES.map(v=>({label:v[1],pressed:v[0]===voice?'true':'false',dot:v[0]===voice?1:0,bg:v[0]===voice?'var(--card)':'transparent',ring:v[0]===voice?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({voice:v[0]})}));
+    const catLabel=(CATS.find(c=>c[0]===cat)||CATS[6])[1];
+    return {
+      tv:(this.props.theme==='dark')?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2F2A26', 'inv': '#FFFFFF', 'muted': '#5F574F', 'faint': '#8A8178', 'sheet': '#F8F4EE', 'bg': '#EEE7DC', 'soft': '#EFE8DD', 'line': '#DCD3C6', 'card': '#FFFFFF', 's05': 'rgba(60,40,20,0.05)', 's06': 'rgba(60,40,20,0.06)', 's07': 'rgba(60,40,20,0.07)', 's08': 'rgba(60,40,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#6B625A'},
+      isHold:step==='hold',isPin:step==='pin',isForm:step==='form',isSaved:step==='saved',
+      ringOffset:(364.4*(1-prog)).toFixed(1),
+      holdStart:()=>{clearInterval(this._h);const t0=Date.now();this._h=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/(1000*parseFloat(store.get('settings',{}).hold||'2')));if(p>=1){clearInterval(this._h);this.setState({prog:0,step:'pin',pin:''});}else{this.setState({prog:p});}},40);},
+      holdEnd:()=>{clearInterval(this._h);const s=(this.state&&this.state.step)||'hold';if(s==='hold')this.setState({prog:0});},
+      pinTitle:st.pinWrong?'try again':'enter your PIN',
+      cancel:()=>{this.reset();if(this.props.onClose)this.props.onClose();},
+      dots:dots,keys:keys,
+      word:word,onWord:(e)=>this.setState({word:e.target.value}),
+      sayText:say,onSay:(e)=>this.setState({say:e.target.value}),
+      sayPlaceholder:q?word.trim():'same as the word',
+      results:results,noQuery:!q,noMatch:!!q&&matches.length===0,tileSize:52,
+      cats:cats,types:types,catLabel:catLabel,
+      typeTint:PAL[type],hasSym:!!sym,noSym:!sym,symId:sym||'blank',previewSize:100,
+      previewLabel:q?word.trim():'your word',previewColor:q?'var(--ink)':'var(--faint)',
+      voices:voices,isTts:voice==='ipad'||voice==='kokoro',isRec:voice==='rec',isFile:voice==='file',
+      ttsNote:voice==='kokoro'?'Kokoro voices arrive in a later version. For now this card uses the iPad voice.':'Uses the iPad voice picked in settings.',
+      recTap:()=>{if(this.state&&this.state.recording)this.stopRec();else this.startRec();},
+      recAria:recording?'Stop recording':'Start recording',recIconSize:recording?'16px':'18px',recIconRadius:recording?'3px':'9px',
+      recStatus:st.recErr?'The microphone isn\'t available in this preview.':recording?'recording… tap to stop':recUrl?('recorded · '+st.recLen+' s'):'tap the red button to record',
+      recColor:st.recErr?'#B23A33':recUrl||recording?'var(--ink)':'var(--faint)',hasRec:!!recUrl&&!recording,recPlay:()=>{if(recUrl)this.play(recUrl);},
+      onFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);this.setState({fileUrl:u,fileName:f.name});this.play(u);},
+      fileStatus:fileUrl?st.fileName:'no file chosen yet',fileColor:fileUrl?'var(--ink)':'var(--faint)',
+      playPreview:()=>{if(voice==='rec'&&recUrl)this.play(recUrl);else if(voice==='file'&&fileUrl)this.play(fileUrl);else this.speak((say||word).trim());},
+      saveDisabled:ready?'false':'true',saveOpacity:ready?1:0.4,
+      save:()=>{if(!ready)return;if(this.props.onAdd)this.props.onAdd({id:sym,label:word.trim(),cat:cat,type:type,say:(say||'').trim(),url:voice==='rec'?recUrl:voice==='file'?fileUrl:null});this.setState({step:'saved'});}
+    };
+  }
+}
+Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; overflow: hidden; font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink)">
+<div style="position: absolute; inset: 0; background: rgba(40,34,28,0.45); z-index: 1; display: flex; align-items: center; justify-content: center">
+
+${(v.isHold)?html`
+<div class="pk-rise" role="dialog" aria-label="Grown-ups only" style="width: 440px; box-sizing: border-box; padding: 36px 32px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">grown-ups only</h1>
+<p style="margin: 0 0 8px; font-size: 17px; line-height: 1.4; color: var(--muted)">Press and hold the lock for 2 seconds. A quick tap does nothing, so little fingers can't get in.</p>
+<button onPointerDown="${v.holdStart}" onPointerUp="${v.holdEnd}" onPointerLeave="${v.holdEnd}" onPointerCancel="${v.holdEnd}" aria-label="Press and hold to unlock" style="width: 132px; height: 132px; border-radius: 66px; position: relative; display: flex; align-items: center; justify-content: center; background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s08); touch-action: none; user-select: none; -webkit-user-select: none">
+<svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="66" cy="66" r="58" style="fill: none; stroke: var(--soft); stroke-width: 8px"></circle><circle cx="66" cy="66" r="58" style="fill: none; stroke: #3D6B4C; stroke-width: 8px; stroke-linecap: round; stroke-dasharray: 364.4; stroke-dashoffset: ${v.ringOffset}; transform: rotate(-90deg); transform-origin: 66px 66px"></circle></svg>
+<svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" style="fill: #3D6B4C"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" style="fill: none; stroke: #3D6B4C; stroke-width: 2.4px; stroke-linecap: round"></path><circle cx="12" cy="15.5" r="1.6" style="fill: var(--card)"></circle></svg>
+</button>
+<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 12px 20px; margin-top: 4px">cancel</button>
+</div>
+`:null}
+
+${(v.isPin)?html`
+<div class="pk-rise" role="dialog" aria-label="Enter your PIN" style="width: 400px; box-sizing: border-box; padding: 32px 32px 20px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 18px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">${v.pinTitle}</h1>
+<div style="display: flex; gap: 16px">
+${(v.dots||[]).map((d)=>html`
+<div style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); background: ${d.bg}"></div>
+`)}
+</div>
+<div style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+${(v.keys||[]).map((k)=>html`
+<button onClick="${k.tap}" aria-label="${k.aria}" style="height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
+`)}
+</div>
+<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">cancel</button>
+</div>
+`:null}
+
+${(v.isForm)?html`
+<div class="pk-rise" role="dialog" aria-label="Add a card" style="width: 980px; height: 684px; box-sizing: border-box; padding: 22px 28px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1">add a card</h1>
+<button onClick="${v.cancel}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: var(--muted); stroke-width: 3px; stroke-linecap: round"></path></svg>
+</button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 28px">
+<div style="width: 220px; flex: none; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">preview</span>
+<div style="height: 236px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box">
+<div style="width: 132px; height: 132px; border-radius: 34px; background: ${v.typeTint}; display: flex; align-items: center; justify-content: center; transition: background .2s ease">
+${(v.hasSym)?html`
+<${Icon} icon=${v.symId} size=${v.previewSize}/>
+`:null}
+${(v.noSym)?html`
+<span style="font-size: 15px; color: var(--muted2); text-align: center; padding: 0 12px">pick a symbol</span>
+`:null}
+</div>
+<span style="font-size: 22px; font-weight: 600; text-align: center; line-height: 1.15; color: ${v.previewColor}">${v.previewLabel}</span>
+</div>
+<button onClick="${v.playPreview}" style="height: 48px; border-radius: 24px; background: var(--soft); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: var(--ink)"></path><path d="M16 8.5a5 5 0 0 1 0 7" style="fill: none; stroke: var(--ink); stroke-width: 2.2px; stroke-linecap: round"></path></svg>
+hear it
+</button>
+<div role="radiogroup" aria-label="How the card sounds" style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">how it sounds</span>
+${(v.voices||[]).map((v)=>html`
+<button role="radio" onClick="${v.pick}" aria-checked="${v.pressed}" style="height: 40px; padding: 0 12px; border-radius: 14px; background: ${v.bg}; box-shadow: ${v.ring}; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; text-align: left">
+<span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 4px; background: var(--ink); opacity: ${v.dot}"></span></span>
+${v.label}
+</button>
+`)}
+</div>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="ac-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">word on the card</label>
+<input id="ac-word" value="${v.word}" onInput="${v.onWord}" placeholder="type a word, like car or mochi" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">symbol <span style="font-weight: 500">· from the symbol library</span></span>
+<div style="height: 92px; display: flex; gap: 10px; overflow-x: auto; align-items: center; padding: 2px">
+${(v.results||[]).map((r)=>html`
+<button onClick="${r.pick}" aria-label="${r.name}" aria-pressed="${r.pressed}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<${Icon} icon=${r.id} size=${v.tileSize}/>
+<span style="font-size: 12px; color: var(--muted)">${r.name}</span>
+</button>
+`)}
+${(v.noQuery)?html`
+<span style="font-size: 15px; color: var(--muted2); padding: 0 8px; flex: none">Start typing to see matching symbols.</span>
+`:null}
+${(v.noMatch)?html`
+<span style="font-size: 15px; color: var(--muted2); padding: 0 8px; flex: none">No symbol for that word yet.</span>
+`:null}
+<button aria-label="Upload your own SVG symbol" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--muted2); stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+upload SVG
+</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">category</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+${(v.cats||[]).map((c)=>html`
+<button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: 20px; background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>
+`)}
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">word type <span style="font-weight: 500">· sets the card color</span></span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+${(v.types||[]).map((ty)=>html`
+<button onClick="${ty.pick}" aria-pressed="${ty.pressed}" style="height: 40px; padding: 0 12px 0 7px; border-radius: 20px; background: ${ty.bg}; box-shadow: ${ty.ring}; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600">
+<span style="width: 22px; height: 22px; border-radius: 11px; background: ${ty.tint}; box-shadow: inset 0 0 0 1px var(--s08b)"></span>
+${ty.label}
+</button>
+`)}
+</div>
+</div>
+
+${(v.isTts)?html`
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="ac-say" style="font-size: 14px; font-weight: 600; color: var(--muted)">what it says <span style="font-weight: 500">· spell it how it sounds if the voice gets it wrong</span></label>
+<input id="ac-say" value="${v.sayText}" onInput="${v.onSay}" placeholder="${v.sayPlaceholder}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+<span style="font-size: 13px; color: var(--muted2)">${v.ttsNote}</span>
+</div>
+`:null}
+
+${(v.isRec)?html`
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">your recording <span style="font-weight: 500">· say the word once, clearly, up to 5 seconds</span></span>
+<div style="height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 8px 0 8px; display: flex; align-items: center; gap: 12px">
+<button onClick="${v.recTap}" aria-label="${v.recAria}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; background: #E5534B; display: flex; align-items: center; justify-content: center">
+<span style="width: ${v.recIconSize}; height: ${v.recIconSize}; border-radius: ${v.recIconRadius}; background: var(--card)"></span>
+</button>
+<span style="flex: 1; font-size: 17px; color: ${v.recColor}">${v.recStatus}</span>
+${(v.hasRec)?html`
+<button onClick="${v.recPlay}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">play</button>
+`:null}
+</div>
+</div>
+`:null}
+
+${(v.isFile)?html`
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">sound file <span style="font-weight: 500">· MP3, M4A or WAV, kept on this iPad</span></span>
+<div style="height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 8px; display: flex; align-items: center; gap: 12px">
+<label style="height: 48px; padding: 0 18px; flex: none; border-radius: 24px; background: var(--soft); display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--ink); stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+choose file
+<input type="file" accept="audio/*" onChange="${v.onFile}" style="display: none"/>
+</label>
+<span style="flex: 1; min-width: 0; font-size: 17px; color: ${v.fileColor}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${v.fileStatus}</span>
+</div>
+</div>
+`:null}
+
+<div style="flex: 1"></div>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px">
+<button onClick="${v.cancel}" style="height: 52px; padding: 0 22px; font-size: 18px; color: var(--muted)">cancel</button>
+<button onClick="${v.save}" aria-disabled="${v.saveDisabled}" style="height: 56px; padding: 0 32px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700; opacity: ${v.saveOpacity}">save card</button>
+</div>
+</div>
+</div>
+</div>
+`:null}
+
+${(v.isSaved)?html`
+<div class="pk-rise" role="dialog" aria-label="Card added" style="width: 420px; box-sizing: border-box; padding: 32px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<div style="width: 140px; height: 140px; border-radius: 36px; background: ${v.typeTint}; display: flex; align-items: center; justify-content: center">
+<${Icon} icon=${v.symId} size=${v.previewSize}/>
+</div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">card added</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.4; color: var(--muted)">“${v.word}” is now at the end of ${v.catLabel}.</p>
+<button onClick="${v.cancel}" style="height: 56px; padding: 0 36px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">done</button>
+</div>
+`:null}
+
+</div>
+</div>`;
+export default Component;

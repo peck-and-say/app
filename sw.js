@@ -1,0 +1,111 @@
+// Peck & Say service worker: keeps the whole app on the iPad so it works offline.
+// A new version installs in the background and waits until a grown-up taps "update ready" in settings.
+const VERSION = 'ddcc4cd223';
+const CACHE = 'peckandsay-' + VERSION;
+const FILES = [
+ "css/app.css",
+ "fonts/fredoka-latin-500-normal.woff2",
+ "fonts/fredoka-latin-600-normal.woff2",
+ "fonts/fredoka-latin-700-normal.woff2",
+ "fonts/nunito-latin-500-normal.woff2",
+ "fonts/nunito-latin-600-normal.woff2",
+ "fonts/nunito-latin-700-normal.woff2",
+ "fonts/nunito-latin-800-normal.woff2",
+ "icons/icon-180.png",
+ "icons/icon-192.png",
+ "icons/icon-512-maskable.png",
+ "icons/icon-512.png",
+ "index.html",
+ "js/AddForm.js",
+ "js/Icon.js",
+ "js/Main.js",
+ "js/Settings.js",
+ "js/app.js",
+ "js/backup.js",
+ "js/dc.js",
+ "js/vendor/htm.module.js",
+ "js/vendor/preact.module.js",
+ "manifest.webmanifest",
+ "symbols/alldone.svg",
+ "symbols/apple.svg",
+ "symbols/ball.svg",
+ "symbols/bed.svg",
+ "symbols/blocks.svg",
+ "symbols/blue.svg",
+ "symbols/book.svg",
+ "symbols/brown.svg",
+ "symbols/bubbles.svg",
+ "symbols/car.svg",
+ "symbols/cereal.svg",
+ "symbols/corn.svg",
+ "symbols/crackers.svg",
+ "symbols/drink.svg",
+ "symbols/drum.svg",
+ "symbols/eat.svg",
+ "symbols/figures.svg",
+ "symbols/go.svg",
+ "symbols/green.svg",
+ "symbols/happy.svg",
+ "symbols/help.svg",
+ "symbols/home.svg",
+ "symbols/hurt.svg",
+ "symbols/ifeel.svg",
+ "symbols/ihear.svg",
+ "symbols/isee.svg",
+ "symbols/iwant.svg",
+ "symbols/jelly.svg",
+ "symbols/juice.svg",
+ "symbols/lego.svg",
+ "symbols/like.svg",
+ "symbols/mad.svg",
+ "symbols/meatballs.svg",
+ "symbols/milk.svg",
+ "symbols/minipets.svg",
+ "symbols/mochi.svg",
+ "symbols/more.svg",
+ "symbols/no.svg",
+ "symbols/nuggets.svg",
+ "symbols/open.svg",
+ "symbols/orange.svg",
+ "symbols/orangefruit.svg",
+ "symbols/outside.svg",
+ "symbols/park.svg",
+ "symbols/pb.svg",
+ "symbols/peas.svg",
+ "symbols/pink.svg",
+ "symbols/play.svg",
+ "symbols/purple.svg",
+ "symbols/puzzle.svg",
+ "symbols/raisins.svg",
+ "symbols/red.svg",
+ "symbols/sad.svg",
+ "symbols/scared.svg",
+ "symbols/shower.svg",
+ "symbols/stop.svg",
+ "symbols/stuffies.svg",
+ "symbols/tablet.svg",
+ "symbols/tired.svg",
+ "symbols/toast.svg",
+ "symbols/toilet.svg",
+ "symbols/toycars.svg",
+ "symbols/tv.svg",
+ "symbols/waffles.svg",
+ "symbols/water.svg",
+ "symbols/wow.svg",
+ "symbols/yellow.svg",
+ "symbols/yes.svg"
+];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'].concat(FILES))));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('peckandsay-') === 0 && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
+});
