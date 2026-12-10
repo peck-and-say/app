@@ -1,5 +1,5 @@
 // Runs Kokoro off the main thread, so the board stays smooth while sounds are being made.
-import { KokoroTTS } from './vendor/kokoro.web.js';
+import { KokoroTTS, phonemize } from './vendor/kokoro.web.js';
 
 const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 let tts = null;
@@ -24,6 +24,26 @@ function load() {
   return loading;
 }
 
+// Words Kokoro says wrong get exact sounds (IPA) from the app's list; the rest is read normally.
+async function gen(m, text, voice, speed, pron) {
+  const ks = Object.keys(pron || {});
+  if (!ks.length) return m.generate(text, { voice, speed });
+  ks.sort((a, b) => b.length - a.length);
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('\\b(' + ks.map(esc).join('|') + ')\\b', 'gi');
+  if (!re.test(text)) return m.generate(text, { voice, speed });
+  re.lastIndex = 0;
+  const bits = []; let at = 0, hit;
+  while ((hit = re.exec(text))) {
+    const before = text.slice(at, hit.index);
+    if (before.trim()) bits.push(await phonemize(before, voice[0]));
+    bits.push(pron[hit[0].toLowerCase()]); at = hit.index + hit[0].length;
+  }
+  const rest = text.slice(at); if (rest.trim()) bits.push(await phonemize(rest, voice[0]));
+  const { input_ids } = m.tokenizer(bits.join(' '), { truncation: true });
+  return m.generate_from_ids(input_ids, { voice, speed });
+}
+
 // One job at a time: the model can only speak one thing at once.
 self.onmessage = (e) => {
   const { id, op, text, voice, speed } = e.data || {};
@@ -31,7 +51,7 @@ self.onmessage = (e) => {
     try {
       if (op === 'load') { await load(); self.postMessage({ id, ok: true }); return; }
       const m = await load();
-      const out = await m.generate(text, { voice, speed });
+      const out = await gen(m, text, voice, speed, e.data.pron);
       self.postMessage({ id, ok: true, blob: out.toBlob() });
     } catch (err) {
       self.postMessage({ id, ok: false, error: (err && err.message) || String(err) });

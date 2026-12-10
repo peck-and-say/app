@@ -5,6 +5,10 @@ import { store, audio, audioCtx, fixWords, ipadSpeak } from './dc.js';
 import { showBusy, hideBusy, work } from './busy.js';
 
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
+// Built-in fixes for words Kokoro gets wrong: exact sounds in IPA. Spellings people type for the same word map here too,
+// so a card fixed to "moe chee" gets the smooth single-word version, not two stressed syllables.
+export const KPRON = { mochi: 'mˈoʊtʃi', 'moe chee': 'mˈoʊtʃi', 'moh chee': 'mˈoʊtʃi', 'mo chee': 'mˈoʊtʃi', 'moechee': 'mˈoʊtʃi', 'moe-chee': 'mˈoʊtʃi' };
+const KPRON_V = 1; // bump when KPRON changes: saved clips of those words are made again
 export const VOICES = {
   Heart: 'af_heart', Bella: 'af_bella', Eric: 'am_eric', Liam: 'am_liam', Nicole: 'af_nicole', Sarah: 'af_sarah',
   Michael: 'am_michael', Adam: 'am_adam', Emma: 'bf_emma', Isabella: 'bf_isabella', George: 'bm_george'
@@ -67,7 +71,7 @@ export function load(show) {
 
 async function render(text, v) {
   await load();
-  const r = await call('gen', { text, voice: v || voiceId(), speed: makeSpeed() });
+  const r = await call('gen', { text, voice: v || voiceId(), speed: makeSpeed(), pron: KPRON });
   await audio.put(key(text, v), r.blob);
   return r.blob;
 }
@@ -93,6 +97,11 @@ async function decode(k, blob) {
 let warming = null;
 export function warm() {
   if (!warming) { const done = work('Loading sounds…'); warming = audio.all().then(async (all) => {
+    if (store.get('kpronV', 0) !== KPRON_V) {
+      const re = new RegExp('\\b(' + Object.keys(KPRON).join('|') + ')\\b', 'i');
+      for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && re.test(k.split(':').slice(4).join(':'))) { try { await audio.del(k); } catch (e) {} delete all[k]; }
+      store.set('kpronV', KPRON_V);
+    }
     for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
   }).catch(() => {}).finally(done); }
   return warming;
