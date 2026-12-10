@@ -1,5 +1,5 @@
 // Runs Kokoro off the main thread, so the board stays smooth while sounds are being made.
-import { KokoroTTS, phonemize } from './vendor/kokoro.web.js';
+import { KokoroTTS, phonemize } from './vendor/kokoro.web.js?v=c6cc255b';
 
 const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 let tts = null;

@@ -1,6 +1,6 @@
 // Peck & Say service worker: keeps the whole app on the iPad so it works offline.
 // A new version installs in the background and waits until a grown-up taps "update ready" in settings.
-const VERSION = 'd663b728b4';
+const VERSION = 'f0cf225e36';
 const CACHE = 'peckandsay-' + VERSION;
 const RUNTIME = 'pk-runtime';
 const FILES = [
@@ -102,7 +102,7 @@ const FILES = [
  "symbols/yes.svg"
 ];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'].concat(FILES))));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./'].concat(FILES).map((u) => new Request(u, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('peckandsay-') === 0 && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -115,7 +115,7 @@ self.addEventListener('fetch', (e) => {
   // Kokoro: its code and speech engine download once on demand, then stay for offline use (the model and voices keep their own cache).
   const big = url.pathname.endsWith('/js/vendor/kokoro.web.js') || url.hostname === 'cdn.jsdelivr.net';
   if (big) {
-    e.respondWith(caches.open(RUNTIME).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+    e.respondWith(caches.open(RUNTIME).then((c) => c.match(req).then((hit) => hit || fetch(url.origin === location.origin ? new Request(req, { cache: 'reload' }) : req).then((res) => {
       if (res.ok || res.type === 'opaque') c.put(req, res.clone()).catch(() => {});
       return res;
     }))));
