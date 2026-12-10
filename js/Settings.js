@@ -41,7 +41,7 @@ class Component extends DCLogic {
       restoreBackup:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!window.confirm('Replace everything on this iPad with this backup?'))return;restoreBackup(f).then(()=>location.reload()).catch(x=>window.alert('That file could not be restored: '+x.message));},
       backupNote:store.get('lastBackup')?('last backup: '+new Date(store.get('lastBackup')).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'no backup yet',
       wowStatus:(st.wowName||this.props.wowName)?('plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'uses the voice until you choose a file',
-      onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}try{new Audio(url).play();}catch(x){}},
+      onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}play(url).catch(x=>{if(x&&x.name==='NotSupportedError')window.alert('That file could not be played on this iPad. MP3, M4A and WAV files work.');});},
       nav:nav,
       segEngine:this.seg('engine',[['system','iPad voices'],['kokoro','Kokoro (soon)']],'system'),
       isSystem:eng==='system',isNeural:eng!=='system',
@@ -240,7 +240,7 @@ ${(v.switches||[]).map((sw)=>html`
 <div style="position: relative; min-height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">“wow” card sound</span><span style="font-size: 14px; color: var(--muted2)">${v.wowStatus}</span></span>
 <label for="st-wow" style="height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ink); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; cursor: pointer">choose audio file</label>
-<input id="st-wow" type="file" accept="audio/*" onChange="${v.onWowFile}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; left: 0; top: 0"/>
+<input id="st-wow" type="file" onChange="${v.onWowFile}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; left: 0; top: 0"/>
 </div>
 `:null}
 
@@ -266,7 +266,7 @@ ${(v.isBackup)?html`
 <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">Cards, recordings and settings live only on this iPad. Save a backup file to Files or iCloud Drive now and then, so nothing is lost if Safari clears its storage.</p>
 <div style="display: flex; gap: 12px">
 <button onClick="${v.saveBackup}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">save backup</button>
-<label style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">restore from backup<input type="file" accept=".json,application/json" onChange="${v.restoreBackup}" style="display: none"/></label>
+<label style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">restore from backup<input type="file" onChange="${v.restoreBackup}" style="display: none"/></label>
 </div>
 <span style="font-size: 14px; color: var(--muted2)">${v.backupNote}</span>
 <div style="margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--card); display: flex; flex-direction: column; gap: 10px">

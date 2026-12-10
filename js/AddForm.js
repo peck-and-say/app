@@ -215,7 +215,7 @@ ${(v.isFile)?html`
 <label style="height: 48px; padding: 0 18px; flex: none; border-radius: 24px; background: var(--soft); display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer">
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--ink); stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 choose file
-<input type="file" accept="audio/*" onChange="${v.onFile}" style="display: none"/>
+<input type="file" onChange="${v.onFile}" style="display: none"/>
 </label>
 <span style="flex: 1; min-width: 0; font-size: 17px; color: ${v.fileColor}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${v.fileStatus}</span>
 </div>
