@@ -44,6 +44,7 @@ const THEMES={
 class Component extends DCLogic {
   setTheme(v){v=v==='dark'?'dark':v==='auto'?'auto':'light';const cur=(this.state&&this.state.theme)||this.props.theme||'light';if(v===cur)return;const res=v==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;clearTimeout(this._v1);clearTimeout(this._v2);const pv=document.getElementById('veil');if(pv){pv.style.background=res==='dark'?'#1F2A42':'#EEE7DC';pv.style.opacity='1';}this._v1=setTimeout(()=>{this.setState({theme:v});this._v2=setTimeout(()=>{if(pv)pv.style.opacity='0';},90);},210);}
   say(t){speak(t);}
+  spoken(id,label){if(id&&id.indexOf('key:')===0&&/^[A-Za-z]$/.test(label)){const N={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'ef',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'ar',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};return N[label.toLowerCase()];}return label;}
   editDone(c){const s0=this.state||{};const e=c.editOf;const o=Object.assign({},s0.ov||{});const listOf=(pid)=>{const pg=PAGES.find(p=>p.id===pid);return (o[pid]||(pg?pg.items.map(it=>({id:it[0],label:it[1],hidden:false})):[])).slice();};const src=listOf(e.page);const old=src[e.idx];if(!old)return;const same=c.cat===e.page;const dst=same?src:listOf(c.cat);let nid=c.id===e.sym?old.id:(dst.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id);const item={id:nid,label:c.label,hidden:!!old.hidden};if(same){src[e.idx]=item;o[e.page]=src;}else{src.splice(e.idx,1);o[e.page]=src;dst.push(item);o[c.cat]=dst;}const xcl=Object.assign({},s0.xcls||{});delete xcl[old.id];xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});const oldUrl=old.id==='wow'?null:sn[old.id];delete sn[old.id];delete sn['say:'+old.id];if(c.url&&old.id!=='wow'){sn[nid]=c.url;if(c.url!==oldUrl||nid!==old.id)fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(old.id!=='wow'&&(nid!==old.id||!c.url))audio.del(old.id).catch(()=>{});if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,editCard:null,page:c.cat});setTimeout(()=>this.kokoroPrepare(),300);}
   dragMove(a,b){if(this._move)this._move(a,b);}
   kokoroWords(){const st=this.state||{};const ov=st.ov||{};const sn=st.snd||{};const w=CORE.map(c=>c[1]);PAGES.forEach(p=>(ov[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{if(it.hidden||sn[it.id]||(it.id==='wow'&&st.wowUrl))return;w.push(sn['say:'+it.id]||it.label);}));return w;}
@@ -57,7 +58,7 @@ class Component extends DCLogic {
   }
   cur(){return (this.state&&this.state.strip)||[];}
   componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
-  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||label);}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
+  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||this.spoken(id,label));}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
   renderVals() {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
@@ -148,7 +149,7 @@ class Component extends DCLogic {
       stripBg:speaking?t.stripSpeak:t.strip,
       stripRing:speaking?t.ringSpeak:t.stripShadow,
       sayStarter:()=>this.say(LABEL[starter]),
-      speak:()=>{const snd0=(this.state&&this.state.snd)||{};speakParts([LABEL[starter]].concat(this.cur().map(x=>snd0['say:'+x.id]||x.label)));this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
+      speak:()=>{const snd0=(this.state&&this.state.snd)||{};speakParts([LABEL[starter]].concat(this.cur().map(x=>snd0['say:'+x.id]||this.spoken(x.id,x.label))));this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
       clear:()=>this.setState({strip:[]})
     };
   }

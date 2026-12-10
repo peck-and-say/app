@@ -1,2 +1,2 @@
 // Written by the build: changes whenever any app file changes.
-export const BUILD = '2eeebf';
+export const BUILD = '715cb2';

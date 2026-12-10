@@ -44,7 +44,10 @@ class Component extends DCLogic {
       resets:[['board','Reset Board','Brings back the starting cards. Removes the cards, recordings and sounds you added. Settings and PIN stay.'],['settings','Reset Settings','Voice, speed, look, lock timing and other settings go back to their defaults. Cards and PIN stay.'],['all','Reset All','Everything back to day one: cards, sounds, settings, and the PIN (1234). Kokoro needs downloading again.']].map(x=>{const r=st.reset||'';return {title:x[1],note:x[2],idle:r!==x[0]+'-ask'&&r!==x[0]+'-done',asking:r===x[0]+'-ask',done:r===x[0]+'-done',ask:()=>this.setState({reset:x[0]+'-ask'}),go:()=>{if(x[0]==='board'){this.setState({reset:'board-done'});if(this.props.onSet)this.props.onSet('factory',true);}else if(x[0]==='settings'){const b=Object.assign({},store.get('board',{}));['theme','pal','font','adv'].forEach(k=>delete b[k]);store.set('board',b);store.remove('settings');location.reload();}else{store.keys().forEach(k=>store.remove(k));audio.clear().catch(()=>{}).then(()=>location.reload());}}};}),
       updateReady:!!window.PK_UPDATE,applyUpdate:()=>{if(window.PK_UPDATE)window.PK_UPDATE();},
       pinNote:store.get('pin')?'Set':'1234 until you change it',
-      changePin:()=>{const p=window.prompt('New 4-digit PIN for the grown-up lock:');if(p==null)return;if(!/^\d{4}$/.test(p.trim())){window.alert('The PIN needs exactly 4 digits. Nothing changed.');return;}const q=window.prompt('Type the new PIN again:');if(q==null)return;if(q.trim()!==p.trim()){window.alert('Those didn\'t match. Nothing changed.');return;}store.set('pin',p.trim());this.forceUpdate();window.alert('PIN changed.');},
+      changePin:()=>this.setState({pinStep:'new',pinA:'',pinIn:'',pinErr:false}),pinCancel:()=>this.setState({pinStep:null,pinIn:''}),pinOn:!!st.pinStep,
+      pinHead:st.pinStep==='again'?'Type It Again':'Choose a New PIN',pinSub:st.pinErr?'Those didn\'t match. Try again.':'4 digits, for the grown-up lock',
+      pinDots:[0,1,2,3].map(i=>({bg:i<(st.pinIn||'').length?'var(--ink)':'transparent'})),
+      pinKeys:['1','2','3','4','5','6','7','8','9','','0','del'].map(d=>({label:d==='del'?'Delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{const s0=this.state||{};const cur=s0.pinIn||'';if(d==='')return;if(d==='del'){this.setState({pinIn:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pinIn:nx,pinErr:false});if(nx.length<4)return;clearTimeout(this._pn);this._pn=setTimeout(()=>{if(s0.pinStep==='new')this.setState({pinStep:'again',pinA:nx,pinIn:''});else if(nx===s0.pinA){store.set('pin',nx);this.setState({pinStep:null,pinIn:'',pinA:''});}else this.setState({pinStep:'new',pinIn:'',pinA:'',pinErr:true});},250);}})),
       saveBackup:()=>{saveBackup().then(()=>this.forceUpdate()).catch(e=>window.alert('Backup failed: '+e.message));},
       restoreBackup:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!window.confirm('Replace everything on this iPad with this backup?'))return;restoreBackup(f).then(()=>location.reload()).catch(x=>window.alert('That file could not be restored: '+x.message));},
       backupNote:store.get('lastBackup')?('Last backup: '+new Date(store.get('lastBackup')).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'No backup yet',
@@ -304,6 +307,13 @@ ${(r.done)?html`<span style="flex: none; font-size: 15px; font-weight: 700; colo
 `:null}
 
 </main>
+${(v.pinOn)?html`<div class="pk-fade" style="position: absolute; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700">${v.pinHead}</h1>
+<span style="font-size: 15px; color: var(--muted)">${v.pinSub}</span>
+<div style="display: flex; gap: 16px; margin: 4px 0 6px">${(v.pinDots||[]).map((d)=>html`<span style="width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); background: ${d.bg}"></span>`)}</div>
+<div style="display: grid; grid-template-columns: repeat(3, 84px); gap: 12px">${(v.pinKeys||[]).map((k)=>html`<button onClick="${k.tap}" aria-label="${k.aria}" style="height: 72px; border-radius: 36px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>`)}</div>
+<button onClick="${v.pinCancel}" style="margin-top: 6px; height: 44px; padding: 0 22px; border-radius: 22px; background: var(--card); font-size: 16px; font-weight: 600">Cancel</button>
+</div>`:null}
 </div>`;
 Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "hold", "strip", "starter", "size", "sample", "sec"];
 export default Component;
