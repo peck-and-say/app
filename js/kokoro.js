@@ -35,8 +35,8 @@ export const status = { phase: 'idle', pct: 0, done: 0, total: 0, error: '' }; /
 function emit(p) { Object.assign(status, p); listeners.forEach((f) => { try { f(status); } catch (e) {} }); }
 // While downloading or making sounds, a full-screen progress card blocks taps (Ross: no half-working board).
 onStatus((s) => {
-  if (s.phase === 'loading') showBusy('downloading Kokoro', 'A one-time download of about 90 MB. Please keep the app open.', (s.pct || 0) / 100, cancel);
-  else if (s.phase === 'preparing') showBusy('making card sounds · ' + s.done + ' of ' + s.total, 'Kokoro is making a sound for each card, so taps play instantly. Please keep the app open.', s.total ? s.done / s.total : 0, cancel);
+  if (s.phase === 'loading') showBusy('Downloading Kokoro', 'A one-time download of about 90 MB. Please keep the app open.', (s.pct || 0) / 100, cancel);
+  else if (s.phase === 'preparing') showBusy('Making Card Sounds · ' + s.done + ' of ' + s.total, 'Kokoro is making a sound for each card, so taps play instantly. Please keep the app open.', s.total ? s.done / s.total : 0, cancel);
   else hideBusy();
 });
 export function onStatus(f) { listeners.add(f); return () => listeners.delete(f); }
@@ -57,7 +57,7 @@ export function load(show) {
   if (show && !loud) { loud = true; emit({ phase: 'loading', pct: status.pct || 0, error: '' }); }
   if (loading) return loading;
   if (show) emit({ phase: 'loading', pct: 0, error: '' });
-  const done = show ? null : work('loading voice…');
+  const done = show ? null : work('Loading voice…');
   loading = call('load')
     .finally(() => { if (done) done(); })
     .then(() => { ready = true; loud = false; store.set('kokoro', Object.assign({}, store.get('kokoro', {}), { downloaded: true })); if (status.phase === 'loading') emit({ phase: 'ready', pct: 100 }); return true; })
@@ -92,7 +92,7 @@ async function decode(k, blob) {
 }
 let warming = null;
 export function warm() {
-  if (!warming) { const done = work('loading sounds…'); warming = audio.all().then(async (all) => {
+  if (!warming) { const done = work('Loading sounds…'); warming = audio.all().then(async (all) => {
     for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
   }).catch(() => {}).finally(done); }
   return warming;
@@ -109,7 +109,7 @@ function playBuf(b) {
 const making = new Set();
 function makeLater(text, v) {
   const k = key(text, v); if (making.has(k)) return; making.add(k);
-  const done = work('making a sound…');
+  const done = work('Making a sound…');
   render(text, v).then((blob) => decode(k, blob)).catch(() => {}).finally(() => { making.delete(k); done(); });
 }
 
@@ -169,7 +169,7 @@ export async function say(text, v) {
     const k = key(text, v);
     let b = bufs.get(k);
     if (!b && (!v || v === voiceId())) { const parts = fromClips(text); if (parts) return playList(parts); }
-    if (!b) { const done = work('making a sound…'); try { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); } finally { done(); } }
+    if (!b) { const done = work('Making a sound…'); try { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); } finally { done(); } }
     return playBuf(b);
   } catch (e) { console.warn('kokoro say failed', e); return false; }
 }

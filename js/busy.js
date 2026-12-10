@@ -20,7 +20,7 @@ export function showBusy(title, note, frac, onCancel) {
       + '<h1 class="b-title" style="margin:0;font-size:26px;font-weight:700"></h1>'
       + '<p class="b-note" style="margin:0;font-size:16px;line-height:1.45"></p>'
       + '<div class="b-track" style="height:14px;border-radius:7px;overflow:hidden"><div class="b-bar" style="height:100%;width:0;border-radius:7px;background:#3D6B4C;transition:width .3s ease"></div></div>'
-      + '<button class="b-cancel" style="align-self:flex-end;margin-top:4px;height:44px;padding:0 20px;border-radius:22px;font-size:16px;font-weight:600;font-family:inherit;border:0;cursor:pointer">cancel</button>'
+      + '<button class="b-cancel" style="align-self:flex-end;margin-top:4px;height:44px;padding:0 20px;border-radius:22px;font-size:16px;font-weight:600;font-family:inherit;border:0;cursor:pointer">Cancel</button>'
       + '</div>';
     // swallow every touch except on the cancel button
     ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchmove', 'contextmenu'].forEach((t) => el.addEventListener(t, (e) => {

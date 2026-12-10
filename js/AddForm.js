@@ -2,14 +2,14 @@ import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import Icon from './Icon.js';
 
 const SYMS=[['apple','apple'],['orangefruit','orange'],['raisins','raisins'],['crackers','crackers'],['nuggets','nuggets'],['meatballs','meatballs'],['cereal','cereal'],['toast','toast'],['pb','peanut butter'],['jelly','jelly'],['peas','peas'],['corn','corn'],['juice','juice'],['water','water'],['milk','milk'],['puzzle','puzzle'],['tablet','iPad'],['tv','cartoons'],['ball','ball'],['blocks','blocks'],['bubbles','bubbles'],['book','book'],['drum','music'],['happy','happy'],['sad','sad'],['mad','mad'],['tired','tired'],['hurt','hurt'],['scared','scared'],['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed'],['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['lego','lego'],['figures','figures'],['eat','eat'],['drink','drink'],['play','play'],['go','go'],['stop','stop'],['open','open'],['more','more'],['help','help'],['big','big'],['little','little']];
-const CATS=[['food','food'],['drinks','drinks'],['play','play'],['feel','feelings'],['colors','colors'],['places','places'],['house','household']];
-const TYPES=[['noun','thing'],['verb','action'],['desc','describing'],['soc','social'],['imp','important'],['pron','I ___']];
-const VOICES=[['ipad','iPad voice'],['kokoro','Kokoro voice'],['rec','record my voice'],['file','sound file']];
+const CATS=[['food','Food'],['drinks','Drinks'],['play','Play'],['feel','Feelings'],['colors','Colors'],['places','Places'],['house','Household']];
+const TYPES=[['noun','Thing'],['verb','Action'],['desc','Describing'],['soc','Social'],['imp','Important'],['pron','I ___']];
+const VOICES=[['ipad','iPad Voice'],['kokoro','Kokoro Voice'],['rec','Record My Voice'],['file','Sound File']];
 const PAL={pron:'#F8E08C',verb:'#CDEDC7',desc:'#CCE0F8',noun:'#E1E3E8',soc:'#E0D3F7',imp:'#F8CFCA'};
 class Component extends DCLogic {
   speak(t){speak(t);}
   componentWillUnmount(){clearInterval(this._h);clearTimeout(this._p);clearTimeout(this._rt);this.stopRec();}
-  componentWillMount(){const ed=this.props.edit;if(ed)this.setState({step:'form',word:ed.label||'',sym:ed.sym||null,cat:ed.cat||'house',type:ed.type||'noun',say:ed.say||'',voice:ed.url?'file':'ipad',fileUrl:ed.url||null,fileName:ed.url?'its current sound':''});}
+  componentWillMount(){const ed=this.props.edit;if(ed)this.setState({step:'form',word:ed.label||'',sym:ed.sym||null,cat:ed.cat||'house',type:ed.type||'noun',say:ed.say||'',voice:ed.url?'file':'ipad',fileUrl:ed.url||null,fileName:ed.url?'Its current sound':''});}
   stopRec(){try{if(this._mr&&this._mr.state!=='inactive')this._mr.stop();}catch(e){}}
   play(url){try{if(this._au)this._au.pause();this._au=new Audio(url);this._au.play();}catch(e){}}
   startRec(){if(!navigator.mediaDevices||!window.MediaRecorder){this.setState({recErr:true});return;}navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{const ch=[];const mr=new MediaRecorder(stream);this._mr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearTimeout(this._rt);const b=new Blob(ch,{type:mr.mimeType||'audio/mp4'});const u=URL.createObjectURL(b);this.setState({recording:false,recUrl:u,recLen:((Date.now()-this._r0)/1000).toFixed(1)});};this._r0=Date.now();mr.start();this.setState({recording:true,recErr:false});this._rt=setTimeout(()=>this.stopRec(),5000);}).catch(()=>this.setState({recErr:true,recording:false}));}
@@ -43,13 +43,13 @@ class Component extends DCLogic {
       ringOffset:(364.4*(1-prog)).toFixed(1),
       holdStart:()=>{clearInterval(this._h);const t0=Date.now();this._h=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/(1000*parseFloat(store.get('settings',{}).hold||'2')));if(p>=1){clearInterval(this._h);this.setState({prog:0,step:'pin',pin:''});}else{this.setState({prog:p});}},40);},
       holdEnd:()=>{clearInterval(this._h);const s=(this.state&&this.state.step)||'hold';if(s==='hold')this.setState({prog:0});},
-      formTitle:this.props.edit?'change this card':'add a card',
-      pinTitle:st.pinWrong?'try again':'enter your PIN',
+      formTitle:this.props.edit?'Change This Card':'Add a Card',
+      pinTitle:st.pinWrong?'Try Again':'Enter Your PIN',
       cancel:()=>{this.reset();if(this.props.onClose)this.props.onClose();},
       dots:dots,keys:keys,
       word:word,onWord:(e)=>this.setState({word:e.target.value}),
       sayText:say,onSay:(e)=>this.setState({say:e.target.value}),
-      sayPlaceholder:q?word.trim():'same as the word',
+      sayPlaceholder:q?word.trim():'Same as the word',
       results:results,noQuery:!q,noMatch:!!q&&matches.length===0,tileSize:52,
       cats:cats,types:types,catLabel:catLabel,
       typeTint:PAL[type],hasSym:!!sym,noSym:!sym,symId:sym||'blank',previewSize:100,
@@ -58,13 +58,13 @@ class Component extends DCLogic {
       ttsNote:voice==='kokoro'?(store.get('kokoro',{}).downloaded&&store.get('settings',{}).engine==='kokoro'?'Kokoro makes this card\'s sound once when you save it. This preview uses the iPad voice.':'Download Kokoro in Settings › voice first. Until then this card uses the iPad voice.'):'Uses the iPad voice picked in settings.',
       recTap:()=>{if(this.state&&this.state.recording)this.stopRec();else this.startRec();},
       recAria:recording?'Stop recording':'Start recording',recIconSize:recording?'16px':'18px',recIconRadius:recording?'3px':'9px',
-      recStatus:st.recErr?'The microphone isn\'t available in this preview.':recording?'recording… tap to stop':recUrl?('recorded · '+st.recLen+' s'):'tap the red button to record',
-      recColor:st.recErr?'#B23A33':recUrl||recording?'var(--ink)':'var(--faint)',hasRec:!!recUrl&&!recording,recPlay:()=>{if(recUrl)this.play(recUrl);},
+      recStatus:st.recErr?'The microphone isn\'t available in this preview.':recording?'Recording… tap to stop':recUrl?('Recorded · '+st.recLen+' s'):'Tap the red button to record',
+      recColor:st.recErr?(this.props.theme==='dark'?'#F4A79E':'#B23A33'):recUrl||recording?'var(--ink)':'var(--faint)',hasRec:!!recUrl&&!recording,recPlay:()=>{if(recUrl)this.play(recUrl);},
       onFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);this.setState({fileUrl:u,fileName:f.name});this.play(u);},
-      fileStatus:fileUrl?st.fileName:'no file chosen yet',fileColor:fileUrl?'var(--ink)':'var(--faint)',
+      fileStatus:fileUrl?st.fileName:'No file chosen yet',fileColor:fileUrl?'var(--ink)':'var(--faint)',
       playPreview:()=>{if(voice==='rec'&&recUrl)this.play(recUrl);else if(voice==='file'&&fileUrl)this.play(fileUrl);else this.speak((say||word).trim());},
       saveDisabled:ready?'false':'true',saveOpacity:ready?1:0.4,
-      upLabel:/^u\d+$/.test(sym||'')?'your SVG ✓':'upload SVG',upRing:/^u\d+$/.test(sym||'')?'inset 0 0 0 3px var(--ink)':'none',
+      upLabel:/^u\d+$/.test(sym||'')?'Your SVG ✓':'Upload SVG',upRing:/^u\d+$/.test(sym||'')?'inset 0 0 0 3px var(--ink)':'none',
       onSvg:(e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const isSvg=/svg/i.test(f.type)||/\.svg$/i.test(f.name);const isPng=/png/i.test(f.type)||/\.png$/i.test(f.name);if(!isSvg&&!isPng){window.alert('Please pick an SVG (or PNG) file.');return;}if(f.size>400000){window.alert('That file is too big for a symbol (over 400 KB).');return;}const rd=new FileReader();rd.onload=()=>{let url=rd.result;if(isSvg){const txt=String(url);if(!/<svg[\s>]/i.test(txt)){window.alert('That file does not look like an SVG.');return;}url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);}const id='u'+Date.now();const all=Object.assign({},store.get('syms',{}));all[id]=url;try{store.set('syms',all);}catch(x){window.alert('Not enough room on this iPad to keep that symbol.');return;}this.setState({sym:id});};if(isSvg)rd.readAsText(f);else rd.readAsDataURL(f);},
       save:()=>{if(!ready)return;if(this.props.onAdd)this.props.onAdd({id:sym||'missing',label:word.trim(),cat:cat,type:type,say:(say||'').trim(),url:voice==='rec'?recUrl:voice==='file'?fileUrl:null,editOf:this.props.edit||null});if(this.props.edit){if(this.props.onClose)this.props.onClose();}else this.setState({step:'saved'});}
     };
@@ -75,13 +75,13 @@ Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.
 
 ${(v.isHold)?html`
 <div class="pk-rise" role="dialog" aria-label="Grown-ups only" style="width: 440px; box-sizing: border-box; padding: 36px 32px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
-<h1 style="margin: 0; font-size: 28px; font-weight: 700">grown-ups only</h1>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Grown-Ups Only</h1>
 <p style="margin: 0 0 8px; font-size: 17px; line-height: 1.4; color: var(--muted)">Press and hold the lock for 2 seconds. A quick tap does nothing, so little fingers can't get in.</p>
 <button onPointerDown="${v.holdStart}" onPointerUp="${v.holdEnd}" onPointerLeave="${v.holdEnd}" onPointerCancel="${v.holdEnd}" aria-label="Press and hold to unlock" style="width: 132px; height: 132px; border-radius: 66px; position: relative; display: flex; align-items: center; justify-content: center; background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s08); touch-action: none; user-select: none; -webkit-user-select: none">
 <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="66" cy="66" r="58" style="fill: none; stroke: var(--soft); stroke-width: 8px"></circle><circle cx="66" cy="66" r="58" style="fill: none; stroke: #3D6B4C; stroke-width: 8px; stroke-linecap: round; stroke-dasharray: 364.4; stroke-dashoffset: ${v.ringOffset}; transform: rotate(-90deg); transform-origin: 66px 66px"></circle></svg>
 <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" style="fill: #3D6B4C"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" style="fill: none; stroke: #3D6B4C; stroke-width: 2.4px; stroke-linecap: round"></path><circle cx="12" cy="15.5" r="1.6" style="fill: var(--card)"></circle></svg>
 </button>
-<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 12px 20px; margin-top: 4px">cancel</button>
+<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 12px 20px; margin-top: 4px">Cancel</button>
 </div>
 `:null}
 
@@ -98,7 +98,7 @@ ${(v.keys||[]).map((k)=>html`
 <button onClick="${k.tap}" aria-label="${k.aria}" style="height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
-<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">cancel</button>
+<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">Cancel</button>
 </div>
 `:null}
 
@@ -113,24 +113,24 @@ ${(v.isForm)?html`
 
 <div style="flex: 1; min-height: 0; display: flex; gap: 28px">
 <div style="width: 220px; flex: none; display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">preview</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Preview</span>
 <div style="height: 236px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box">
 <div style="width: 132px; height: 132px; border-radius: 34px; background: ${v.typeTint}; display: flex; align-items: center; justify-content: center; transition: background .2s ease">
 ${(v.hasSym)?html`
 <${Icon} icon=${v.symId} size=${v.previewSize}/>
 `:null}
 ${(v.noSym)?html`
-<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink)"><${Icon} icon="missing" size="72"/><span style="font-size: 13px; color: var(--muted2); text-align: center">no symbol yet</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink)"><${Icon} icon="missing" size="72"/><span style="font-size: 13px; color: var(--muted2); text-align: center">No symbol yet</span></span>
 `:null}
 </div>
 <span style="font-size: 22px; font-weight: 600; text-align: center; line-height: 1.15; color: ${v.previewColor}">${v.previewLabel}</span>
 </div>
 <button onClick="${v.playPreview}" style="height: 48px; border-radius: 24px; background: var(--soft); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600">
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: var(--ink)"></path><path d="M16 8.5a5 5 0 0 1 0 7" style="fill: none; stroke: var(--ink); stroke-width: 2.2px; stroke-linecap: round"></path></svg>
-hear it
+Hear It
 </button>
 <div role="radiogroup" aria-label="How the card sounds" style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">how it sounds</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">How It Sounds</span>
 ${(v.voices||[]).map((v)=>html`
 <button role="radio" onClick="${v.pick}" aria-checked="${v.pressed}" style="height: 40px; padding: 0 12px; border-radius: 14px; background: ${v.bg}; box-shadow: ${v.ring}; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; text-align: left">
 <span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center"><span style="width: 8px; height: 8px; border-radius: 4px; background: var(--ink); opacity: ${v.dot}"></span></span>
@@ -142,12 +142,12 @@ ${v.label}
 
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-direction: column; gap: 6px">
-<label for="ac-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">word on the card</label>
+<label for="ac-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
 <input id="ac-word" value="${v.word}" onInput="${v.onWord}" placeholder="type a word, like car or mochi" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">symbol <span style="font-weight: 500">· from the symbol library</span></span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Symbol <span style="font-weight: 500">· From the symbol library</span></span>
 <div style="height: 92px; display: flex; gap: 10px; overflow-x: auto; align-items: center; padding: 2px">
 ${(v.results||[]).map((r)=>html`
 <button onClick="${r.pick}" aria-label="${r.name}" aria-pressed="${r.pressed}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
@@ -170,7 +170,7 @@ ${v.upLabel}
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">category</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Category</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 ${(v.cats||[]).map((c)=>html`
 <button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: 20px; background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>
@@ -179,7 +179,7 @@ ${(v.cats||[]).map((c)=>html`
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">word type <span style="font-weight: 500">· sets the card color</span></span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Word Type <span style="font-weight: 500">· Sets the card color</span></span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 ${(v.types||[]).map((ty)=>html`
 <button onClick="${ty.pick}" aria-pressed="${ty.pressed}" style="height: 40px; padding: 0 12px 0 7px; border-radius: 20px; background: ${ty.bg}; box-shadow: ${ty.ring}; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600">
@@ -192,7 +192,7 @@ ${ty.label}
 
 ${(v.isTts)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
-<label for="ac-say" style="font-size: 14px; font-weight: 600; color: var(--muted)">what it says <span style="font-weight: 500">· spell it how it sounds if the voice gets it wrong</span></label>
+<label for="ac-say" style="font-size: 14px; font-weight: 600; color: var(--muted)">What It Says <span style="font-weight: 500">· Spell it how it sounds if the voice gets it wrong</span></label>
 <input id="ac-say" value="${v.sayText}" onInput="${v.onSay}" placeholder="${v.sayPlaceholder}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 <span style="font-size: 13px; color: var(--muted2)">${v.ttsNote}</span>
 </div>
@@ -200,7 +200,7 @@ ${(v.isTts)?html`
 
 ${(v.isRec)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">your recording <span style="font-weight: 500">· say the word once, clearly, up to 5 seconds</span></span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Your Recording <span style="font-weight: 500">· Say the word once, clearly, up to 5 seconds</span></span>
 <div style="height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 8px 0 8px; display: flex; align-items: center; gap: 12px">
 <button onClick="${v.recTap}" aria-label="${v.recAria}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; background: #E5534B; display: flex; align-items: center; justify-content: center">
 <span style="width: ${v.recIconSize}; height: ${v.recIconSize}; border-radius: ${v.recIconRadius}; background: var(--card)"></span>
@@ -215,11 +215,11 @@ ${(v.hasRec)?html`
 
 ${(v.isFile)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">sound file <span style="font-weight: 500">· MP3, M4A or WAV, kept on this iPad</span></span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Sound File <span style="font-weight: 500">· MP3, M4A or WAV, kept on this iPad</span></span>
 <div style="height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 8px; display: flex; align-items: center; gap: 12px">
 <label style="height: 48px; padding: 0 18px; flex: none; border-radius: 24px; background: var(--soft); display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer">
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--ink); stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
-choose file
+Choose File
 <input type="file" onChange="${v.onFile}" style="display: none"/>
 </label>
 <span style="flex: 1; min-width: 0; font-size: 17px; color: ${v.fileColor}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${v.fileStatus}</span>
@@ -229,8 +229,8 @@ choose file
 
 <div style="flex: 1"></div>
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px">
-<button onClick="${v.cancel}" style="height: 52px; padding: 0 22px; font-size: 18px; color: var(--muted)">cancel</button>
-<button onClick="${v.save}" aria-disabled="${v.saveDisabled}" style="height: 56px; padding: 0 32px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700; opacity: ${v.saveOpacity}">save card</button>
+<button onClick="${v.cancel}" style="height: 52px; padding: 0 22px; font-size: 18px; color: var(--muted)">Cancel</button>
+<button onClick="${v.save}" aria-disabled="${v.saveDisabled}" style="height: 56px; padding: 0 32px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700; opacity: ${v.saveOpacity}">Save Card</button>
 </div>
 </div>
 </div>
@@ -242,9 +242,9 @@ ${(v.isSaved)?html`
 <div style="width: 140px; height: 140px; border-radius: 36px; background: ${v.typeTint}; display: flex; align-items: center; justify-content: center">
 <${Icon} icon=${v.symId} size=${v.previewSize}/>
 </div>
-<h1 style="margin: 0; font-size: 26px; font-weight: 700">card added</h1>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Card Added</h1>
 <p style="margin: 0; font-size: 17px; line-height: 1.4; color: var(--muted)">“${v.word}” is now at the end of ${v.catLabel}.</p>
-<button onClick="${v.cancel}" style="height: 56px; padding: 0 36px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">done</button>
+<button onClick="${v.cancel}" style="height: 56px; padding: 0 36px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Done</button>
 </div>
 `:null}
 

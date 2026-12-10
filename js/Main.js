@@ -7,13 +7,13 @@ import { speakParts } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
 const STARTERS={iwant:1,isee:1,ihear:1,ifeel:1};
 const PAGES=[
- {id:'food',label:'food',icon:'apple',items:[['apple','apple'],['orangefruit','orange'],['raisins','raisins'],['crackers','crackers'],['nuggets','nuggets'],['meatballs','meatballs'],['cereal','cereal'],['toast','toast'],['pb','peanut butter'],['jelly','jelly'],['peas','peas'],['corn','corn']]},
- {id:'drinks',label:'drinks',icon:'juice',items:[['juice','juice'],['water','water'],['milk','milk']]},
- {id:'play',label:'play',icon:'puzzle',items:[['puzzle','puzzle'],['tablet','iPad'],['tv','cartoons'],['ball','ball'],['blocks','blocks'],['bubbles','bubbles'],['book','book'],['drum','music']]},
- {id:'feel',label:'feelings',icon:'happy',items:[['happy','happy'],['sad','sad'],['mad','mad'],['tired','tired'],['hurt','hurt'],['scared','scared'],['wow','wow']]},
- {id:'colors',label:'colors',icon:'blue',items:[['red','red'],['orange','orange'],['yellow','yellow'],['green','green'],['blue','blue'],['purple','purple'],['pink','pink'],['brown','brown']]},
- {id:'places',label:'places',icon:'home',items:[['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed']]},
- {id:'house',label:'household',icon:'mochi',items:[['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['blocks','blocks'],['lego','lego'],['figures','figures']]}
+ {id:'food',label:'Food',icon:'apple',items:[['apple','apple'],['orangefruit','orange'],['raisins','raisins'],['crackers','crackers'],['nuggets','nuggets'],['meatballs','meatballs'],['cereal','cereal'],['toast','toast'],['pb','peanut butter'],['jelly','jelly'],['peas','peas'],['corn','corn']]},
+ {id:'drinks',label:'Drinks',icon:'juice',items:[['juice','juice'],['water','water'],['milk','milk']]},
+ {id:'play',label:'Play',icon:'puzzle',items:[['puzzle','puzzle'],['tablet','iPad'],['tv','cartoons'],['ball','ball'],['blocks','blocks'],['bubbles','bubbles'],['book','book'],['drum','music']]},
+ {id:'feel',label:'Feelings',icon:'happy',items:[['happy','happy'],['sad','sad'],['mad','mad'],['tired','tired'],['hurt','hurt'],['scared','scared'],['wow','wow']]},
+ {id:'colors',label:'Colors',icon:'blue',items:[['red','red'],['orange','orange'],['yellow','yellow'],['green','green'],['blue','blue'],['purple','purple'],['pink','pink'],['brown','brown']]},
+ {id:'places',label:'Places',icon:'home',items:[['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed']]},
+ {id:'house',label:'Household',icon:'mochi',items:[['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['blocks','blocks'],['lego','lego'],['figures','figures']]}
 ];
 const CLS={iwant:'pron',isee:'pron',ihear:'pron',ifeel:'pron',more:'desc',big:'desc',little:'desc',help:'imp',stop:'imp',go:'verb',eat:'verb',drink:'verb',play:'verb',open:'verb',like:'verb',alldone:'soc',yes:'soc',no:'soc',wow:'soc'};
 PAGES[3].items.forEach(it=>{CLS[it[0]]='desc';});PAGES[4].items.forEach(it=>{CLS[it[0]]='desc';});
@@ -57,7 +57,7 @@ class Component extends DCLogic {
   }
   cur(){return (this.state&&this.state.strip)||[];}
   componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
-  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||label);}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
+  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||label);}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
   renderVals() {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
@@ -72,7 +72,7 @@ class Component extends DCLogic {
     
     const strip=st.strip||[];
     const adv=!!st.adv;
-    const ALL=adv?PAGES.concat([{id:'abc',label:'abc 123',icon:'abc',items:[]}]):PAGES;
+    const ALL=adv?PAGES.concat([{id:'abc',label:'ABC 123',icon:'abc',items:[]}]):PAGES;
     const isKeys=pageId==='abc'&&adv;
     const page=ALL.find(p=>p.id===pageId)||PAGES[0];
     const editing=st.edit!==undefined?!!st.edit:this.props.mode==='edit';
@@ -104,7 +104,7 @@ class Component extends DCLogic {
       pinDots:[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'})),
       pinKeys:digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;const cur=(this.state&&this.state.pin)||'';if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._pt);this._pt=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{pinOpen:false,pin:'',settingsOpen:true,pinWrong:false}:{pin:'',pinWrong:true}),280);}}})),
       closePin:()=>this.setState({pinOpen:false,pin:'',pinWrong:false}),
-      pinTitle:st.pinWrong?'try again':'enter your PIN',
+      pinTitle:st.pinWrong?'Try Again':'Enter Your PIN',
       closeSettings:()=>{this.setState({setClosing:true});clearTimeout(this._sc);this._sc=setTimeout(()=>this.setState({settingsOpen:false,setClosing:false}),200);},
       addOpen:st.addOpen!==undefined?!!st.addOpen:this.props.addOpen==='1',
       openAdd:()=>this.setState({addOpen:true}),
@@ -117,12 +117,12 @@ class Component extends DCLogic {
       toggleTheme:()=>this.setTheme(themeId==='dark'?'light':'dark'),
       veilOp:st.veil?1:0,veilBg:st.veilBg||'transparent',
       darkOn:themeId==='dark'?'true':'false',knobX:themeId==='dark'?'44px':'4px',sunFill:themeId==='dark'?'none':'#F2C14E',sunInk:themeId==='dark'?'#8E99B2':'#A27606',moonFill:themeId==='dark'?'#F8E7A6':'none',moonInk:themeId==='dark'?'#D9B85A':'#8A8178',
-      tabs:tabs,core:core,cards:cards,slots:slots,showAdd:showAdd,addHint:editing?'goes at the end':'grown-ups only',
+      tabs:tabs,core:core,cards:cards,slots:slots,showAdd:showAdd,addHint:editing?'Goes at the end':'Grown-Ups Only',
       editing:editing,notEditing:!editing,coreOp:editing?0.4:1,corePe:editing?'none':'auto',doneEdit:()=>this.setState({edit:false,sheet:null}),
       sheetOpen:!!(sh&&shItem),sheetMain:!!(sh&&!sh.confirm),sheetConfirm:!!(sh&&sh.confirm),
       sheetId:shItem?shItem.id.split('~')[0]:'blank',sheetLabel:sh?sh.label:'',sheetTint:shItem?P[cls(shItem.id)]:'#FFFFFF',iconSheet:80,sheetOp:sh&&sh.hidden?0.5:1,
       sheetHidden:sh&&sh.hidden?'true':'false',sheetTrack:sh&&sh.hidden?'#3D6B4C':'#CFC6B8',sheetSide:sh&&sh.hidden?'flex-end':'flex-start',
-      sheetPos:sh?('card '+(sh.idx+1)+' of '+list.length):'',sheetFirst:sh&&sh.idx===0?'true':'false',sheetLast:sh&&sh.idx===list.length-1?'true':'false',
+      sheetPos:sh?('Card '+(sh.idx+1)+' of '+list.length):'',sheetFirst:sh&&sh.idx===0?'true':'false',sheetLast:sh&&sh.idx===list.length-1?'true':'false',
       sheetEarlierOp:sh&&sh.idx===0?0.4:1,sheetLaterOp:sh&&sh.idx===list.length-1?0.4:1,
       sheetWord:(e)=>this.setState({sheet:Object.assign({},this.state.sheet,{label:e.target.value})}),
       sheetHide:()=>this.setState({sheet:Object.assign({},this.state.sheet,{hidden:!this.state.sheet.hidden})}),
@@ -130,7 +130,7 @@ class Component extends DCLogic {
       sheetLater:()=>{const s2=this.state.sheet;if(s2.idx>=list.length-1)return;const nl=list.slice();const tmp=nl[s2.idx+1];nl[s2.idx+1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx+1})});},
       sheetClose:()=>this.setState({sheet:null}),
       sheetChange:()=>{const s2=this.state.sheet;const it=list[s2.idx];if(!it)return;const sn=st.snd||{};const sid=it.id.split('~')[0];this.setState({sheet:null,addOpen:true,editCard:{page:page.id,idx:s2.idx,id:it.id,sym:sid,label:(s2.label||'').trim()||it.label,cat:page.id,type:xc[it.id]||cls(sid),say:sn['say:'+it.id]||'',url:(it.id==='wow'?st.wowUrl:sn[it.id])||null}});},
-      editCard:st.editCard||null,
+      editCard:st.editCard||null,redInk:themeId==='dark'?'#F4A79E':'#B23A33',
       sheetSave:()=>{const s2=this.state.sheet;const nl=list.slice();nl[s2.idx]=Object.assign({},nl[s2.idx],{label:(s2.label||'').trim()||nl[s2.idx].label,hidden:!!s2.hidden});setList(nl,{sheet:null});},
       sheetAskDelete:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:true})}),
       sheetBack:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:false})}),
@@ -202,7 +202,7 @@ ${(card.isKey)?html`
 ${(v.showAdd)?html`
 <button onClick="${v.openAdd}" aria-label="Add a card, grown-ups only" style="scroll-snap-align: start; border-radius: 24px; box-sizing: border-box; border: 3px dashed ${v.t.dash}; color: ${v.t.muted}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
 <${Icon} icon="add" size=${v.iconAdd}/>
-<span style="font-size: 19px; font-weight: 600">add a card</span>
+<span style="font-size: 19px; font-weight: 600">Add a Card</span>
 <span style="font-size: 14px; font-weight: 500">${v.addHint}</span>
 </button>
 `:null}
@@ -230,10 +230,10 @@ ${(v.editing)?html`
 <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" style="fill: none; stroke: ${v.t.text}; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 22px; font-weight: 700">editing cards</span>
+<span style="font-size: 22px; font-weight: 700">Editing Cards</span>
 <span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but he won't see them. Core words on the right stay put.</span>
 </div>
-<button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">done</button>
+<button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">Done</button>
 </div>
 `:null}
 ${(v.notEditing)?html`
@@ -266,7 +266,7 @@ ${(slot.empty)?html`
 </button>
 <button onClick="${v.speak}" aria-label="Say the sentence" style="height: 84px; flex: none; padding: 0 32px 0 24px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700">
 <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: ${v.t.sayText}"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: ${v.t.sayText}; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
-say it
+Say It
 </button>
 </div>
 `:null}
@@ -284,29 +284,29 @@ ${(v.sheetMain)?html`
 <span style="font-size: 20px; font-weight: 600; text-align: center; line-height: 1.15; padding: 0 8px">${v.sheetLabel}</span>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<h1 style="margin: 0; font-size: 26px; font-weight: 700">edit card</h1>
-<label for="ed-word" style="font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: -6px">word on the card</label>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Edit Card</h1>
+<label for="ed-word" style="font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: -6px">Word on the Card</label>
 <input id="ed-word" value="${v.sheetLabel}" onInput="${v.sheetWord}" autocomplete="off" style="height: 50px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px; font-family: inherit; color: var(--ink); outline: none"/>
 <div style="display: flex; gap: 8px">
-<button onClick="${v.sheetEarlier}" aria-disabled="${v.sheetFirst}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetEarlierOp}">← move earlier</button>
-<button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">move later →</button>
+<button onClick="${v.sheetEarlier}" aria-disabled="${v.sheetFirst}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetEarlierOp}">← Move Earlier</button>
+<button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">Move Later →</button>
 <span style="font-size: 14px; color: var(--muted2); align-self: center">${v.sheetPos}</span>
 </div>
-<button onClick="${v.sheetChange}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">change symbol, sound or category…</button>
+<button onClick="${v.sheetChange}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Change Symbol, Sound or Category…</button>
 </div>
 </div>
 <button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
-<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">hide from the board</span><span style="font-size: 14px; color: var(--muted2)">For cards he isn't ready for yet. Nothing is deleted.</span></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Hide from the Board</span><span style="font-size: 14px; color: var(--muted2)">For cards he isn't ready for yet. Nothing is deleted.</span></span>
 <span style="width: 56px; height: 32px; flex: none; border-radius: 16px; background: ${v.sheetTrack}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${v.sheetSide}"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--card); box-shadow: 0 1px 3px var(--s20)"></span></span>
 </button>
 <div style="display: flex; align-items: center; gap: 12px">
-<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: 26px; color: #B23A33; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
-<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" style="fill: none; stroke: #B23A33; stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
-delete card
+<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: 26px; color: ${v.redInk}; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" style="fill: none; stroke: ${v.redInk}; stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+Delete Card
 </button>
 <div style="flex: 1"></div>
-<button onClick="${v.sheetClose}" style="height: 52px; padding: 0 20px; font-size: 18px; color: var(--muted)">cancel</button>
-<button onClick="${v.sheetSave}" style="height: 56px; padding: 0 30px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">save</button>
+<button onClick="${v.sheetClose}" style="height: 52px; padding: 0 20px; font-size: 18px; color: var(--muted)">Cancel</button>
+<button onClick="${v.sheetSave}" style="height: 56px; padding: 0 30px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Save</button>
 </div>
 `:null}
 ${(v.sheetConfirm)?html`
@@ -317,8 +317,8 @@ ${(v.sheetConfirm)?html`
 <h1 style="margin: 0; font-size: 26px; font-weight: 700">delete “${v.sheetLabel}”?</h1>
 <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.45; color: var(--muted)">${v.sheetDeleteNote}</p>
 <div style="display: flex; gap: 12px; margin-top: 4px">
-<button onClick="${v.sheetBack}" style="height: 56px; padding: 0 26px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600">keep it</button>
-<button onClick="${v.sheetDelete}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #C2453B; color: #FFFFFF; font-size: 18px; font-weight: 700">delete</button>
+<button onClick="${v.sheetBack}" style="height: 56px; padding: 0 26px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600">Keep It</button>
+<button onClick="${v.sheetDelete}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #C2453B; color: #FFFFFF; font-size: 18px; font-weight: 700">Delete</button>
 </div>
 </div>
 `:null}
@@ -339,7 +339,7 @@ ${(v.pinKeys||[]).map((k)=>html`
 <button onClick="${k.tap}" aria-label="${k.aria}" style="height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
-<button onClick="${v.closePin}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">cancel</button>
+<button onClick="${v.closePin}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">Cancel</button>
 </div>
 </div>
 `:null}
