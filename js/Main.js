@@ -2,7 +2,7 @@ import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import Icon from './Icon.js';
 import Settings from './Settings.js';
 import AddForm from './AddForm.js';
-
+import { attachDrag } from './drag.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
 const STARTERS={iwant:1,isee:1,ihear:1,ifeel:1};
 const PAGES=[
@@ -41,22 +41,27 @@ const THEMES={
   pal:{pron:'#E3D08E',verb:'#B3D3AA',desc:'#AEC5E6',noun:'#E5BF9B',soc:'#E2B5C6',imp:'#E0AAA2'}}
 };
 class Component extends DCLogic {
-  setTheme(v){v=v==='dark'?'dark':v==='auto'?'auto':'light';const cur=(this.state&&this.state.theme)||this.props.theme||'light';if(v===cur)return;const res=v==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;clearTimeout(this._v1);clearTimeout(this._v2);this.setState({veil:true,veilBg:res==='dark'?'#1F2A42':'#EEE7DC'});this._v1=setTimeout(()=>{this.setState({theme:v});this._v2=setTimeout(()=>this.setState({veil:false}),90);},210);}
+  setTheme(v){v=v==='dark'?'dark':v==='auto'?'auto':'light';const cur=(this.state&&this.state.theme)||this.props.theme||'light';if(v===cur)return;const res=v==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;clearTimeout(this._v1);clearTimeout(this._v2);const pv=document.getElementById('veil');if(pv){pv.style.background=res==='dark'?'#1F2A42':'#EEE7DC';pv.style.opacity='1';}this._v1=setTimeout(()=>{this.setState({theme:v});this._v2=setTimeout(()=>{if(pv)pv.style.opacity='0';},90);},210);}
   say(t){speak(t);}
+  editDone(c){const s0=this.state||{};const e=c.editOf;const o=Object.assign({},s0.ov||{});const listOf=(pid)=>{const pg=PAGES.find(p=>p.id===pid);return (o[pid]||(pg?pg.items.map(it=>({id:it[0],label:it[1],hidden:false})):[])).slice();};const src=listOf(e.page);const old=src[e.idx];if(!old)return;const same=c.cat===e.page;const dst=same?src:listOf(c.cat);let nid=c.id===e.sym?old.id:(dst.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id);const item={id:nid,label:c.label,hidden:!!old.hidden};if(same){src[e.idx]=item;o[e.page]=src;}else{src.splice(e.idx,1);o[e.page]=src;dst.push(item);o[c.cat]=dst;}const xcl=Object.assign({},s0.xcls||{});delete xcl[old.id];xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});const oldUrl=old.id==='wow'?null:sn[old.id];delete sn[old.id];delete sn['say:'+old.id];if(c.url&&old.id!=='wow'){sn[nid]=c.url;if(c.url!==oldUrl||nid!==old.id)fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(old.id!=='wow'&&(nid!==old.id||!c.url))audio.del(old.id).catch(()=>{});if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,editCard:null,page:c.cat});setTimeout(()=>this.kokoroPrepare(),300);}
+  dragMove(a,b){if(this._move)this._move(a,b);}
+  kokoroWords(){const st=this.state||{};const ov=st.ov||{};const sn=st.snd||{};const w=CORE.map(c=>c[1]);PAGES.forEach(p=>(ov[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{if(it.hidden||sn[it.id]||(it.id==='wow'&&st.wowUrl))return;w.push(sn['say:'+it.id]||it.label);}));return w;}
+  kokoroPrepare(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!store.get('kokoro',{}).downloaded)return;import('./kokoro.js').then(k=>k.prepare(this.kokoroWords())).catch(()=>{});}
   stripN(){return Math.max(3,Math.min(5,parseInt(store.get('settings',{}).strip||'3',10)||3));}
   componentDidMount(){
     const sn=Object.assign({},this.state.snd||{});Object.keys(sn).forEach(k=>{if(typeof sn[k]==='string'&&sn[k].indexOf('blob:')===0)delete sn[k];});
-    audio.all().then(all=>{const extra={};Object.keys(all).forEach(id=>{const u=URL.createObjectURL(all[id]);if(id==='wow')extra.wowUrl=u;else sn[id]=u;});this.setState(Object.assign({snd:sn},extra));}).catch(()=>this.setState({snd:sn}));
+    audio.all().then(all=>{const extra={};Object.keys(all).forEach(id=>{if(id.indexOf('k:')===0)return;const u=URL.createObjectURL(all[id]);if(id==='wow')extra.wowUrl=u;else sn[id]=u;});this.setState(Object.assign({snd:sn},extra));}).catch(()=>this.setState({snd:sn}));
     try{this._mq=window.matchMedia('(prefers-color-scheme: dark)');this._mqf=()=>this.forceUpdate();this._mq.addEventListener('change',this._mqf);}catch(e){}
+    try{this._dd=attachDrag(this.base,this);}catch(e){}
   }
   cur(){return (this.state&&this.state.strip)||[];}
-  componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
-  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);this._au.play();}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||label);}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
+  componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
+  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else{this.say(sn['say:'+id]||label);}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
   renderVals() {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
     const t=THEMES[themeId]||THEMES.light;
-    try{const bg=themeId==='dark'?'#24314C':'#EEE7DC';if(document.body.style.background!==bg){document.documentElement.style.background=bg;document.body.style.background=bg;}}catch(e){}
+    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=t.bg;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',themeId==='dark'?'#1F2A42':'#EEE7DC');}}catch(e){}
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
     const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;
@@ -73,11 +78,12 @@ class Component extends DCLogic {
     const demoHid=this.props.mode==='edit'?{lego:1}:{};
     const list=ov[page.id]||page.items.map(it=>({id:it[0],label:it[1],hidden:!!demoHid[it[0]]}));
     const setList=(nl,extra)=>{const o=Object.assign({},(this.state&&this.state.ov)||{});o[page.id]=nl;this.setState(Object.assign({ov:o},extra||{}));};
+    this._move=(a,b)=>{if(a===b||a<0||b<0||a>=list.length||b>=list.length)return;const nl=list.slice();const x=nl.splice(a,1)[0];nl.splice(b,0,x);setList(nl);};
     const sh=st.sheet&&st.sheet.page===page.id?st.sheet:null;
     const shItem=sh?list[sh.idx]:null;
     const tabs=ALL.map(p=>{const on=p.id===page.id;return {id:p.id,label:p.label,icon:p.icon,iconSize:26,pressed:on?'true':'false',h:on?'64px':'56px',bg:on?t.page:t.tabOff,fg:on?t.text:t.tabOffText,weight:on?700:500,pick:()=>{if(p.id===page.id)return;clearTimeout(this._tf);this.setState({fadeG:true});this._tf=setTimeout(()=>{if(this._grid)this._grid.scrollTop=0;this.setState(Object.assign({page:p.id,scr:null,fadeG:false},store.get('settings',{}).starter===false?{}:{starter:p.id==='feel'?'ifeel':'iwant'}));},140);}};});
     const core=CORE.map(it=>{const id=it[0],label=it[1];const isS=!!STARTERS[id];const on=isS&&id===starter;const L=LK(id);return {id:id,label:label,bg:L.bg,ink:L.ink,ring:on?(LK(id,3).ring!=='none'?LK(id,3).ring:t.ring):'none',tap:isS?()=>{this.say(label);this.setState({starter:id});}:()=>this.add(id,label)};});
-    const cards=isKeys?KEYS.map(k=>({id:'key',label:k.shown,say:k.ch,isPic:false,isKey:true,bg:k.kind==='desc'?P.desc:t.card,fg:k.kind==='desc'?'#2A2622':t.text,radius:'18px',pad:'0',tint:'none',tap:()=>this.add('key:'+k.kind,k.ch)})):list.map((it,i)=>({it:it,i:i})).filter(x=>editing||!x.it.hidden).map(x=>{const id=x.it.id,label=x.it.label,hid=!!x.it.hidden;return {id:id,sym:id.split('~')[0],label:label,say:label,aria:editing?('Edit '+label):label,isPic:true,isKey:false,isEdit:editing,fs:fit(label,22,148),op:editing&&hid?0.45:1,outline:editing&&hid?('3px dashed '+t.dash):'none',badgeBg:hid?t.track:t.say,badgeFg:hid?t.text:t.sayText,badgePad:'10px',badgeText:hid?'hidden':'edit',badgeIcon:hid?'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.4 2.9M6.2 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1':'M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4',bg:t.card,fg:t.text,radius:'24px',pad:'12px',tint:t.tileBg||LK(id).bg,tileRing:t.tileBg?'none':(PALS[palId].light.edge?('inset 0 0 0 1.5px '+PALS[palId].light.edge[xc[id]||cls(id)]+'59'):'none'),tap:editing?()=>this.setState({sheet:{page:page.id,idx:x.i,label:label,hidden:hid,confirm:false}}):()=>this.add(id,label)};});
+    const cards=isKeys?KEYS.map(k=>({id:'key',label:k.shown,say:k.ch,isPic:false,isKey:true,bg:k.kind==='desc'?P.desc:t.card,fg:k.kind==='desc'?'#2A2622':t.text,radius:'18px',pad:'0',tint:'none',di:'',editFlag:'0',tap:()=>this.add('key:'+k.kind,k.ch)})):list.map((it,i)=>({it:it,i:i})).filter(x=>editing||!x.it.hidden).map(x=>{const id=x.it.id,label=x.it.label,hid=!!x.it.hidden;return {id:id,sym:id.split('~')[0],label:label,say:label,aria:editing?('Edit '+label):label,isPic:true,isKey:false,isEdit:editing,fs:fit(label,22,148),op:editing&&hid?0.45:1,outline:editing&&hid?('3px dashed '+t.dash):'none',badgeBg:hid?t.track:t.say,badgeFg:hid?t.text:t.sayText,badgePad:'10px',badgeText:hid?'hidden':'edit',badgeIcon:hid?'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.4 2.9M6.2 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1':'M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4',bg:t.card,fg:t.text,radius:'24px',pad:'12px',tint:t.tileBg||LK(id).bg,tileRing:t.tileBg?'none':(PALS[palId].light.edge?('inset 0 0 0 1.5px '+PALS[palId].light.edge[xc[id]||cls(id)]+'59'):'none'),di:String(x.i),editFlag:editing?'1':'0',tap:editing?()=>this.setState({sheet:{page:page.id,idx:x.i,label:label,hidden:hid,confirm:false}}):()=>this.add(id,label)};});
     const slots=Array.from({length:this.stripN()},(_,i)=>i).map(i=>{const it=strip[i];const key=it&&it.id.indexOf('key:')===0;return it?{filled:true,empty:false,isPic:!key,isKey:key,id:it.id,sym:it.id.split('~')[0],label:it.label,fs:fit(it.label,12,74),bg:key?(it.id==='key:desc'?P.desc:t.keySlot):LK(it.id).bg,ring:key?'none':LK(it.id).ring,ink:key?'#2A2622':LK(it.id).ink,remove:()=>{const cur=this.cur().slice();cur.splice(i,1);this.setState({strip:cur});}}:{filled:false,empty:true,isPic:false,isKey:false,id:'blank',label:'',bg:'transparent',remove:null};});
     const showAdd=editing?!isKeys:page.id==='house';
     const overflow=!isKeys&&(cards.length+(showAdd?1:0))>8;
@@ -100,10 +106,10 @@ class Component extends DCLogic {
       closeSettings:()=>{this.setState({setClosing:true});clearTimeout(this._sc);this._sc=setTimeout(()=>this.setState({settingsOpen:false,setClosing:false}),200);},
       addOpen:st.addOpen!==undefined?!!st.addOpen:this.props.addOpen==='1',
       openAdd:()=>this.setState({addOpen:true}),
-      closeAdd:()=>{this.setState({addClosing:true});clearTimeout(this._ac);this._ac=setTimeout(()=>this.setState({addOpen:false,addClosing:false}),200);},
+      closeAdd:()=>{this.setState({addClosing:true,editCard:null});clearTimeout(this._ac);this._ac=setTimeout(()=>this.setState({addOpen:false,addClosing:false}),200);},
       addOp:st.addClosing?0:1,setOp:st.setClosing?0:1,gridOp:st.fadeG?0:1,gridY:st.fadeG?'6px':'0px',
-      onAdd:(c)=>{const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:false}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});if(c.url){sn[nid]=c.url;fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,page:pg.id,starter:pg.id==='feel'?'ifeel':'iwant',scr:null});},
-      onSet:(k,v)=>{if(k==='theme')this.setTheme(v);else if(k==='font')this.setState({font:v});else if(k==='wowAudio'){this.setState({wowUrl:v});fetch(v).then(r=>r.blob()).then(b=>audio.put('wow',b)).catch(()=>{});}else if(k==='wowName')this.setState({wowName:v});else if(k==='pal')this.setState({pal:v==='classic'?'classic':'tier'});else if(k==='edit')this.setState({edit:true,settingsOpen:false,sheet:null});else if(k==='factory'){this.setState({ov:{},strip:[],xcls:{},snd:{}});audio.all().then(all=>Promise.all(Object.keys(all).filter(id=>id!=='wow').map(id=>audio.del(id)))).catch(()=>{});}else if(k==='strip'||k==='hold'||k==='starter'){this.forceUpdate();}else if(k==='adv'){const cur=(this.state&&this.state.page)||'house';this.setState(v?{adv:true}:{adv:false,page:cur==='abc'?'house':cur});}},
+      onAdd:(c)=>{if(c.editOf){this.editDone(c);return;}const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:false}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});if(c.url){sn[nid]=c.url;fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,page:pg.id,starter:pg.id==='feel'?'ifeel':'iwant',scr:null});setTimeout(()=>this.kokoroPrepare(),300);},
+      onSet:(k,v)=>{if(k==='kokoroPrepare'){this.kokoroPrepare();return;}if(k==='theme')this.setTheme(v);else if(k==='font')this.setState({font:v});else if(k==='wowAudio'){this.setState({wowUrl:v});fetch(v).then(r=>r.blob()).then(b=>audio.put('wow',b)).catch(()=>{});}else if(k==='wowName')this.setState({wowName:v});else if(k==='pal')this.setState({pal:v==='classic'?'classic':'tier'});else if(k==='edit')this.setState({edit:true,settingsOpen:false,sheet:null});else if(k==='factory'){this.setState({ov:{},strip:[],xcls:{},snd:{}});audio.all().then(all=>Promise.all(Object.keys(all).filter(id=>id!=='wow').map(id=>audio.del(id)))).catch(()=>{});}else if(k==='strip'||k==='hold'||k==='starter'){this.forceUpdate();}else if(k==='adv'){const cur=(this.state&&this.state.page)||'house';this.setState(v?{adv:true}:{adv:false,page:cur==='abc'?'house':cur});}},
       t:t,isLight:themeId!=='dark',isDark:themeId==='dark',
       themeLabel:themeId==='dark'?'Switch to light theme':'Switch to dark theme',
       toggleTheme:()=>this.setTheme(themeId==='dark'?'light':'dark'),
@@ -121,6 +127,8 @@ class Component extends DCLogic {
       sheetEarlier:()=>{const s2=this.state.sheet;if(s2.idx===0)return;const nl=list.slice();const tmp=nl[s2.idx-1];nl[s2.idx-1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx-1})});},
       sheetLater:()=>{const s2=this.state.sheet;if(s2.idx>=list.length-1)return;const nl=list.slice();const tmp=nl[s2.idx+1];nl[s2.idx+1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx+1})});},
       sheetClose:()=>this.setState({sheet:null}),
+      sheetChange:()=>{const s2=this.state.sheet;const it=list[s2.idx];if(!it)return;const sn=st.snd||{};const sid=it.id.split('~')[0];this.setState({sheet:null,addOpen:true,editCard:{page:page.id,idx:s2.idx,id:it.id,sym:sid,label:(s2.label||'').trim()||it.label,cat:page.id,type:xc[it.id]||cls(sid),say:sn['say:'+it.id]||'',url:(it.id==='wow'?st.wowUrl:sn[it.id])||null}});},
+      editCard:st.editCard||null,
       sheetSave:()=>{const s2=this.state.sheet;const nl=list.slice();nl[s2.idx]=Object.assign({},nl[s2.idx],{label:(s2.label||'').trim()||nl[s2.idx].label,hidden:!!s2.hidden});setList(nl,{sheet:null});},
       sheetAskDelete:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:true})}),
       sheetBack:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:false})}),
@@ -143,7 +151,7 @@ class Component extends DCLogic {
     };
   }
 }
-Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: ${v.t.bg}; font-family: ${v.font}; color: ${v.t.text}; overflow: hidden">
+Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: hidden">
 
 <div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
 ${(v.tabs||[]).map((tab)=>html`
@@ -168,7 +176,7 @@ ${(v.tabs||[]).map((tab)=>html`
 <div style="flex: 1; min-width: 0; min-height: 0; position: relative; display: flex">
 <div ref="${v.gridRef}" onScroll="${v.onGridScroll}" style="flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: ${v.gridCols}; grid-template-rows: ${v.gridRows}; grid-auto-rows: ${v.gridAuto}; align-content: start; gap: ${v.gridGap}; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 2px 4px 8px; margin: -2px -4px -8px; opacity: ${v.gridOp}; transform: translateY(${v.gridY}); transition: opacity .16s ease, transform .2s ease">
 ${(v.cards||[]).map((card)=>html`
-<button onClick="${card.tap}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
+<button onClick="${card.tap}" data-di="${card.di}" data-did="${card.id}" data-dl="${card.label}" data-edit="${card.editFlag}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
 ${(card.isPic)?html`
 <div style="width: 116px; height: 116px; box-sizing: border-box; border-radius: 30px; background: ${card.tint}; box-shadow: ${card.tileRing}; display: flex; align-items: center; justify-content: center">
 <${Icon} icon=${card.sym} size=${v.iconL}/>
@@ -227,7 +235,7 @@ ${(v.editing)?html`
 </div>
 `:null}
 ${(v.notEditing)?html`
-<div style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: 28px; background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
+<div data-drop="strip" style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: 28px; background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
 <div style="display: flex; gap: 8px; padding: 4px; border-radius: 22px; background: ${v.t.track}">
 <button onClick="${v.sayStarter}" aria-label="${v.starterLabel}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 <${Icon} icon=${v.starterId} size=${v.iconS}/>
@@ -282,7 +290,7 @@ ${(v.sheetMain)?html`
 <button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">move later →</button>
 <span style="font-size: 14px; color: var(--muted2); align-self: center">${v.sheetPos}</span>
 </div>
-<button style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">change symbol, sound or category…</button>
+<button onClick="${v.sheetChange}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">change symbol, sound or category…</button>
 </div>
 </div>
 <button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
@@ -335,7 +343,7 @@ ${(v.pinKeys||[]).map((k)=>html`
 `:null}
 ${(v.addOpen)?html`
 <div class="pk-fade" style="position: absolute; inset: 0; z-index: 7; opacity: ${v.addOp}; transition: opacity .2s ease">
-<${AddForm} theme=${v.themeId} onClose=${v.closeAdd} onAdd=${v.onAdd}/>
+<${AddForm} edit=${v.editCard} theme=${v.themeId} onClose=${v.closeAdd} onAdd=${v.onAdd}/>
 </div>
 `:null}
 ${(v.settingsOpen)?html`

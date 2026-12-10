@@ -43,6 +43,7 @@ function tx(mode, fn) {
 export const audio = {
   put: (id, blob) => tx('readwrite', (os) => os.put(blob, id)),
   del: (id) => tx('readwrite', (os) => os.delete(id)),
+  getOne: (id) => db().then((d) => new Promise((res, rej) => { const r = d.transaction('audio', 'readonly').objectStore('audio').get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); })),
   clear: () => tx('readwrite', (os) => os.clear()),
   all() {
     return db().then((d) => new Promise((res, rej) => {
@@ -55,6 +56,15 @@ export const audio = {
 
 // ---------- speech ----------
 export function speak(text, opt) {
+  // Kokoro voices, when a grown-up turned them on and the model is downloaded. Falls back to the iPad voice.
+  if (!opt && text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    import('./kokoro.js').then((k) => k.say(text)).then((ok) => { if (!ok) ipadSpeak(text, opt); }).catch(() => ipadSpeak(text, opt));
+    return;
+  }
+  ipadSpeak(text, opt);
+}
+export function ipadSpeak(text, opt) {
   try {
     const s = window.speechSynthesis; if (!s || !text) return;
     const sv = store.get('settings', {});

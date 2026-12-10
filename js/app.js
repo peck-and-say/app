@@ -31,6 +31,10 @@ if ('serviceWorker' in navigator) {
       window.dispatchEvent(new Event('pk-update'));
     };
     if (reg.waiting && navigator.serviceWorker.controller) ready(reg.waiting);
+    window.PK_CHECK = () => reg.update();
+    // check once at launch too, and every 30 minutes while open
+    reg.update().catch(() => {});
+    setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
       if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ready(w); });

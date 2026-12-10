@@ -1,4 +1,4 @@
-import { html } from './dc.js';
+import { html, store } from './dc.js';
 
 const C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 const E=(x,y,a,b)=>`M${x-a} ${y}a${a} ${b} 0 1 0 ${2*a} 0a${a} ${b} 0 1 0 ${-2*a} 0Z`;
@@ -102,6 +102,11 @@ export default function Icon(props){
   const id=props.icon||'blank';
   const size=parseInt(props.size,10)||96;
   const ink=props.ink==='none'?null:(props.ink||'#000000');
+  // A symbol a grown-up uploaded (SVG or PNG), kept on this iPad.
+  if(/^u\d+$/.test(id)){
+    const src=(store.get('syms',{})||{})[id];
+    if(src)return html`<img src=${src} alt="" width=${size} height=${size} draggable="false" style="display:block;pointer-events:none;object-fit:contain"/>`;
+  }
   if(!props.own&&useOM(id)){
     return html`<img src=${'symbols/'+id+'.svg'} alt="" width=${size} height=${size} draggable="false" style="display:block;pointer-events:none"/>`;
   }

@@ -9,6 +9,7 @@ const PAL={pron:'#F8E08C',verb:'#CDEDC7',desc:'#CCE0F8',noun:'#E1E3E8',soc:'#E0D
 class Component extends DCLogic {
   speak(t){speak(t);}
   componentWillUnmount(){clearInterval(this._h);clearTimeout(this._p);clearTimeout(this._rt);this.stopRec();}
+  componentWillMount(){const ed=this.props.edit;if(ed)this.setState({step:'form',word:ed.label||'',sym:ed.sym||null,cat:ed.cat||'house',type:ed.type||'noun',say:ed.say||'',voice:ed.url?'file':'ipad',fileUrl:ed.url||null,fileName:ed.url?'its current sound':''});}
   stopRec(){try{if(this._mr&&this._mr.state!=='inactive')this._mr.stop();}catch(e){}}
   play(url){try{if(this._au)this._au.pause();this._au=new Audio(url);this._au.play();}catch(e){}}
   startRec(){if(!navigator.mediaDevices||!window.MediaRecorder){this.setState({recErr:true});return;}navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{const ch=[];const mr=new MediaRecorder(stream);this._mr=mr;mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearTimeout(this._rt);const b=new Blob(ch,{type:mr.mimeType||'audio/mp4'});const u=URL.createObjectURL(b);this.setState({recording:false,recUrl:u,recLen:((Date.now()-this._r0)/1000).toFixed(1)});};this._r0=Date.now();mr.start();this.setState({recording:true,recErr:false});this._rt=setTimeout(()=>this.stopRec(),5000);}).catch(()=>this.setState({recErr:true,recording:false}));}
@@ -42,6 +43,7 @@ class Component extends DCLogic {
       ringOffset:(364.4*(1-prog)).toFixed(1),
       holdStart:()=>{clearInterval(this._h);const t0=Date.now();this._h=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/(1000*parseFloat(store.get('settings',{}).hold||'2')));if(p>=1){clearInterval(this._h);this.setState({prog:0,step:'pin',pin:''});}else{this.setState({prog:p});}},40);},
       holdEnd:()=>{clearInterval(this._h);const s=(this.state&&this.state.step)||'hold';if(s==='hold')this.setState({prog:0});},
+      formTitle:this.props.edit?'change this card':'add a card',
       pinTitle:st.pinWrong?'try again':'enter your PIN',
       cancel:()=>{this.reset();if(this.props.onClose)this.props.onClose();},
       dots:dots,keys:keys,
@@ -53,7 +55,7 @@ class Component extends DCLogic {
       typeTint:PAL[type],hasSym:!!sym,noSym:!sym,symId:sym||'blank',previewSize:100,
       previewLabel:q?word.trim():'your word',previewColor:q?'var(--ink)':'var(--faint)',
       voices:voices,isTts:voice==='ipad'||voice==='kokoro',isRec:voice==='rec',isFile:voice==='file',
-      ttsNote:voice==='kokoro'?'Kokoro voices arrive in a later version. For now this card uses the iPad voice.':'Uses the iPad voice picked in settings.',
+      ttsNote:voice==='kokoro'?(store.get('kokoro',{}).downloaded&&store.get('settings',{}).engine==='kokoro'?'Kokoro makes this card\'s sound once when you save it. This preview uses the iPad voice.':'Download Kokoro in Settings › voice first. Until then this card uses the iPad voice.'):'Uses the iPad voice picked in settings.',
       recTap:()=>{if(this.state&&this.state.recording)this.stopRec();else this.startRec();},
       recAria:recording?'Stop recording':'Start recording',recIconSize:recording?'16px':'18px',recIconRadius:recording?'3px':'9px',
       recStatus:st.recErr?'The microphone isn\'t available in this preview.':recording?'recording… tap to stop':recUrl?('recorded · '+st.recLen+' s'):'tap the red button to record',
@@ -62,7 +64,9 @@ class Component extends DCLogic {
       fileStatus:fileUrl?st.fileName:'no file chosen yet',fileColor:fileUrl?'var(--ink)':'var(--faint)',
       playPreview:()=>{if(voice==='rec'&&recUrl)this.play(recUrl);else if(voice==='file'&&fileUrl)this.play(fileUrl);else this.speak((say||word).trim());},
       saveDisabled:ready?'false':'true',saveOpacity:ready?1:0.4,
-      save:()=>{if(!ready)return;if(this.props.onAdd)this.props.onAdd({id:sym,label:word.trim(),cat:cat,type:type,say:(say||'').trim(),url:voice==='rec'?recUrl:voice==='file'?fileUrl:null});this.setState({step:'saved'});}
+      upLabel:/^u\d+$/.test(sym||'')?'your SVG ✓':'upload SVG',upRing:/^u\d+$/.test(sym||'')?'inset 0 0 0 3px var(--ink)':'none',
+      onSvg:(e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const isSvg=/svg/i.test(f.type)||/\.svg$/i.test(f.name);const isPng=/png/i.test(f.type)||/\.png$/i.test(f.name);if(!isSvg&&!isPng){window.alert('Please pick an SVG (or PNG) file.');return;}if(f.size>400000){window.alert('That file is too big for a symbol (over 400 KB).');return;}const rd=new FileReader();rd.onload=()=>{let url=rd.result;if(isSvg){const txt=String(url);if(!/<svg[\s>]/i.test(txt)){window.alert('That file does not look like an SVG.');return;}url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);}const id='u'+Date.now();const all=Object.assign({},store.get('syms',{}));all[id]=url;try{store.set('syms',all);}catch(x){window.alert('Not enough room on this iPad to keep that symbol.');return;}this.setState({sym:id});};if(isSvg)rd.readAsText(f);else rd.readAsDataURL(f);},
+      save:()=>{if(!ready)return;if(this.props.onAdd)this.props.onAdd({id:sym,label:word.trim(),cat:cat,type:type,say:(say||'').trim(),url:voice==='rec'?recUrl:voice==='file'?fileUrl:null,editOf:this.props.edit||null});if(this.props.edit){if(this.props.onClose)this.props.onClose();}else this.setState({step:'saved'});}
     };
   }
 }
@@ -101,7 +105,7 @@ ${(v.keys||[]).map((k)=>html`
 ${(v.isForm)?html`
 <div class="pk-rise" role="dialog" aria-label="Add a card" style="width: 980px; height: 684px; box-sizing: border-box; padding: 22px 28px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; gap: 12px">
-<h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1">add a card</h1>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1">${v.formTitle}</h1>
 <button onClick="${v.cancel}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center">
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: var(--muted); stroke-width: 3px; stroke-linecap: round"></path></svg>
 </button>
@@ -157,10 +161,11 @@ ${(v.noQuery)?html`
 ${(v.noMatch)?html`
 <span style="font-size: 15px; color: var(--muted2); padding: 0 8px; flex: none">No symbol for that word yet.</span>
 `:null}
-<button aria-label="Upload your own SVG symbol" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)">
+<label aria-label="Upload your own SVG symbol" style="cursor: pointer; box-shadow: ${v.upRing}; width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)">
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--muted2); stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
-upload SVG
-</button>
+${v.upLabel}
+<input type="file" onChange="${v.onSvg}" style="display: none"/>
+</label>
 </div>
 </div>
 

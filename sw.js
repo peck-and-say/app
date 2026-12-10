@@ -1,7 +1,8 @@
 // Peck & Say service worker: keeps the whole app on the iPad so it works offline.
 // A new version installs in the background and waits until a grown-up taps "update ready" in settings.
-const VERSION = '36ccc9e505';
+const VERSION = '6b7a7c3b40';
 const CACHE = 'peckandsay-' + VERSION;
+const RUNTIME = 'pk-runtime';
 const FILES = [
  "css/app.css",
  "fonts/fredoka-latin-500-normal.woff2",
@@ -23,8 +24,11 @@ const FILES = [
  "js/app.js",
  "js/backup.js",
  "js/dc.js",
+ "js/drag.js",
+ "js/kokoro.js",
  "js/vendor/htm.module.js",
  "js/vendor/preact.module.js",
+ "js/version.js",
  "manifest.webmanifest",
  "symbols/alldone.svg",
  "symbols/apple.svg",
@@ -106,6 +110,15 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Kokoro: its code and speech engine download once on demand, then stay for offline use (the model and voices keep their own cache).
+  const big = url.pathname.endsWith('/js/vendor/kokoro.web.js') || url.hostname === 'cdn.jsdelivr.net';
+  if (big) {
+    e.respondWith(caches.open(RUNTIME).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok || res.type === 'opaque') c.put(req, res.clone()).catch(() => {});
+      return res;
+    }))));
+    return;
+  }
   if (url.origin !== location.origin) return;
   e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
 });

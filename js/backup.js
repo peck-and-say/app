@@ -7,7 +7,8 @@ export async function saveBackup() {
   const data = { app: 'peck-and-say', version: 1, saved: new Date().toISOString(), settings: {}, audio: {} };
   store.keys().forEach((k) => { data.settings[k] = store.get(k); });
   const all = await audio.all();
-  for (const id of Object.keys(all)) data.audio[id] = await toDataURL(all[id]);
+  // Kokoro clips (k:...) are left out: the iPad remakes them.
+  for (const id of Object.keys(all)) if (id.indexOf('k:') !== 0) data.audio[id] = await toDataURL(all[id]);
   const name = 'peck-and-say-backup-' + data.saved.slice(0, 10) + '.json';
   const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {

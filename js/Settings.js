@@ -1,14 +1,16 @@
 import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import { saveBackup, restoreBackup } from './backup.js';
+import * as KK from './kokoro.js';
+import { BUILD } from './version.js';
 const SECTIONS=[['voice','voice','#3D6B4C'],['look','appearance','#E0B730'],['board','board','#E8893A'],['lock','grown-up lock','#D9483D'],['backup','backup','#4F8FD9']];
 class Component extends DCLogic {
   componentDidMount(){
-    this._up=()=>this.forceUpdate();window.addEventListener('pk-update',this._up);
+    this._up=()=>this.forceUpdate();window.addEventListener('pk-update',this._up);this._ks=KK.onStatus(()=>this.forceUpdate());
     const load=()=>{try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices()||[];this.setState({voiceList:vs.map(v=>({name:v.name,lang:v.lang,uri:v.voiceURI,local:v.localService}))});}catch(e){}};
     load();
     try{if(window.speechSynthesis){this._vc=load;window.speechSynthesis.addEventListener('voiceschanged',load);}}catch(e){}
   }
-  componentWillUnmount(){window.removeEventListener('pk-update',this._up);try{if(this._vc)window.speechSynthesis.removeEventListener('voiceschanged',this._vc);}catch(e){}}
+  componentWillUnmount(){window.removeEventListener('pk-update',this._up);if(this._ks)this._ks();try{if(this._vc)window.speechSynthesis.removeEventListener('voiceschanged',this._vc);}catch(e){}}
   speak(text,uri){
     try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);const st=this.state||{};
       u.rate=st.rate||0.85;u.pitch=st.pitch||1;const id=uri||st.voice;
@@ -29,11 +31,13 @@ class Component extends DCLogic {
     const nav=SECTIONS.map(s=>{const on=s[0]===sec;return {label:s[1],dot:s[2],current:on?'page':'false',bg:on?'var(--card)':'transparent',shadow:on?'0 1px 0 var(--s06), 0 6px 16px var(--s06)':'none',weight:on?700:500,pick:()=>this.setState({sec:s[0]})};});
     const sw=(key,label,hint,def)=>{const ini=this.init(key);const on=st[key]!=null?st[key]:(ini!=null?ini:def);return {label:label,hint:hint,checked:on?'true':'false',track:on?'#3D6B4C':'var(--line)',side:on?'flex-end':'flex-start',toggle:()=>{const p={};p[key]=!on;this.setState(p);if(this.props.onSet)this.props.onSet(key,!on);}};};
     const fid=st.font||this.init('font')||'geo';
-    const eng=st.engine||'system';
+    const eng=st.engine||'system';const ks=KK.status;const kDone=!!store.get('kokoro',{}).downloaded;const kv=st.kvoice||'Heart';
     const NV={kokoro:[['Heart','American',1],['Bella','American',1],['Eric','American',1],['Liam','American',1],['Nicole','American'],['Sarah','American'],['Michael','American'],['Adam','American'],['Emma','British'],['Isabella','British'],['George','British']],piper:[['Amy','American'],['Lessac','American'],['Ryan','American'],['Alba','British'],['Alan','British'],['Jenny','British']]};
     return {
       tv:(this.props.themeDark)?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2F2A26', 'inv': '#FFFFFF', 'muted': '#5F574F', 'faint': '#8A8178', 'sheet': '#F8F4EE', 'bg': '#EEE7DC', 'soft': '#EFE8DD', 'line': '#DCD3C6', 'card': '#FFFFFF', 's05': 'rgba(60,40,20,0.05)', 's06': 'rgba(60,40,20,0.06)', 's07': 'rgba(60,40,20,0.07)', 's08': 'rgba(60,40,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#6B625A'},
       back:()=>{if(this.props.onBack)this.props.onBack();},
+      build:BUILD,noUpdate:!window.PK_UPDATE,checkLabel:st.chk==='busy'?'checking…':st.chk==='none'?'up to date · check again':'check for updates',
+      checkUpdate:()=>{this.setState({chk:'busy'});const c=window.PK_CHECK?window.PK_CHECK():Promise.resolve();Promise.resolve(c).catch(()=>{}).then(()=>setTimeout(()=>{if(!window.PK_UPDATE)this.setState({chk:'none'});},3500));},
       updateReady:!!window.PK_UPDATE,applyUpdate:()=>{if(window.PK_UPDATE)window.PK_UPDATE();},
       pinNote:store.get('pin')?'set':'1234 until you change it',
       changePin:()=>{const p=window.prompt('New 4-digit PIN for the grown-up lock:');if(p==null)return;if(!/^\d{4}$/.test(p.trim())){window.alert('The PIN needs exactly 4 digits. Nothing changed.');return;}const q=window.prompt('Type the new PIN again:');if(q==null)return;if(q.trim()!==p.trim()){window.alert('Those didn\'t match. Nothing changed.');return;}store.set('pin',p.trim());this.forceUpdate();window.alert('PIN changed.');},
@@ -43,15 +47,20 @@ class Component extends DCLogic {
       wowStatus:(st.wowName||this.props.wowName)?('plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'uses the voice until you choose a file',
       onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}play(url).catch(x=>{if(x&&x.name==='NotSupportedError')window.alert('That file could not be played on this iPad. MP3, M4A and WAV files work.');});},
       nav:nav,
-      segEngine:this.seg('engine',[['system','iPad voices'],['kokoro','Kokoro (soon)']],'system'),
+      segEngine:this.seg('engine',[['system','iPad voices'],['kokoro','Kokoro']],'system'),
       isSystem:eng==='system',isNeural:eng!=='system',
       engineName:eng==='piper'?'Piper':'Kokoro',
       engineBlurb:eng==='piper'?'A lighter neural voice that suits older iPads.':'Natural-sounding neural voices, clearly smoother than the built-in ones.',
-      neuralVoices:(NV[eng]||[]).map(v=>({name:v[0],accent:v[1],rec:!!v[2]})),isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
+      neuralVoices:(NV[eng]||[]).map(v=>{const on=v[0]===kv;return {name:v[0],accent:v[1],rec:!!v[2],pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',op:kDone?1:0.55,pick:()=>{this.setState({kvoice:v[0]});if(!kDone)return;KK.say(st.sample==null?'I want mochi':st.sample,KK.VOICES[v[0]]);if(v[0]!==kv&&this.props.onSet)setTimeout(()=>this.props.onSet('kokoroPrepare',true),2500);}};}),
+      kDownload:()=>{if(kDone){if(this.props.onSet)this.props.onSet('kokoroPrepare',true);return;}KK.load().then(()=>{this.forceUpdate();if(this.props.onSet)this.props.onSet('kokoroPrepare',true);}).catch(()=>{});},
+      kBusy:ks.phase==='loading'||ks.phase==='preparing',
+      kLabel:ks.phase==='loading'?('downloading '+ks.pct+'%'):ks.phase==='preparing'?('making sounds '+ks.done+'/'+ks.total):kDone?'remake sounds':'download Kokoro',
+      kBtnBg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--card)':'#3D6B4C',kBtnFg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--ink)':'#FFFFFF',
+      kNote:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi and tap download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card. The board works meanwhile.':kDone?('Downloaded. Voice: '+kv+'. Every card has its sound ready.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
       editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
       resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
-      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>this.speak(sample),
+      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone)KK.say(sample,KK.VOICES[kv]).then(ok=>{if(!ok)this.speak(sample);});else this.speak(sample);},
       rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
       onRate:(e)=>this.setState({rate:parseFloat(e.target.value)}),onPitch:(e)=>this.setState({pitch:parseFloat(e.target.value)}),
       voices:voices,noVoices:voices.length===0,voiceCount:voices.length+' English voices',
@@ -84,10 +93,10 @@ ${n.label}
 <div style="flex: 1"></div>
 <p style="margin: 0 6px; font-size: 13px; line-height: 1.45; color: var(--muted2)">Only reachable through the grown-up lock. Changes save on this iPad straight away.</p>
 <div style="margin: 4px 6px 0; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted2)">
-<span style="font-size: 14px; font-weight: 600; color: var(--ink)">version 0.1.0</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--ink)">version 0.2.0 · build ${v.build}</span>
 <span>released Dec 10, 2026</span>
 <span>symbols: OpenMoji, CC BY-SA 4.0</span>
-${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">update ready · tap to install</button>`:null}
+${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: flex-start; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: flex-start; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">update ready · tap to install</button>`:null}
 </div>
 </nav>
 
@@ -110,7 +119,7 @@ ${(v.segEngine||[]).map((o)=>html`
 <input id="st-sample" value="${v.sample}" onInput="${v.onSample}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 </div>
 <button onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: 26px; background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
-<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: var(--card)"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg>
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: #FFFFFF"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: #FFFFFF; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
 hear it
 </button>
 </div>
@@ -131,28 +140,29 @@ ${(v.isNeural)?html`
 <div style="padding: 16px 18px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; gap: 16px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 17px; font-weight: 700">${v.engineName} <span style="font-weight: 500; color: var(--muted)">· advanced</span></span>
-<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of [SIZE]. Each card's audio is made once when you save it, so taps play instantly. Changing voice later remakes every card's audio in the background.</span>
+<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of about 90 MB (use Wi-Fi). Each card's audio is made once when you save it, so taps play instantly. Changing voice later remakes every card's audio in the background.</span>
+${(v.kNote)?html`<span style="font-size: 14px; font-weight: 600; color: var(--ink)">${v.kNote}</span>`:null}
 </span>
-<button style="height: 48px; flex: none; padding: 0 20px; border-radius: 24px; background: #3D6B4C; color: #FFFFFF; font-size: 16px; font-weight: 700">coming in a later version</button>
+<button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: 24px; background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
 </div>
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">choose a voice · all of them unlock with the one download, tap to hear each</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">choose a voice · tap to hear each · ★ recommended</span>
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 8px; align-content: start; padding: 2px">
 ${(v.neuralVoices||[]).map((nv)=>html`
-<div style="border-radius: 14px; background: var(--card); display: flex; align-items: center; gap: 10px; padding: 0 14px; opacity: 0.55">
-<span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink)"></span>
+<button onClick="${nv.pick}" aria-pressed="${nv.pressed}" style="border-radius: 14px; background: var(--card); display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; box-shadow: ${nv.ring}; opacity: ${nv.op}">
+<span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); background: ${nv.dot}"></span>
 <span style="font-size: 15px; font-weight: 600">${nv.name}</span>
 <span style="font-size: 12px; color: var(--muted2); flex: 1">${nv.accent}</span>
 ${(nv.rec)?html`
-<span style="flex: none; height: 22px; padding: 0 8px; border-radius: 11px; background: #D5EDCD; font-size: 11px; font-weight: 600; display: flex; align-items: center">recommended</span>
+<svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="recommended" style="flex: none"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.15L12 16.9l-5.5 2.9 1.05-6.15L3.1 9.3l6.15-.9z" style="fill: #E8B23A; stroke: #A87A14; stroke-width: 1.2px; stroke-linejoin: round"></path></svg>
 `:null}
-</div>
+</button>
 `)}
 </div>
 </div>
 `:null}
 ${(v.isSystem)?html`
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">choose a voice · ${v.voiceCount}</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">choose a voice · ${v.voiceCount} · ★ best quality</span>
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 60px; gap: 8px; align-content: start; padding: 2px">
 ${(v.voices||[]).map((v)=>html`
 <button onClick="${v.pick}" aria-pressed="${v.pressed}" style="border-radius: 16px; background: var(--card); box-shadow: ${v.ring}; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; min-width: 0">
@@ -162,7 +172,7 @@ ${(v.voices||[]).map((v)=>html`
 <span style="font-size: 12px; color: var(--muted2)">${v.lang}</span>
 </span>
 ${(v.good)?html`
-<span style="flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: #D5EDCD; font-size: 12px; font-weight: 600; display: flex; align-items: center">${v.badge}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="${v.badge}" style="flex: none"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.15L12 16.9l-5.5 2.9 1.05-6.15L3.1 9.3l6.15-.9z" style="fill: #E8B23A; stroke: #A87A14; stroke-width: 1.2px; stroke-linejoin: round"></path></svg>
 `:null}
 </button>
 `)}
@@ -210,8 +220,8 @@ ${(v.segPal||[]).map((o)=>html`
 ${(v.isBoard)?html`
 <div style="display: flex; align-items: center; gap: 12px">
 <h2 style="margin: 0; font-size: 26px; font-weight: 700; flex: 1">board</h2>
-<button onClick="${v.editCards}" style="height: 48px; padding: 0 20px 0 16px; border-radius: 24px; background: var(--ink); color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px">
-<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linejoin: round"></path></svg>
+<button onClick="${v.editCards}" style="height: 48px; padding: 0 20px 0 16px; border-radius: 24px; background: var(--ink); color: var(--inv); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z" style="fill: none; stroke: var(--inv); stroke-width: 2.2px; stroke-linejoin: round"></path></svg>
 edit cards
 </button>
 </div>
@@ -290,5 +300,5 @@ ${(v.resetDone)?html`
 
 </main>
 </div>`;
-Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "hold", "strip", "starter", "size", "sample", "sec"];
+Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "hold", "strip", "starter", "size", "sample", "sec"];
 export default Component;
