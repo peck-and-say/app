@@ -146,7 +146,7 @@ class Component extends DCLogic {
       stripBg:speaking?t.stripSpeak:t.strip,
       stripRing:speaking?t.ringSpeak:t.stripShadow,
       sayStarter:()=>this.say(LABEL[starter]),
-      speak:()=>{const w=this.cur().map(x=>x.label).join(' ');this.say((LABEL[starter]+' '+w).trim());this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
+      speak:()=>{const snd0=(this.state&&this.state.snd)||{};const w=this.cur().map(x=>snd0['say:'+x.id]||x.label).join(' ');this.say((LABEL[starter]+' '+w).trim());this.setState({speaking:true});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({speaking:false}),1800);},
       clear:()=>this.setState({strip:[]})
     };
   }
