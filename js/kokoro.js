@@ -136,6 +136,28 @@ export function sayParts(parts) {
   return true;
 }
 
+// Any text from the clips we already have, longest card phrase first ("I want" + "moh chee"). Null if a piece is missing.
+function fromClips(text) {
+  const tok = text.trim().toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const out = []; let i = 0;
+  while (i < tok.length) {
+    let hit = null, j = tok.length;
+    for (; j > i; j--) { const b = bufs.get(key(tok.slice(i, j).join(' '))); if (b) { hit = b; break; } }
+    if (!hit) return null;
+    out.push(hit); i = j;
+  }
+  return out.length ? out : null;
+}
+function playList(bs) {
+  const c = audioCtx(); if (!c) return false;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  stopNow();
+  const pr = pitch(); let t = c.currentTime + 0.01; const srcs = [];
+  bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pr; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration / pr + 0.06; });
+  src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
+  return true;
+}
+
 // For grown-up previews: waits for the clip if needed, then plays it.
 export async function say(text, v) {
   if (!text) return true;
@@ -143,6 +165,7 @@ export async function say(text, v) {
   try {
     const k = key(text, v);
     let b = bufs.get(k);
+    if (!b && (!v || v === voiceId())) { const parts = fromClips(text); if (parts) return playList(parts); }
     if (!b) { const got = await audio.getOne(k); b = got ? await decode(k, got) : await decode(k, await render(text, v)); }
     return playBuf(b);
   } catch (e) { console.warn('kokoro say failed', e); return false; }

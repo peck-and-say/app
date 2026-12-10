@@ -110,7 +110,14 @@ export function audioCtx() {
   }
   return actx;
 }
-document.addEventListener('pointerdown', () => { const c = audioCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }, { capture: true, passive: true });
+// iPadOS counts a finished touch (touchend / click) as permission, so listen for those too, and play one silent sample to unlock.
+let unlocked = false;
+const wake = () => {
+  const c = audioCtx(); if (!c) return;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (!unlocked) { try { const b = c.createBuffer(1, 1, 22050); const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); unlocked = true; } catch (e) {} }
+};
+['pointerdown', 'touchend', 'click'].forEach((t) => document.addEventListener(t, wake, { capture: true, passive: true }));
 
 let player = null;
 export function play(url) {
