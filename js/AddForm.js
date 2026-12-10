@@ -30,7 +30,7 @@ class Component extends DCLogic {
     const matches=q?SYMS.filter(s=>s[1].toLowerCase().indexOf(q)>=0||s[0].indexOf(q)>=0).slice(0,8):[];
     const results=matches.map(s=>({id:s[0],name:s[1],pressed:s[0]===sym?'true':'false',ring:s[0]===sym?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06), 0 4px 12px var(--s06)',pick:()=>this.setState({sym:s[0]})}));
     const digits=['1','2','3','4','5','6','7','8','9','','0','del'];
-    const keys=digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;const cur=(this.state&&this.state.pin)||'';if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._p);this._p=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{step:'form',pin:'',pinWrong:false}:{pin:'',pinWrong:true}),280);}}}));
+    const keys=digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;let cur='';this.setState(s=>{cur=s.pin||'';return null;});if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._p);this._p=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{step:'form',pin:'',pinWrong:false}:{pin:'',pinWrong:true}),280);}}}));
     const dots=[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'}));
     const cats=CATS.map(c=>({label:c[1],pressed:c[0]===cat?'true':'false',bg:c[0]===cat?'var(--ink)':'var(--card)',fg:c[0]===cat?'var(--inv)':'var(--ink)',pick:()=>this.setState({cat:c[0]})}));
     const types=TYPES.map(t=>({label:t[1],tint:PAL[t[0]],pressed:t[0]===type?'true':'false',bg:t[0]===type?'var(--card)':'transparent',ring:t[0]===type?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({type:t[0]})}));
@@ -95,7 +95,7 @@ ${(v.dots||[]).map((d)=>html`
 </div>
 <div style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 ${(v.keys||[]).map((k)=>html`
-<button onClick="${k.tap}" aria-label="${k.aria}" style="height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
+<button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
 <button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">Cancel</button>

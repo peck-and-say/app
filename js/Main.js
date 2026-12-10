@@ -103,7 +103,7 @@ class Component extends DCLogic {
       gearUp:()=>{clearInterval(this._g);if(this.state&&this.state.gprog)this.setState({gprog:0});},
       pinOpen:!!st.pinOpen,settingsOpen:!!st.settingsOpen,
       pinDots:[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'})),
-      pinKeys:digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;const cur=(this.state&&this.state.pin)||'';if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._pt);this._pt=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{pinOpen:false,pin:'',settingsOpen:true,pinWrong:false}:{pin:'',pinWrong:true}),280);}}})),
+      pinKeys:digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;let cur='';this.setState(s=>{cur=s.pin||'';return null;});if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._pt);this._pt=setTimeout(()=>this.setState(nx===store.get('pin','1234')?{pinOpen:false,pin:'',settingsOpen:true,pinWrong:false}:{pin:'',pinWrong:true}),280);}}})),
       closePin:()=>this.setState({pinOpen:false,pin:'',pinWrong:false}),
       pinTitle:st.pinWrong?'Try Again':'Enter Your PIN',
       closeSettings:()=>{this.setState({setClosing:true});clearTimeout(this._sc);this._sc=setTimeout(()=>this.setState({settingsOpen:false,setClosing:false}),200);},
@@ -337,7 +337,7 @@ ${(v.pinDots||[]).map((d)=>html`
 </div>
 <div style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 ${(v.pinKeys||[]).map((k)=>html`
-<button onClick="${k.tap}" aria-label="${k.aria}" style="height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
+<button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
 <button onClick="${v.closePin}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">Cancel</button>
