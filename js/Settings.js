@@ -2,7 +2,7 @@ import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import { saveBackup, restoreBackup } from './backup.js';
 import * as KK from './kokoro.js';
 import { BUILD } from './version.js';
-import { fixWords } from './dc.js';
+import { fixWords, play as playFile } from './dc.js';
 const SECTIONS=[['voice','Voice','#3D6B4C'],['look','Appearance','#E0B730'],['board','Board','#E8893A'],['lock','Grown-Up Lock','#D9483D'],['backup','Backup','#4F8FD9']];
 class Component extends DCLogic {
   componentDidMount(){
@@ -58,7 +58,7 @@ class Component extends DCLogic {
       isSystem:eng==='system',isNeural:eng!=='system',
       engineName:eng==='piper'?'Piper':'Kokoro',
       engineBlurb:eng==='piper'?'A lighter neural voice that suits older iPads.':'Natural-sounding neural voices, clearly smoother than the built-in ones.',
-      neuralVoices:(NV[eng]||[]).map(v=>{const on=v[0]===kv;return {name:v[0],accent:v[1],rec:!!v[2],pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',op:kDone?1:0.55,pick:()=>{this.setState({kvoice:v[0]});if(!kDone)return;KK.say(st.sample==null?'I want mochi':st.sample,KK.VOICES[v[0]]);if(v[0]!==kv&&this.props.onSet)setTimeout(()=>this.props.onSet('kokoroPrepare',true),2500);}};}),
+      neuralVoices:(NV[eng]||[]).map(v=>{const on=v[0]===kv;return {hear:(e)=>{if(e)e.stopPropagation();try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(x){}KK.stopNow();playFile('voices/'+v[0].toLowerCase()+'.m4a').catch(()=>{});},name:v[0],accent:v[1],rec:!!v[2],pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',op:kDone?1:0.55,pick:()=>{this.setState({kvoice:v[0]});if(!kDone)return;KK.say(st.sample==null?'I want mochi':st.sample,KK.VOICES[v[0]]);if(v[0]!==kv&&this.props.onSet)setTimeout(()=>this.props.onSet('kokoroPrepare',true),2500);}};}),
       kDownload:()=>{if(kDone){if(this.props.onSet)this.props.onSet('kokoroPrepare',true);return;}KK.load(true).then(()=>{this.forceUpdate();if(this.props.onSet)this.props.onSet('kokoroPrepare',true);}).catch(()=>{});},
       kInfoOpen:!!st.kinfo,kInfoHidden:st.kinfo?'false':'true',kInfoOp:st.kinfo?1:0,kInfoVis:st.kinfo?'visible':'hidden',kInfoY:st.kinfo?'0':'6px',kInfo:()=>this.setState({kinfo:!st.kinfo}),
       kBusy:ks.phase==='loading'||ks.phase==='preparing',
@@ -156,10 +156,11 @@ ${(v.kNote)?html`<span style="font-size: 14px; font-weight: 600; color: var(--in
 </span>
 <button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: 24px; background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
 </div>
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice · Tap to hear each · ★ Recommended</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice · Speaker plays a sample · ★ Recommended</span>
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 8px; align-content: start; padding: 2px">
 ${(v.neuralVoices||[]).map((nv)=>html`
-<button onClick="${nv.pick}" aria-pressed="${nv.pressed}" style="border-radius: 14px; background: var(--card); display: flex; align-items: center; gap: 10px; padding: 0 14px; text-align: left; box-shadow: ${nv.ring}; opacity: ${nv.op}">
+<div style="position: relative; display: flex; min-width: 0">
+<button onClick="${nv.pick}" aria-pressed="${nv.pressed}" style="flex: 1; min-width: 0; border-radius: 14px; background: var(--card); display: flex; align-items: center; gap: 10px; padding: 0 50px 0 14px; text-align: left; box-shadow: ${nv.ring}; opacity: ${nv.op}">
 <span style="width: 18px; height: 18px; flex: none; box-sizing: border-box; border-radius: 9px; border: 2px solid var(--ink); background: ${nv.dot}"></span>
 <span style="font-size: 15px; font-weight: 600">${nv.name}</span>
 <span style="font-size: 12px; color: var(--muted2); flex: 1">${nv.accent}</span>
@@ -167,6 +168,8 @@ ${(nv.rec)?html`
 <svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="recommended" style="flex: none"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.15L12 16.9l-5.5 2.9 1.05-6.15L3.1 9.3l6.15-.9z" style="fill: #E8B23A; stroke: #A87A14; stroke-width: 1.2px; stroke-linejoin: round"></path></svg>
 `:null}
 </button>
+<button onClick="${nv.hear}" aria-label="Hear ${nv.name}" style="position: absolute; right: 6px; top: 6px; bottom: 6px; width: 40px; border-radius: 12px; background: var(--soft); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7" style="fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round"></path></svg></button>
+</div>
 `)}
 </div>
 </div>
