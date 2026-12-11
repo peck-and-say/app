@@ -152,8 +152,11 @@ export function sayNow(text, v) {
   const my = ++tapCount;
   const b = bufs.get(key(text, v));
   if (b) return playList([b]);
-  tapCtx(); stopNow();
   if (!bufs.size) warm();
+  // Voice engine not loaded yet (just opened, or a download was cancelled): the iPad voice says it right now,
+  // and Kokoro makes the sound in the background for next time. Never a silent tap.
+  if (!ready) { make(text, v).catch(() => {}); return false; }
+  tapCtx(); stopNow();
   make(text, v).then((nb) => { if (my === tapCount && nb) playLate([nb]); }).catch(() => {});
   return true;
 }
@@ -165,6 +168,7 @@ export function sayParts(parts) {
   const my = ++tapCount;
   const bs = list.map((t) => bufs.get(key(t)));
   if (bs.every(Boolean)) return playList(bs);
+  if (!ready) { list.forEach((t) => { if (!bufs.get(key(t))) make(t).catch(() => {}); }); return false; }
   tapCtx(); stopNow();
   (async () => { const out = []; for (const t of list) out.push(await make(t)); if (my === tapCount) playLate(out); })().catch(() => {});
   return true;
