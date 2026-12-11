@@ -154,3 +154,6 @@ export class DCLogic extends Component {
   }
   render() { return this.constructor.tpl(this.renderVals(), this); }
 }
+
+// The built-in voice engine's name for this device: iOS on iPad/iPhone, macOS on a Mac, otherwise just "System".
+export const OSV = (() => { try { const ua = navigator.userAgent || ''; if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iOS'; if (/Macintosh/.test(ua)) return 'macOS'; } catch (e) {} return 'System'; })();

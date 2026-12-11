@@ -111,6 +111,9 @@ export default function Icon(props){
     const src=(store.get('syms',{})||{})[id];
     if(src)return html`<img src=${src} alt="" width=${size} height=${size} draggable="false" style="display:block;pointer-events:none;object-fit:contain"/>`;
   }
+  // Any OpenMoji symbol picked in Add a Card (shown from the web until the card is saved), or a card Claude made.
+  if(id.indexOf('om:')===0)return html`<img src=${'https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/'+id.slice(3)+'.svg'} alt="" width=${size} height=${size} draggable="false" style="display:block;pointer-events:none"/>`;
+  if(id.indexOf('c:')===0)return html`<img src=${'cards/'+id.slice(2)+'.svg'} alt="" width=${size} height=${size} draggable="false" style="display:block;pointer-events:none"/>`;
   if(!props.own&&useOM(id)){
     return html`<img src=${'symbols/'+id+'.svg'} alt="" width=${size} height=${size} draggable="false" style="display:block;pointer-events:none"/>`;
   }

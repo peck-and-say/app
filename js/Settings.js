@@ -1,6 +1,7 @@
 import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import { saveBackup, restoreBackup } from './backup.js';
 import * as KK from './kokoro.js';
+import { OSV } from './dc.js';
 import { BUILD } from './version.js';
 import { fixWords, play as playFile } from './dc.js';
 const SECTIONS=[['voice','Voice','#3D6B4C'],['look','Appearance','#E0B730'],['board','Board','#E8893A'],['lock','Grown-Up Lock','#D9483D'],['backup','Backup','#4F8FD9']];
@@ -29,7 +30,7 @@ class Component extends DCLogic {
     const NOV=/^(Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i;const seen={};const all=(st.voiceList||[]).filter(v=>/^en/i.test(v.lang)&&!NOV.test(v.name)).filter(v=>{const k=v.name+'|'+v.lang;if(seen[k])return false;seen[k]=1;return true;});
     all.sort((a,b)=>{const q=(v)=>/premium/i.test(v.name)?0:/enhanced/i.test(v.name)?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
     const sel=(st.voice&&all.some(v=>v.uri===st.voice))?st.voice:null;
-    const voices=[{name:'iPad Default',lang:'Same as Settings › Accessibility › Spoken Content',good:false,badge:'',pressed:sel?'false':'true',dot:sel?'var(--card)':'var(--ink)',ring:sel?'0 1px 0 var(--s06)':'inset 0 0 0 3px var(--ink)',pick:()=>{this.setState({voice:''});this.speak(sample,'none');}}].concat(all.slice(0,40).map(v=>{const on=v.uri===sel;const prem=/premium/i.test(v.name),enh=/enhanced/i.test(v.name);return {name:v.name.replace(/\s*\((Premium|Enhanced)\)/i,''),lang:v.lang,good:prem||enh,badge:prem?'premium':'enhanced',pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',pick:()=>{this.setState({voice:v.uri});this.speak(sample,v.uri);}};}));
+    const voices=[{name:OSV+' Default',lang:'Same as Settings › Accessibility › Spoken Content',good:false,badge:'',pressed:sel?'false':'true',dot:sel?'var(--card)':'var(--ink)',ring:sel?'0 1px 0 var(--s06)':'inset 0 0 0 3px var(--ink)',pick:()=>{this.setState({voice:''});this.speak(sample,'none');}}].concat(all.slice(0,40).map(v=>{const on=v.uri===sel;const prem=/premium/i.test(v.name),enh=/enhanced/i.test(v.name);return {name:v.name.replace(/\s*\((Premium|Enhanced)\)/i,''),lang:v.lang,good:prem||enh,badge:prem?'premium':'enhanced',pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',pick:()=>{this.setState({voice:v.uri});this.speak(sample,v.uri);}};}));
     const nav=SECTIONS.map(s=>{const on=s[0]===sec;return {label:s[1],dot:s[2],current:on?'page':'false',bg:on?'var(--card)':'transparent',shadow:on?'0 1px 0 var(--s06), 0 6px 16px var(--s06)':'none',weight:on?700:500,pick:()=>this.setState({sec:s[0]})};});
     const sw=(key,label,hint,def)=>{const ini=this.init(key);const on=st[key]!=null?st[key]:(ini!=null?ini:def);return {label:label,hint:hint,checked:on?'true':'false',track:on?'#3D6B4C':'var(--line)',side:on?'flex-end':'flex-start',toggle:()=>{const p={};p[key]=!on;this.setState(p);if(this.props.onSet)this.props.onSet(key,!on);}};};
     const fid=st.font||this.init('font')||'geo';
@@ -54,7 +55,7 @@ class Component extends DCLogic {
       wowStatus:(st.wowName||this.props.wowName)?('Plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'Uses the voice until you choose a file',
       onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}play(url).catch(x=>{if(x&&x.name==='NotSupportedError')window.alert('That file could not be played on this iPad. MP3, M4A and WAV files work.');});},
       nav:nav,
-      segEngine:this.seg('engine',[['system','iPad Voices'],['kokoro','Kokoro']],'system'),
+      segEngine:this.seg('engine',[['system',OSV+' Voices'],['kokoro','Kokoro']],'system'),
       isSystem:eng==='system',isNeural:eng!=='system',
       engineName:eng==='piper'?'Piper':'Kokoro',
       engineBlurb:eng==='piper'?'A lighter neural voice that suits older iPads.':'Natural-sounding neural voices, clearly smoother than the built-in ones.',
@@ -64,12 +65,12 @@ class Component extends DCLogic {
       kBusy:ks.phase==='loading'||ks.phase==='preparing',
       kLabel:ks.phase==='loading'?('Downloading '+ks.pct+'%'):ks.phase==='preparing'?('Making Sounds '+ks.done+'/'+ks.total):kDone?'Remake Sounds':'Download Kokoro',
       kBtnBg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--card)':'#3D6B4C',kBtnFg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--ink)':'#FFFFFF',
-      kNote:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi and tap download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card.':kDone?('Downloaded · Voice: '+kv+' · Letters and numbers use the iPad voice.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
+      kNote:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi and tap download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card.':kDone?('Downloaded · Voice: '+kv+' · Letters and numbers use the '+OSV+' voice.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
       editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
       resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
       sampleHas:!!sample,keepFocus:(e)=>e.preventDefault(),sampleClear:()=>{this.setState({sample:''});const i=document.getElementById('st-sample');if(i)i.focus();},sampleBlur:(e)=>{if(!(e.target.value||'').trim())this.setState({sample:'I want mochi'});},
-      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone){this.setState({saying:true});KK.say(sample,KK.VOICES[kv]).then(ok=>{this.setState({saying:false});if(!ok)window.alert('Kokoro could not say that just now. Try again, or switch to iPad voices.');});}else this.speak(fixWords(sample));},hearLabel:st.saying?'Making…':'Hear It',
+      sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone){this.setState({saying:true});KK.say(sample,KK.VOICES[kv]).then(ok=>{this.setState({saying:false});if(!ok)window.alert('Kokoro could not say that just now. Try again, or switch to '+OSV+' voices.');});}else this.speak(fixWords(sample));},hearLabel:st.saying?'Making…':'Hear It',
       rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
       onRate:(e)=>{this.setState({rate:parseFloat(e.target.value)});this.kRemake(eng);},onPitch:(e)=>{this.setState({pitch:parseFloat(e.target.value)});this.kRemake(eng);},
       kWarn:eng==='kokoro'&&kDone,kWarnOpen:!!st.kWarnOpen,kWarnTap:()=>this.setState({kWarnOpen:!st.kWarnOpen}),voices:voices,noVoices:voices.length<=1,voiceCount:(voices.length-1)+' English voices',
@@ -79,10 +80,10 @@ class Component extends DCLogic {
       segPal:this.seg('pal',[['tier','Bright'],['classic','Classic']],'tier'),
       fontSample:{geo:"Futura, 'Futura PT', 'Jost', sans-serif",round:"'Nunito', system-ui, sans-serif",friendly:"'Fredoka', 'Nunito', system-ui, sans-serif"}[fid],sampleW:fid==='round'?800:600,
       fontNote:{geo:'Geometric uses Futura, with the simple “a” and “g” children learn to write.',round:'Rounded uses Nunito in extra bold: soft ends, sturdy strokes, easy to read from a distance.',friendly:'Friendly uses Fredoka: round and bouncy, like a picture book.'}[fid],
-      segSize:this.seg('size',[['big','8 Big Cards'],['medium','15 Medium (Soon)']],'big'),
+      segSize:this.seg('size',[['big','8 Big Cards'],['medium','15 Medium Cards']],'big'),
       segStrip:this.seg('strip',[['3','3 Cards'],['4','4 Cards'],['5','5 Cards']],'3'),
       segHold:this.seg('hold',[['1','1 Second'],['2','2 Seconds'],['3','3 Seconds']],'2'),
-      switches:[sw('adv','Letters and Numbers Tab','Adds the ABC 123 keyboard for spelling and counting. Letters and numbers always use the iPad voice.',false),sw('starter','Reset Starter on Each Tab','Opens with “I want”, and “I feel” on feelings.',true)]
+      switches:[sw('adv','Letters and Numbers Tab','Adds the ABC 123 keyboard for spelling and counting. Letters and numbers always use the '+OSV+' voice.',false),sw('starter','Reset Starter on Each Tab','Opens with “I want”, and “I feel” on feelings.',true)]
     };
   }
 }
@@ -150,7 +151,7 @@ ${(v.isNeural)?html`
 <div style="position: relative; padding: 12px 14px 12px 18px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; gap: 16px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
 <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 17px; font-weight: 700">${v.engineName} <span style="font-weight: 500; color: var(--muted)"><span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #E8B23A; color: #2F2A26; font-size: 12px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px">BETA</span></span></span><button onClick="${v.kInfo}" aria-label="About Kokoro" aria-expanded="${v.kInfoOpen}" style="width: 30px; height: 30px; flex: none; border-radius: 15px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button></span>
-<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so taps play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the iPad voice, because Kokoro can't say single letters clearly.</span>
+<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so taps play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.</span>
 ${(v.kNote)?html`<span style="font-size: 14px; font-weight: 600; color: var(--ink)">${v.kNote}</span>`:null}
 </span>
 <button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: 24px; background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
