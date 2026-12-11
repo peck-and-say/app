@@ -73,7 +73,29 @@ export function load(show) {
   return loading;
 }
 
+// Ready-made Heart sounds for the built-in cards ship with the app (kclips/), so they never need making (Ross).
+// Made here with the same model, settings and pronunciation list as on the iPad; any other voice, speed or pitch is made on the iPad.
+let shipMan = null;
+const shipList = () => shipMan || (shipMan = fetch('kclips/heart.json').then((r) => (r.ok ? r.json() : null)).catch(() => null));
+async function shipped(k) {
+  const m = await shipList();
+  if (!m || k.indexOf(m.prefix) !== 0) return null;
+  const f = m.clips[k.slice(m.prefix.length)]; if (!f) return null;
+  const r = await fetch('kclips/heart/' + f); if (!r.ok) return null;
+  const blob = await r.blob();
+  try { await audio.put(k, blob); } catch (e) {}
+  return blob;
+}
+async function seed() {
+  const m = await shipList(); if (!m || prefix() !== m.prefix) return;
+  for (const t of Object.keys(m.clips)) {
+    const k = m.prefix + t; if (bufs.has(k)) continue;
+    try { const got = await audio.getOne(k); const blob = got || await shipped(k); if (blob) await decode(k, blob); } catch (e) {}
+  }
+}
+
 async function render(text, v) {
+  { const s = await shipped(key(text, v)); if (s) return s; }
   await load();
   const r = await call('gen', { text, voice: v || voiceId(), speed: makeSpeed(), pron: KPRON });
   await audio.put(key(text, v), r.blob);
@@ -108,6 +130,7 @@ export function warm() {
     }
     const cur = prefix();
     for (const k of Object.keys(all)) if (k.indexOf(cur) === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
+    await seed();
   }).catch(() => {}).finally(done); }
   return warming;
 }
