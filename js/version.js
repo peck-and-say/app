@@ -1,5 +1,5 @@
-// Written by the build: changes whenever any app file changes.
-// VERSION's last number = release count on main.
-export const VERSION = '0.2.60';
+// Written by the build.
+// VERSION's last number goes up by one with each release that changes the app.
+export const VERSION = '0.2.61';
 export const BUILD = 'd31c98';
-export const RELEASED = 'Dec 11, 2026';
+export const RELEASED = '11-Dec-2026';
