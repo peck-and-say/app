@@ -161,7 +161,7 @@ Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation:
 
 <div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
 ${(v.tabs||[]).map((tab)=>html`
-<button onClick="${tab.pick}" aria-label="${tab.label}" aria-pressed="${tab.pressed}" style="width: 108px; flex: none; height: ${tab.h}; border-radius: 18px 18px 0 0; background: ${tab.bg}; color: ${tab.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: ${tab.weight}">
+<button onClick="${tab.pick}" aria-label="${tab.label}" aria-pressed="${tab.pressed}" style="flex: 0 1 108px; min-width: 0; white-space: nowrap; height: ${tab.h}; border-radius: 18px 18px 0 0; background: ${tab.bg}; color: ${tab.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: ${tab.weight}">
 <${Icon} icon=${tab.icon} size=${tab.iconSize}/>
 <span>${tab.label}</span>
 </button>
