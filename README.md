@@ -10,7 +10,7 @@ A picture-card talker for iPad, made for one boy who doesn't speak yet. Tap pict
 
 - Board with category tabs, picture cards, an 18-word core panel and a sentence strip
 - Big (8) or Medium (15) cards per page
-- Speech with the device's built-in voices, or Kokoro neural voices (Beta), with voice, speed and pitch in Settings. Enhanced and Premium voices downloaded in iPad Settings › Accessibility › Read & Speak › Voices appear when Safari offers them (close and reopen the app after a download).
+- Speech with the device's built-in voices, or Kokoro neural voices (Beta), with voice, speed and pitch in Settings. System Default plays the voice chosen in iPad Settings › Accessibility › Read & Speak › Voices (Siri voices work there).
 - Light and dark themes, three lettering styles, bright or classic card colors
 - Grown-up lock (press and hold the gear, then the PIN; it starts as 1234, change it in Settings)
 - Add your own cards: search all OpenMoji symbols or upload your own, pick a tab and word type, and a card sound (voice engine, your recording or a sound file)
