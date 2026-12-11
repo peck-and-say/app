@@ -71,7 +71,7 @@ class Component extends DCLogic {
   }
 }
 Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; overflow: hidden; font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink)">
-<div style="position: absolute; inset: 0; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); z-index: 1; display: flex; align-items: center; justify-content: center">
+<div onClick="${(e)=>{if(e.target===e.currentTarget&&(v.isHold||v.isPin))v.cancel();}}" style="position: absolute; inset: 0; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); z-index: 1; display: flex; align-items: center; justify-content: center">
 
 ${(v.isHold)?html`
 <div class="pk-rise" role="dialog" aria-label="Grown-ups only" style="width: 440px; box-sizing: border-box; padding: 36px 32px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
@@ -81,7 +81,7 @@ ${(v.isHold)?html`
 <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="66" cy="66" r="58" style="fill: none; stroke: var(--soft); stroke-width: 8px"></circle><circle cx="66" cy="66" r="58" style="fill: none; stroke: #3D6B4C; stroke-width: 8px; stroke-linecap: round; stroke-dasharray: 364.4; stroke-dashoffset: ${v.ringOffset}; transform: rotate(-90deg); transform-origin: 66px 66px"></circle></svg>
 <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" style="fill: #3D6B4C"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" style="fill: none; stroke: #3D6B4C; stroke-width: 2.4px; stroke-linecap: round"></path><circle cx="12" cy="15.5" r="1.6" style="fill: var(--card)"></circle></svg>
 </button>
-<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 12px 20px; margin-top: 4px">Cancel</button>
+<button onClick="${v.cancel}" aria-label="Close" style="width: 56px; height: 56px; margin-top: 6px; border-radius: 28px; background: #D9443C; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: #FFFFFF; stroke-width: 3.2px; stroke-linecap: round"></path></svg></button>
 </div>
 `:null}
 
@@ -98,7 +98,7 @@ ${(v.keys||[]).map((k)=>html`
 <button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
-<button onClick="${v.cancel}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">Cancel</button>
+<button onClick="${v.cancel}" aria-label="Close" style="width: 56px; height: 56px; margin-top: 6px; border-radius: 28px; background: #D9443C; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: #FFFFFF; stroke-width: 3.2px; stroke-linecap: round"></path></svg></button>
 </div>
 `:null}
 
