@@ -106,7 +106,7 @@ class Component extends DCLogic {
       gearUp:()=>{clearInterval(this._g);if(this.state&&this.state.gprog)this.setState({gprog:0});},
       pinOpen:!!st.pinOpen,settingsOpen:!!st.settingsOpen,
       pinDots:[0,1,2,3].map(i=>({bg:i<pin.length?'var(--ink)':'transparent'})),
-      pinKeys:digits.map(d=>({label:d==='del'?'delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;let cur='';this.setState(s=>{cur=s.pin||'';return null;});if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._pt);this._pt=setTimeout(()=>this.setState(nx===store.get('pin','1234')?Object.assign({pinOpen:false,pin:'',pinWrong:false},(this.state&&this.state.pinFor)==='edit'?{edit:true,settingsOpen:false,sheet:null}:{settingsOpen:true}):{pin:'',pinWrong:true}),280);}}})),
+      pinKeys:digits.map(d=>({label:d==='del'?'Delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{if(d==='')return;let cur='';this.setState(s=>{cur=s.pin||'';return null;});if(d==='del'){this.setState({pin:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pin:nx,pinWrong:false});if(nx.length===4){clearTimeout(this._pt);this._pt=setTimeout(()=>this.setState(nx===store.get('pin','1234')?Object.assign({pinOpen:false,pin:'',pinWrong:false},(this.state&&this.state.pinFor)==='edit'?{edit:true,settingsOpen:false,sheet:null}:{settingsOpen:true}):{pin:'',pinWrong:true}),280);}}})),
       closePin:()=>this.setState({pinOpen:false,pin:'',pinWrong:false}),
       pinTitle:st.pinWrong?'Try Again':'Enter Your PIN',
       closeSettings:()=>{this.setState({setClosing:true});clearTimeout(this._sc);this._sc=setTimeout(()=>this.setState({settingsOpen:false,setClosing:false}),200);},
@@ -157,7 +157,7 @@ class Component extends DCLogic {
     };
   }
 }
-Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: hidden">
+Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: visible">
 
 <div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
 ${(v.tabs||[]).map((tab)=>html`
@@ -277,7 +277,7 @@ Say It
 
 
 ${(v.sheetOpen)?html`
-<div class="pk-fade" style="position: absolute; inset: 0; z-index: 4; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center">
+<div class="pk-fade" style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 4; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
 <div class="pk-rise" role="dialog" aria-label="Edit card" style="width: 640px; box-sizing: border-box; padding: 26px 28px 24px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
 ${(v.sheetMain)?html`
 <div style="display: flex; gap: 24px">
@@ -330,7 +330,7 @@ ${(v.sheetConfirm)?html`
 </div>
 `:null}
 ${(v.pinOpen)?html`
-<div class="pk-fade" style="position: absolute; inset: 0; z-index: 5; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center">
+<div class="pk-fade" style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 5; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
 <div class="pk-rise" role="dialog" aria-label="Enter your PIN" style="width: 400px; box-sizing: border-box; padding: 32px 32px 20px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 18px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700">${v.pinTitle}</h1>
 <div style="display: flex; gap: 16px">
