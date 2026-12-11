@@ -281,7 +281,7 @@ Say It
 
 
 ${(v.sheetOpen)?html`
-<div class="pk-fade" style="position: absolute; inset: 0; z-index: 4; background: rgba(40,34,28,0.45); display: flex; align-items: center; justify-content: center">
+<div class="pk-fade" style="position: absolute; inset: 0; z-index: 4; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center">
 <div class="pk-rise" role="dialog" aria-label="Edit card" style="width: 640px; box-sizing: border-box; padding: 26px 28px 24px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
 ${(v.sheetMain)?html`
 <div style="display: flex; gap: 24px">
@@ -334,7 +334,7 @@ ${(v.sheetConfirm)?html`
 </div>
 `:null}
 ${(v.pinOpen)?html`
-<div class="pk-fade" style="position: absolute; inset: 0; z-index: 5; background: rgba(40,34,28,0.45); display: flex; align-items: center; justify-content: center">
+<div class="pk-fade" style="position: absolute; inset: 0; z-index: 5; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center">
 <div class="pk-rise" role="dialog" aria-label="Enter your PIN" style="width: 400px; box-sizing: border-box; padding: 32px 32px 20px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 18px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700">${v.pinTitle}</h1>
 <div style="display: flex; gap: 16px">

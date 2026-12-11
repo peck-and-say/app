@@ -71,7 +71,7 @@ class Component extends DCLogic {
   }
 }
 Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; overflow: hidden; font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink)">
-<div style="position: absolute; inset: 0; background: rgba(40,34,28,0.45); z-index: 1; display: flex; align-items: center; justify-content: center">
+<div style="position: absolute; inset: 0; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); z-index: 1; display: flex; align-items: center; justify-content: center">
 
 ${(v.isHold)?html`
 <div class="pk-rise" role="dialog" aria-label="Grown-ups only" style="width: 440px; box-sizing: border-box; padding: 36px 32px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
