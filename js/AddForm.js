@@ -24,7 +24,8 @@ class Component extends DCLogic {
     const cat=st.cat||'house';
     const type=st.type||'noun';
     const say=st.say||'';
-    const voice=st.voice||'ipad';
+    const eng=(store.get('settings',{}).engine==='kokoro'&&store.get('kokoro',{}).downloaded)?'kokoro':'ipad';
+    const voice=(!st.voice||st.voice==='ipad'||st.voice==='kokoro')?eng:st.voice;
     const recUrl=st.recUrl||null;const recording=!!st.recording;const fileUrl=st.fileUrl||null;
     const q=word.trim().toLowerCase();
     const matches=q?SYMS.filter(s=>s[1].toLowerCase().indexOf(q)>=0||s[0].indexOf(q)>=0).slice(0,8):[];
@@ -35,7 +36,7 @@ class Component extends DCLogic {
     const cats=CATS.map(c=>({label:c[1],pressed:c[0]===cat?'true':'false',bg:c[0]===cat?'var(--ink)':'var(--card)',fg:c[0]===cat?'var(--inv)':'var(--ink)',pick:()=>this.setState({cat:c[0]})}));
     const types=TYPES.map(t=>({label:t[1],tint:PAL[t[0]],pressed:t[0]===type?'true':'false',bg:t[0]===type?'var(--card)':'transparent',ring:t[0]===type?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({type:t[0]})}));
     const ready=!!q&&(voice==='rec'?!!recUrl:voice==='file'?!!fileUrl:true);
-    const voices=VOICES.map(v=>({label:v[1],pressed:v[0]===voice?'true':'false',dot:v[0]===voice?1:0,bg:v[0]===voice?'var(--card)':'transparent',ring:v[0]===voice?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({voice:v[0]})}));
+    const voices=VOICES.filter(v=>v[0]===eng||v[0]==='rec'||v[0]==='file').map(v=>({label:v[1],pressed:v[0]===voice?'true':'false',dot:v[0]===voice?1:0,bg:v[0]===voice?'var(--card)':'transparent',ring:v[0]===voice?'inset 0 0 0 2px var(--ink)':'inset 0 0 0 1px var(--line)',pick:()=>this.setState({voice:v[0]})}));
     const catLabel=(CATS.find(c=>c[0]===cat)||CATS[6])[1];
     return {
       tv:(this.props.theme==='dark')?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2F2A26', 'inv': '#FFFFFF', 'muted': '#5F574F', 'faint': '#8A8178', 'sheet': '#F8F4EE', 'bg': '#EEE7DC', 'soft': '#EFE8DD', 'line': '#DCD3C6', 'card': '#FFFFFF', 's05': 'rgba(60,40,20,0.05)', 's06': 'rgba(60,40,20,0.06)', 's07': 'rgba(60,40,20,0.07)', 's08': 'rgba(60,40,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#6B625A'},
@@ -55,7 +56,7 @@ class Component extends DCLogic {
       typeTint:PAL[type],hasSym:!!sym,noSym:!sym,symId:sym||'blank',previewSize:100,
       previewLabel:q?word.trim():'your word',previewColor:q?'var(--ink)':'var(--faint)',
       voices:voices,isTts:voice==='ipad'||voice==='kokoro',isRec:voice==='rec',isFile:voice==='file',
-      ttsNote:voice==='kokoro'?(store.get('kokoro',{}).downloaded&&store.get('settings',{}).engine==='kokoro'?'Kokoro makes this card\'s sound once when you save it. This preview uses the iPad voice.':'Download Kokoro in Settings › voice first. Until then this card uses the iPad voice.'):'Uses the iPad voice picked in settings.',
+      ttsNote:eng==='kokoro'?'Uses the Kokoro voice picked in Settings ('+(store.get('settings',{}).kvoice||'Heart')+'). To use the iPad voice instead, switch the engine in Settings › Voice.':'Uses the iPad voice picked in Settings. Kokoro voices can be turned on in Settings › Voice.',
       recTap:()=>{if(this.state&&this.state.recording)this.stopRec();else this.startRec();},
       recAria:recording?'Stop recording':'Start recording',recIconSize:recording?'16px':'18px',recIconRadius:recording?'3px':'9px',
       recStatus:st.recErr?'The microphone isn\'t available in this preview.':recording?'Recording… tap to stop':recUrl?('Recorded · '+st.recLen+' s'):'Tap the red button to record',
