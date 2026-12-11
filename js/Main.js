@@ -162,6 +162,7 @@ class Component extends DCLogic {
     };
   }
 }
+const MEDC=()=>store.get('settings',{}).size==='medium';
 Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: visible">
 
 <div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
@@ -198,9 +199,9 @@ ${(card.isEdit)?html`
 <span aria-hidden="true" style="position: absolute; left: 12px; top: 12px; display: grid; grid-template-columns: 5px 5px; gap: 4px">
 <span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span><span style="width: 5px; height: 5px; border-radius: 3px; background: ${v.t.muted}"></span>
 </span>
-<span aria-hidden="true" style="position: absolute; right: 10px; top: 10px; height: 26px; box-sizing: border-box; padding: 0 10px 0 8px; border-radius: 13px; background: ${card.badgeBg}; color: ${card.badgeFg}; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 1px 2px rgba(40,30,20,0.18)">
+<span aria-hidden="true" style="position: absolute; right: ${MEDC()?'6px':'10px'}; top: ${MEDC()?'6px':'10px'}; height: ${MEDC()?'24px':'26px'}; width: ${MEDC()?'24px':'auto'}; box-sizing: border-box; padding: ${MEDC()?'0':'0 10px 0 8px'}; border-radius: 13px; z-index: 2; background: ${card.badgeBg}; color: ${card.badgeFg}; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 1px 2px rgba(40,30,20,0.18)">
 <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="${card.badgeIcon}" style="fill: none; stroke: ${card.badgeFg}; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
-${card.badgeText}
+${MEDC()?null:card.badgeText}
 </span>
 `:null}
 ${(card.isKey)?html`
@@ -240,8 +241,9 @@ ${(v.editing)?html`
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 22px; font-weight: 700">Editing Cards</span>
-<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but he won't see them. Core words on the right stay put.</span>
+<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but he won't see them.</span>
 </div>
+<div role="radiogroup" aria-label="Card size" style="display: flex; flex: none; gap: 6px; padding: 5px; border-radius: 30px; background: ${v.t.track}">${[['big','8 Big'],['medium','15 Medium']].map((o)=>{const on=(store.get('settings',{}).size||'big')===o[0];return html`<button role="radio" aria-checked="${on?'true':'false'}" onClick=${()=>{store.set('settings',Object.assign({},store.get('settings',{}),{size:o[0]}));self.forceUpdate();}} style="height: 48px; padding: 0 18px; border-radius: 24px; background: ${on?v.t.text:'transparent'}; color: ${on?v.t.bg:v.t.text}; font-size: 17px; font-weight: 700; white-space: nowrap">${o[1]}</button>`;})}</div>
 <button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">Done</button>
 </div>
 `:null}
