@@ -96,7 +96,8 @@ export function ipadSpeak(text, opt) {
     s.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = p.rate; u.pitch = p.pitch;
-    if (p.voice) { const v = (s.getVoices() || []).find((x) => x.voiceURI === p.voice); if (v) { u.voice = v; u.lang = v.lang; } }
+    // novelty voices (Albert, Bad News…) are hidden in Settings; a saved one falls back to the iPad's default
+    if (p.voice) { const v = (s.getVoices() || []).find((x) => x.voiceURI === p.voice); if (v && !/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ|Junior|Ralph|Kathy|Fred)\b/i.test(v.name)) { u.voice = v; u.lang = v.lang; } }
     s.speak(u);
   } catch (e) {}
 }
