@@ -27,11 +27,10 @@ function load() {
 // Words Kokoro says wrong get exact sounds (IPA) from the app's list; the rest is read normally.
 async function gen(m, text, voice, speed, pron) {
   const ks = Object.keys(pron || {});
-  if (!ks.length) return m.generate(text, { voice, speed });
   ks.sort((a, b) => b.length - a.length);
   const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp('\\b(' + ks.map(esc).join('|') + ')\\b', 'gi');
-  if (!re.test(text)) return m.generate(text, { voice, speed });
+  if (!ks.length || !re.test(text)) return fromPh(m, await phonemize(text, voice[0]), voice, speed);
   re.lastIndex = 0;
   const bits = []; let at = 0, hit;
   while ((hit = re.exec(text))) {
@@ -40,7 +39,12 @@ async function gen(m, text, voice, speed, pron) {
     bits.push(pron[hit[0].toLowerCase()]); at = hit.index + hit[0].length;
   }
   const rest = text.slice(at); if (rest.trim()) bits.push(await phonemize(rest, voice[0]));
-  const { input_ids } = m.tokenizer(bits.join(' '), { truncation: true });
+  return fromPh(m, bits.join(' '), voice, speed);
+}
+// Every sound ends like a sentence ("ball." not "ball"): without it Kokoro clips short words or adds a stray "eh" (Ross picked this by ear).
+function fromPh(m, ph, voice, speed) {
+  ph = ph.trim(); if (!/[.!?…]$/.test(ph)) ph += '.';
+  const { input_ids } = m.tokenizer(ph, { truncation: true });
   return m.generate_from_ids(input_ids, { voice, speed });
 }
 

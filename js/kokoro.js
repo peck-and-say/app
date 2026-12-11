@@ -53,7 +53,9 @@ const speed = () => Math.max(0.6, Math.min(1.6, (cfg().rate || 0.85) / 0.85));
 // at a matching opposite speed, so the speech speed stays what the speed slider says.
 export const pitch = () => Math.max(0.7, Math.min(1.4, cfg().pitch || 1));
 const makeSpeed = () => Math.max(0.5, Math.min(2, speed() / pitch()));
-const prefix = (v) => 'k:' + (v || voiceId()) + ':' + speed().toFixed(2) + ':' + pitch().toFixed(2) + ':';
+const CLIP_V = 'e1'; // how clips are made; a change means every card sound is made again
+export const stale = () => store.get('kclipV', '') !== CLIP_V;
+const prefix = (v) => 'k:' + CLIP_V + (v || voiceId()) + ':' + speed().toFixed(2) + ':' + pitch().toFixed(2) + ':';
 const key = (text, v) => prefix(v) + text.trim().toLowerCase();
 
 export function load(show) {
@@ -102,7 +104,8 @@ export function warm() {
       for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && re.test(k.split(':').slice(4).join(':'))) { try { await audio.del(k); } catch (e) {} delete all[k]; }
       store.set('kpronV', KPRON_V);
     }
-    for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
+    const cur = prefix();
+    for (const k of Object.keys(all)) if (k.indexOf(cur) === 0 && !bufs.has(k)) { try { await decode(k, all[k]); } catch (e) {} }
   }).catch(() => {}).finally(done); }
   return warming;
 }
@@ -212,9 +215,12 @@ export function prepare(words) {
   if (preparing) return preparing;
   const list = Array.from(new Set(words.map((w) => (w || '').trim()).filter(Boolean)));
   preparing = (async () => {
+    store.set('kclipV', CLIP_V);
     await load(true);
-    // clips made for another voice, speed or pitch are no longer used: free the space
-    try { const keep = prefix(); const all = await audio.all(); for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && k.indexOf(keep) !== 0) { await audio.del(k); bufs.delete(k); } } catch (e) {}
+    // Sounds for other voices, speeds and pitches are kept, so switching back is instant. Only sounds made the old way are removed.
+    try { const keep = 'k:' + CLIP_V; const all = await audio.all(); for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && k.indexOf(keep) !== 0) { await audio.del(k); bufs.delete(k); } } catch (e) {}
+    // free memory: only the current voice's sounds stay loaded
+    { const cur = prefix(); for (const k of Array.from(bufs.keys())) if (k.indexOf(cur) !== 0) bufs.delete(k); }
     emit({ phase: 'preparing', done: 0, total: list.length });
     let done = 0;
     stopPrep = false;

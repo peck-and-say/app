@@ -50,7 +50,7 @@ class Component extends DCLogic {
   kokoroWords(){const st=this.state||{};const ov=st.ov||{};const sn=st.snd||{};const w=CORE.map(c=>c[1]);KEYS.forEach(k=>w.push(this.spoken('key:'+k.kind,k.ch)));PAGES.forEach(p=>(ov[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{if(it.hidden||sn[it.id]||(it.id==='wow'&&st.wowUrl))return;w.push(sn['say:'+it.id]||it.label);}));return w;}
   kokoroPrepare(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!store.get('kokoro',{}).downloaded)return;import('./kokoro.js').then(k=>k.prepare(this.kokoroWords())).catch(()=>{});}
   stripN(){return Math.max(3,Math.min(5,parseInt(store.get('settings',{}).strip||'3',10)||3));}
-  componentDidMount(){try{const au=+sessionStorage.getItem('pk-after-update')||0;sessionStorage.removeItem('pk-after-update');if(au&&Date.now()-au<60000)this.setState({settingsOpen:true});}catch(e){}
+  componentDidMount(){setTimeout(()=>import('./kokoro.js').then(k=>{if(k.enabled()&&k.stale())this.kokoroPrepare();}).catch(()=>{}),2500);try{const au=+sessionStorage.getItem('pk-after-update')||0;sessionStorage.removeItem('pk-after-update');if(au&&Date.now()-au<60000)this.setState({settingsOpen:true});}catch(e){}
     const sn=Object.assign({},this.state.snd||{});Object.keys(sn).forEach(k=>{if(typeof sn[k]==='string'&&sn[k].indexOf('blob:')===0)delete sn[k];});
     audio.all().then(all=>{const extra={};Object.keys(all).forEach(id=>{if(id.indexOf('k:')===0)return;const u=URL.createObjectURL(all[id]);if(id==='wow')extra.wowUrl=u;else sn[id]=u;});this.setState(Object.assign({snd:sn},extra));}).catch(()=>this.setState({snd:sn}));
     try{this._mq=window.matchMedia('(prefers-color-scheme: dark)');this._mqf=()=>this.forceUpdate();this._mq.addEventListener('change',this._mqf);}catch(e){}
