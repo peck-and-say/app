@@ -2,7 +2,7 @@ import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import { saveBackup, restoreBackup } from './backup.js';
 import * as KK from './kokoro.js';
 import { OSV } from './dc.js';
-import { BUILD } from './version.js';
+import { BUILD, VERSION, RELEASED } from './version.js';
 import { fixWords, play as playFile } from './dc.js';
 const SECTIONS=[['voice','Voice','#3D6B4C'],['look','Appearance','#E0B730'],['board','Board','#E8893A'],['lock','Grown-Up Lock','#D9483D'],['backup','Backup','#4F8FD9']];
 class Component extends DCLogic {
@@ -104,8 +104,8 @@ ${n.label}
 <div style="flex: 1"></div>
 <p style="margin: 0 6px; font-size: 13px; line-height: 1.45; color: var(--muted2)">Only reachable through the grown-up lock. Changes save on this iPad right away.</p>
 <div style="margin: 4px 6px 0; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted2)">
-<span style="font-size: 14px; font-weight: 600; color: var(--ink)">Version 0.2.0 · Build ${v.build}</span>
-<span>Released Dec 10, 2026</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--ink)"><span onClick=${()=>self.setState({showFp:!(self.state||{}).showFp})} style="cursor: pointer">Version ${VERSION}${(self.state||{}).showFp?html`<span style="font-weight: 500; color: var(--muted)"> · ${v.build}</span>`:null}</span></span>
+<span>Released ${RELEASED}</span>
 <span>Symbols: OpenMoji, CC BY-SA 4.0</span>
 ${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Update Ready · Tap to Install</button>`:null}
 </div>
