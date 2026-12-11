@@ -122,7 +122,7 @@ ${(v.segEngine||[]).map((o)=>html`
 <button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: ${o.bg}; color: ${o.fg}; font-size: 14px; font-weight: 600">${o.label}</button>
 `)}
 </div>
-${(v.isSystem)?html`<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">These are the voices Safari offers this app. After downloading an Enhanced or Premium voice in iPad Settings › Accessibility › Read & Speak › Voices, close and reopen the app to see it here.</p>`:null}
+${(v.isSystem)?html`<p onClick=${()=>{self._dt=(self._dt||0)+1;if(self._dt>=5){self._dt=0;self.setState({diag:!(self.state||{}).diag});}}} style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">These are the voices Safari offers this app. After downloading an Enhanced or Premium voice in iPad Settings › Accessibility › Read & Speak › Voices, close and reopen the app to see it here.</p>${(self.state||{}).diag?html`<pre style="margin: 0; padding: 10px; border-radius: 10px; background: var(--soft); color: var(--ink); font-size: 11px; line-height: 1.4; white-space: pre-wrap; user-select: text; -webkit-user-select: text">${(()=>{const l=((self.state||{}).voiceList||[]);return l.length+' voices reported\n'+l.map(x=>x.name+' | '+x.lang+' | '+x.uri+(x.def?' | default':'')+(x.local?'':' | remote')).join('\n');})()}</pre>`:null}`:null}
 </div>
 <div style="display: flex; gap: 12px; align-items: flex-end">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
