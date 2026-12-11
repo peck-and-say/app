@@ -7,8 +7,8 @@ import { showBusy, hideBusy, work } from './busy.js';
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 // Built-in fixes for words Kokoro gets wrong: exact sounds in IPA. Spellings people type for the same word map here too,
 // so a card fixed to "moe chee" gets the smooth single-word version, not two stressed syllables.
-export const KPRON = { mochi: 'mˈoʊtʃi', 'moe chee': 'mˈoʊtʃi', 'moh chee': 'mˈoʊtʃi', 'mo chee': 'mˈoʊtʃi', 'moechee': 'mˈoʊtʃi', 'moe-chee': 'mˈoʊtʃi' };
-const KPRON_V = 1; // bump when KPRON changes: saved clips of those words are made again
+export const KPRON = { ay: 'ˈeɪ', mochi: 'mˈoʊtʃi', 'moe chee': 'mˈoʊtʃi', 'moh chee': 'mˈoʊtʃi', 'mo chee': 'mˈoʊtʃi', 'moechee': 'mˈoʊtʃi', 'moe-chee': 'mˈoʊtʃi' };
+const KPRON_V = 2; // bump when KPRON changes: saved clips of those words are made again
 export const VOICES = {
   Heart: 'af_heart', Bella: 'af_bella', Eric: 'am_eric', Liam: 'am_liam', Nicole: 'af_nicole', Sarah: 'af_sarah',
   Michael: 'am_michael', Adam: 'am_adam', Emma: 'bf_emma', Isabella: 'bf_isabella', George: 'bm_george'
