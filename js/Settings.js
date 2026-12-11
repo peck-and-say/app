@@ -27,10 +27,10 @@ class Component extends DCLogic {
     const sec=st.sec||'voice';
     const sample=st.sample==null?'I want mochi':st.sample;
     const rate=st.rate||0.85,pitch=st.pitch||1;
-    const NOV=/^(Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i;const seen={};const all=(st.voiceList||[]).filter(v=>/^en/i.test(v.lang)&&!NOV.test(v.name)).filter(v=>{const k=v.name+'|'+v.lang;if(seen[k])return false;seen[k]=1;return true;});
-    all.sort((a,b)=>{const q=(v)=>/premium/i.test(v.name)?0:/enhanced/i.test(v.name)?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
+    const VQ=(v)=>{const s=(v.name||'')+' '+(v.uri||'');return /premium/i.test(s)?'premium':/enhanced/i.test(s)?'enhanced':'';};const NOV=/^(Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i;const seen={};const all=(st.voiceList||[]).filter(v=>/^en/i.test(v.lang)&&!NOV.test(v.name)).filter(v=>{const k=v.name+'|'+v.lang+'|'+VQ(v);if(seen[k])return false;seen[k]=1;return true;});
+    all.sort((a,b)=>{const q=(v)=>VQ(v)==='premium'?0:VQ(v)==='enhanced'?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
     const sel=(st.voice&&all.some(v=>v.uri===st.voice))?st.voice:null;
-    const voices=[{name:OSV+' Default',lang:'Same as Settings › Accessibility › Read & Speak',good:false,badge:'',pressed:sel?'false':'true',dot:sel?'var(--card)':'var(--ink)',ring:sel?'0 1px 0 var(--s06)':'inset 0 0 0 3px var(--ink)',pick:()=>{this.setState({voice:''});this.speak(sample,'none');}}].concat(all.slice(0,40).map(v=>{const on=v.uri===sel;const prem=/premium/i.test(v.name),enh=/enhanced/i.test(v.name);return {name:v.name.replace(/\s*\((Premium|Enhanced)\)/i,''),lang:v.lang,good:prem||enh,badge:prem?'premium':'enhanced',pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',pick:()=>{this.setState({voice:v.uri});this.speak(sample,v.uri);}};}));
+    const voices=[{name:OSV+' Default',lang:'Standard voice for this device',good:false,badge:'',pressed:sel?'false':'true',dot:sel?'var(--card)':'var(--ink)',ring:sel?'0 1px 0 var(--s06)':'inset 0 0 0 3px var(--ink)',pick:()=>{this.setState({voice:''});this.speak(sample,'none');}}].concat(all.slice(0,40).map(v=>{const on=v.uri===sel;const prem=VQ(v)==='premium',enh=VQ(v)==='enhanced';return {name:v.name.replace(/\s*\((Premium|Enhanced)\)/i,''),lang:v.lang,good:prem||enh,badge:prem?'premium':'enhanced',pressed:on?'true':'false',dot:on?'var(--ink)':'var(--card)',ring:on?'inset 0 0 0 3px var(--ink)':'0 1px 0 var(--s06)',pick:()=>{this.setState({voice:v.uri});this.speak(sample,v.uri);}};}));
     const nav=SECTIONS.map(s=>{const on=s[0]===sec;return {label:s[1],dot:s[2],current:on?'page':'false',bg:on?'var(--card)':'transparent',shadow:on?'0 1px 0 var(--s06), 0 6px 16px var(--s06)':'none',weight:on?700:500,pick:()=>this.setState({sec:s[0]})};});
     const sw=(key,label,hint,def)=>{const ini=this.init(key);const on=st[key]!=null?st[key]:(ini!=null?ini:def);return {label:label,hint:hint,checked:on?'true':'false',track:on?'#3D6B4C':'var(--line)',side:on?'flex-end':'flex-start',toggle:()=>{const p={};p[key]=!on;this.setState(p);if(this.props.onSet)this.props.onSet(key,!on);}};};
     const fid=st.font||this.init('font')||'geo';
@@ -122,7 +122,7 @@ ${(v.segEngine||[]).map((o)=>html`
 <button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: ${o.bg}; color: ${o.fg}; font-size: 14px; font-weight: 600">${o.label}</button>
 `)}
 </div>
-${(v.isSystem)?html`<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">These are the voices on this device. For more natural ones, download an Enhanced or Premium voice in iPad Settings › Accessibility › Read & Speak › Voices, then come back here.</p>`:null}
+${(v.isSystem)?html`<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">These are the voices Safari lets web apps use. Enhanced and Premium voices downloaded in iPad Settings don't show up here. For more natural speech, try Kokoro voices.</p>`:null}
 </div>
 <div style="display: flex; gap: 12px; align-items: flex-end">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
