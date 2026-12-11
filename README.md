@@ -6,15 +6,17 @@ A picture-card talker for iPad, made for one boy who doesn't speak yet. Tap pict
 
 **Open it:** https://peck-and-say.github.io/app/ in Safari on the iPad, then Share › **Add to Home Screen**. Launch it from the home screen icon so it runs full screen and works offline.
 
-## What's in v0.1
+## What's in it
 
 - Board with category tabs, picture cards, an 18-word core panel and a sentence strip
-- Speech with the iPad's built-in voices (voice, speed and pitch in settings)
+- Big (8) or Medium (15) cards per page
+- Speech with the device's built-in voices, or Kokoro neural voices (Beta), with voice, speed and pitch in Settings. For more natural built-in voices, download one in iPad Settings › Accessibility › Read & Speak › Voices.
 - Light and dark themes, three lettering styles, bright or classic card colors
-- Grown-up lock (press and hold the gear, then the PIN; it starts as 1234, change it in settings)
-- Add your own cards with a symbol, category, word type and sound (iPad voice, your recording or a sound file)
+- Grown-up lock (press and hold the gear, then the PIN; it starts as 1234, change it in Settings)
+- Add your own cards: search all OpenMoji symbols or upload your own, pick a tab and word type, and a card sound (voice engine, your recording or a sound file)
+- New card packs arrive with app updates; a grown-up adds, hides or skips each one
 - Edit mode: rename, reorder, hide or delete cards; reset to factory
-- Everything saves on the iPad only. Save a backup file from settings now and then.
+- Everything saves on the iPad only. Save a backup file from Settings now and then.
 
 Nothing personal is stored in this repository: cards, recordings and settings live only on the iPad.
 
