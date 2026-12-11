@@ -1,6 +1,6 @@
 // Peck & Say service worker: keeps the whole app on the iPad so it works offline.
 // A new version installs in the background and waits until a grown-up taps "update ready" in settings.
-const VERSION = '4403171c53';
+const VERSION = 'a63bc4ea35';
 const CACHE = 'peckandsay-' + VERSION;
 const RUNTIME = 'pk-runtime';
 const FILES = [
