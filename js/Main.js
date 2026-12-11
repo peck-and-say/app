@@ -12,7 +12,7 @@ const PAGES=[
  {id:'play',label:'Play',icon:'puzzle',items:[['puzzle','puzzle'],['tablet','iPad'],['tv','cartoons'],['ball','ball'],['blocks','blocks'],['bubbles','bubbles'],['book','book'],['drum','music']]},
  {id:'feel',label:'Feelings',icon:'happy',items:[['happy','happy'],['sad','sad'],['mad','mad'],['tired','tired'],['hurt','hurt'],['scared','scared'],['wow','wow']]},
  {id:'colors',label:'Colors',icon:'blue',items:[['red','red'],['orange','orange'],['yellow','yellow'],['green','green'],['blue','blue'],['purple','purple'],['pink','pink'],['brown','brown']]},
- {id:'places',label:'Places',icon:'home',items:[['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed']]},
+ {id:'places',label:'Places',icon:'home',items:[['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed'],['school','school']]},
  {id:'house',label:'My Things',icon:'mochi',items:[['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['blocks','blocks'],['lego','lego'],['figures','figures']]}
 ];
 const CLS={iwant:'pron',isee:'pron',ihear:'pron',ifeel:'pron',more:'desc',big:'desc',little:'desc',help:'imp',stop:'imp',go:'verb',eat:'verb',drink:'verb',play:'verb',open:'verb',like:'verb',alldone:'soc',yes:'soc',no:'soc',wow:'soc'};
