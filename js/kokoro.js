@@ -51,7 +51,9 @@ export const voiceId = () => VOICES[cfg().kvoice] || 'af_heart';
 const speed = () => Math.max(0.6, Math.min(1.6, (cfg().rate || 0.85) / 0.85));
 // Kokoro has no pitch setting. Pitch = play the clip faster or slower (higher or lower), and make the clip
 // at a matching opposite speed, so the speech speed stays what the speed slider says.
-export const pitch = () => Math.max(0.7, Math.min(1.4, cfg().pitch || 1));
+// Some voices get a built-in pitch (Ross: Nicole at 1.3, same speed); the Pitch slider adjusts on top of it.
+export const VOICE_PITCH = { Nicole: 1.3 };
+export const pitch = () => Math.max(0.7, Math.min(1.8, (cfg().pitch || 1) * (VOICE_PITCH[cfg().kvoice] || 1)));
 const makeSpeed = () => Math.max(0.5, Math.min(2, speed() / pitch()));
 const CLIP_V = 'e1'; // how clips are made; a change means every card sound is made again
 export const stale = () => store.get('kclipV', '') !== CLIP_V;
