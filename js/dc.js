@@ -55,6 +55,37 @@ export const audio = {
   }
 };
 
+// ---------- one sound at a time (Ross) ----------
+// A card tap starts a "talk": 'wait' until sound actually starts (the tapped card shows a small spinner),
+// then 'play' until it ends. Card taps are ignored until the talk is over. Safety timers make sure it always ends.
+export const talk = { phase: 'idle', tok: 0 };
+const talkL = new Set();
+let talkT = null;
+export function onTalk(f) { talkL.add(f); return () => talkL.delete(f); }
+function talkSet(phase) { talk.phase = phase; talkL.forEach((f) => { try { f(talk); } catch (e) {} }); }
+export function talkBegin(maxWait) {
+  const tok = ++talk.tok; clearTimeout(talkT);
+  talkT = setTimeout(() => talkEnd(tok), maxWait || 10000);
+  talkSet('wait'); return tok;
+}
+export function talkPlay(ms, tok) {
+  if (tok == null) tok = talk.tok;
+  if (tok !== talk.tok || talk.phase === 'idle') return;
+  clearTimeout(talkT); talkT = setTimeout(() => talkEnd(tok), Math.max(200, ms || 0) + 150);
+  if (talk.phase !== 'play') talkSet('play');
+}
+export function talkEnd(tok) {
+  if (tok != null && tok !== talk.tok) return;
+  if (talk.phase === 'idle') return;
+  clearTimeout(talkT); talkSet('idle');
+}
+// A card's own recording or sound file.
+export function talkAudio(a) {
+  const tok = talkBegin(10000);
+  a.addEventListener('playing', () => talkPlay(isFinite(a.duration) ? (a.duration - a.currentTime) * 1000 : 8000, tok));
+  ['ended', 'error', 'pause'].forEach((ev) => a.addEventListener(ev, () => talkEnd(tok)));
+}
+
 // ---------- speech ----------
 // Pronunciation list: every card's "what it says" spelling, applied to any text the app speaks
 // (sample sentence, sentences), not only to taps on that card.
@@ -68,6 +99,7 @@ export function fixWords(text) {
 }
 export function speak(text, opt) {
   text = fixWords(text);
+  if (text) talkBegin();
   // Kokoro voices, when a grown-up turned them on and the model is downloaded.
   // Plays a ready-made clip instantly; a word with no clip yet uses the iPad voice now (Kokoro makes its clip for next time).
   if (!opt && text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
@@ -81,6 +113,7 @@ export function speak(text, opt) {
 export function speakParts(parts) {
   parts = parts.map(fixWords);
   const text = parts.filter(Boolean).join(' ').trim();
+  if (text) talkBegin();
   if (text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (KK.sayParts(parts)) return;
@@ -98,8 +131,13 @@ export function ipadSpeak(text, opt) {
     u.rate = p.rate; u.pitch = p.pitch;
     // sound-effect voices (Bad News, Boing…) are hidden in Settings; a saved one falls back to the iPad's default
     if (p.voice) { const v = (s.getVoices() || []).find((x) => x.voiceURI === p.voice); if (v && !/^(Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i.test(v.name)) { u.voice = v; u.lang = v.lang; } }
+    const tok = talk.phase === 'idle' ? talkBegin() : talk.tok;
+    const est = (700 + text.length * 95) / (p.rate || 1); // iPadOS sometimes never reports the end: cap it
+    clearTimeout(talkT); talkT = setTimeout(() => talkEnd(tok), est + 2500);
+    u.onstart = () => talkPlay(est + 1500, tok);
+    u.onend = u.onerror = () => talkEnd(tok);
     s.speak(u);
-  } catch (e) {}
+  } catch (e) { talkEnd(); }
 }
 // One audio context for instant playback. iPadOS only lets it make sound after a touch, so wake it on every touch.
 let actx = null;

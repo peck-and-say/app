@@ -1,7 +1,7 @@
 // Kokoro neural voices, run on the iPad itself (in a background worker, see kokoro-worker.js).
 // The model (about 90 MB) downloads once and is then kept by the browser for offline use.
 // Every word is rendered once to a short audio clip and saved, so taps play instantly.
-import { store, audio, audioCtx, resetCtx, fixWords } from './dc.js';
+import { store, audio, audioCtx, resetCtx, fixWords, talkPlay, talkEnd } from './dc.js';
 import { showBusy, hideBusy, work } from './busy.js';
 
 export const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
@@ -155,6 +155,7 @@ function schedule(c, bs) {
   const pr = pitch(); let t = c.currentTime + 0.01; const srcs = [];
   bs.forEach((b) => { const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = pr; s.connect(c.destination); s.start(t); srcs.push(s); t += b.duration / pr + 0.06; });
   src = { stop: () => srcs.forEach((s) => { try { s.stop(); } catch (e) {} }) };
+  talkPlay((t - c.currentTime) * 1000);
   return true;
 }
 function playList(bs) { const c = tapCtx(); return c ? schedule(c, bs) : false; }
@@ -182,7 +183,7 @@ export function sayNow(text, v) {
   // and Kokoro makes the sound in the background for next time. Never a silent tap.
   if (!ready) { make(text, v).catch(() => {}); return false; }
   tapCtx(); stopNow();
-  make(text, v).then((nb) => { if (my === tapCount && nb) playLate([nb]); }).catch(() => {});
+  make(text, v).then((nb) => { if (my === tapCount && nb) playLate([nb]); else talkEnd(); }).catch(() => talkEnd());
   return true;
 }
 
@@ -195,7 +196,7 @@ export function sayParts(parts) {
   if (bs.every(Boolean)) return playList(bs);
   if (!ready) { list.forEach((t) => { if (!bufs.get(key(t))) make(t).catch(() => {}); }); return false; }
   tapCtx(); stopNow();
-  (async () => { const out = []; for (const t of list) out.push(await make(t)); if (my === tapCount) playLate(out); })().catch(() => {});
+  (async () => { const out = []; for (const t of list) out.push(await make(t)); if (my === tapCount) playLate(out); else talkEnd(); })().catch(() => talkEnd());
   return true;
 }
 

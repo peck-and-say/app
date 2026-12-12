@@ -3,7 +3,7 @@ import Icon from './Icon.js';
 import Settings from './Settings.js';
 import AddForm from './AddForm.js';
 import { attachDrag } from './drag.js';
-import { speakParts } from './dc.js';
+import { speakParts, talkAudio } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
 const STARTERS={iwant:1,isee:1,ihear:1,ifeel:1};
 const PAGES=[
@@ -61,7 +61,7 @@ class Component extends DCLogic {
   }
   cur(){return (this.state&&this.state.strip)||[];}
   componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
-  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else if(id.indexOf('key:')===0){speak(this.spoken(id,label),{});}else{this.say(sn['say:'+id]||this.spoken(id,label));}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
+  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);talkAudio(this._au);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else if(id.indexOf('key:')===0){speak(this.spoken(id,label),{});}else{this.say(sn['say:'+id]||this.spoken(id,label));}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
   renderVals() {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
@@ -188,7 +188,7 @@ ${(v.hasNew)?html`<span aria-label="${v.newCount} new cards" style="position: ab
 <div style="flex: 1; min-width: 0; min-height: 0; position: relative; display: flex">
 <div ref="${v.gridRef}" onScroll="${v.onGridScroll}" style="flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: ${v.gridCols}; grid-template-rows: ${v.gridRows}; grid-auto-rows: ${v.gridAuto}; align-content: start; gap: ${v.gridGap}; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 2px 4px 8px; margin: -2px -4px -8px; opacity: ${v.gridOp}; transform: translateY(${v.gridY}); transition: opacity .16s ease, transform .2s ease">
 ${(v.cards||[]).map((card)=>html`
-<button onClick="${card.tap}" data-di="${card.di}" data-did="${card.id}" data-dl="${card.label}" data-edit="${card.editFlag}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
+<button onClick="${card.tap}" data-snd="${card.editFlag==='1'?null:'1'}" data-di="${card.di}" data-did="${card.id}" data-dl="${card.label}" data-edit="${card.editFlag}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
 ${(card.isPic)?html`
 <div style="width: ${v.tileSz}; height: ${v.tileSz}; box-sizing: border-box; border-radius: ${v.tileR}; background: ${card.tint}; box-shadow: ${card.tileRing}; display: flex; align-items: center; justify-content: center">
 <${Icon} icon=${card.sym} size=${v.iconL}/>
@@ -226,7 +226,7 @@ ${(v.showAdd)?html`
 </div>
 <div style="width: 300px; flex: none; box-sizing: border-box; padding: 10px; border-radius: 22px; background: ${v.t.core}; opacity: ${v.coreOp}; pointer-events: ${v.corePe}; transition: opacity .25s ease; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 7px">
 ${(v.core||[]).map((c)=>html`
-<button onClick="${c.tap}" aria-label="${c.label}" style="border-radius: 14px; background: ${c.bg}; color: ${c.ink}; box-shadow: ${c.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0">
+<button onClick="${c.tap}" data-snd="1" aria-label="${c.label}" style="border-radius: 14px; background: ${c.bg}; color: ${c.ink}; box-shadow: ${c.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0">
 <${Icon} icon=${c.id} size=${v.iconC}/>
 <span style="font-size: 14px; font-weight: 600; line-height: 1.1">${c.label}</span>
 </button>
@@ -250,7 +250,7 @@ ${(v.editing)?html`
 ${(v.notEditing)?html`
 <div data-drop="strip" style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: 28px; background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
 <div style="display: flex; gap: 8px; padding: 4px; border-radius: 22px; background: ${v.t.track}">
-<button onClick="${v.sayStarter}" aria-label="${v.starterLabel}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<button onClick="${v.sayStarter}" data-snd="1" aria-label="${v.starterLabel}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 <${Icon} icon=${v.starterId} size=${v.iconS}/>
 <span style="font-size: 15px; font-weight: 700">${v.starterLabel}</span>
 </button>
@@ -275,7 +275,7 @@ ${(slot.empty)?html`
 <button onClick="${v.clear}" aria-label="Throw away the sentence" style="width: 84px; height: 84px; flex: none; border-radius: 22px; background: ${v.t.track}; display: flex; align-items: center; justify-content: center">
 <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="19" y="5" width="10" height="6" rx="3" style="fill: #6E7B8C"></rect><rect x="8" y="9" width="32" height="6" rx="3" style="fill: #6E7B8C"></rect><path d="M11 17h26l-2.4 24.5a3 3 0 0 1-3 2.5H16.4a3 3 0 0 1-3-2.5Z" style="fill: #93A1B3"></path><rect x="17.5" y="22" width="3.5" height="16" rx="1.75" style="fill: #6E7B8C"></rect><rect x="27" y="22" width="3.5" height="16" rx="1.75" style="fill: #6E7B8C"></rect></svg>
 </button>
-<button onClick="${v.speak}" aria-label="Say the sentence" style="height: 84px; flex: none; padding: 0 32px 0 24px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700">
+<button onClick="${v.speak}" data-snd="1" aria-label="Say the sentence" style="height: 84px; flex: none; padding: 0 32px 0 24px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 700">
 <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: ${v.t.sayText}"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: ${v.t.sayText}; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
 Say It
 </button>

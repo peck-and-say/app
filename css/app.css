@@ -50,3 +50,13 @@ input:focus{border-color:#3D6B4C !important}
   html[data-theme=dark] #rotate .rot-phone rect:nth-child(2),html[data-theme=dark] #rotate .rot-phone circle{fill:#EEF1F6}
 }
 @keyframes pk-rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+
+/* Sound is coming (Ross): small spinning badge on the tapped card until its sound starts.
+   Shows only if the wait is noticeable, so instant taps don't flicker. */
+.pk-wait{position:relative}
+.pk-wait::after{content:"";position:absolute;top:7px;right:7px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle closest-side,#fff 0 66%,transparent 70%),conic-gradient(#3D6B4C 0 30%,#C9D8CE 0);box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.2);pointer-events:none;z-index:3;animation:pk-spin .8s linear infinite,pk-in .15s .12s both}
+html[data-theme=dark] .pk-wait::after{box-shadow:0 0 0 2px #fff}
+/* Say It: the speaker icon turns into the spinner */
+button[aria-label="Say the sentence"].pk-wait::after{top:50%;left:22px;right:auto;width:36px;height:36px;margin-top:-18px;box-shadow:0 0 0 2px #fff}
+@keyframes pk-spin{to{transform:rotate(360deg)}}
+@keyframes pk-in{from{opacity:0}to{opacity:1}}

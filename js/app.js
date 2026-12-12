@@ -57,3 +57,19 @@ if ('serviceWorker' in navigator) {
 // No pinch-zoom or double-tap zoom on the board.
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+// One sound at a time (Ross): while a card's sound is coming or playing, more card taps are ignored.
+// The tapped card shows a small spinner until its sound starts.
+import { talk, onTalk } from './dc.js';
+let tapEl = null;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-snd]');
+  if (!b) return;
+  if (talk.phase !== 'idle') { e.preventDefault(); e.stopPropagation(); return; }
+  tapEl = b;
+}, true);
+onTalk((s) => {
+  document.querySelectorAll('.pk-wait').forEach((el) => { if (el !== tapEl || s.phase !== 'wait') el.classList.remove('pk-wait'); });
+  if (s.phase === 'wait' && tapEl) tapEl.classList.add('pk-wait');
+  if (s.phase === 'idle') tapEl = null;
+});
