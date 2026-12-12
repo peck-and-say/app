@@ -59,7 +59,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 // One sound at a time (Ross): while a card's sound is coming or playing, more card taps are ignored.
-// The tapped card shows a small spinner until its sound starts.
+// The tapped card shows a small spinner until its sound is done.
 import { talk, onTalk } from './dc.js';
 let tapEl = null;
 document.addEventListener('click', (e) => {
@@ -69,7 +69,8 @@ document.addEventListener('click', (e) => {
   tapEl = b;
 }, true);
 onTalk((s) => {
-  document.querySelectorAll('.pk-wait').forEach((el) => { if (el !== tapEl || s.phase !== 'wait') el.classList.remove('pk-wait'); });
-  if (s.phase === 'wait' && tapEl) tapEl.classList.add('pk-wait');
+  // iOS reports a voice as started before its sound comes out, so the spinner stays until the sound has finished.
+  document.querySelectorAll('.pk-wait').forEach((el) => { if (el !== tapEl || s.phase === 'idle') el.classList.remove('pk-wait'); });
+  if (s.phase !== 'idle' && tapEl) tapEl.classList.add('pk-wait');
   if (s.phase === 'idle') tapEl = null;
 });
