@@ -2,6 +2,7 @@ import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import Icon from './Icon.js';
 import Settings from './Settings.js';
 import AddForm from './AddForm.js';
+import Peck from './peck.js';
 import { attachDrag } from './drag.js';
 import { speakParts, talkAudio } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
@@ -167,12 +168,12 @@ Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation:
 
 <div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
 ${(v.tabs||[]).map((tab)=>html`
-<button onClick="${tab.pick}" aria-label="${tab.label}" aria-pressed="${tab.pressed}" style="flex: 0 1 108px; min-width: 0; white-space: nowrap; height: ${tab.h}; border-radius: 18px 18px 0 0; background: ${tab.bg}; color: ${tab.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: ${tab.weight}">
+<button onClick="${tab.pick}" aria-label="${tab.label}" aria-pressed="${tab.pressed}" style="position: relative; z-index: 2; flex: 0 1 108px; min-width: 0; white-space: nowrap; height: ${tab.h}; border-radius: 18px 18px 0 0; background: ${tab.bg}; color: ${tab.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: ${tab.weight}">
 <${Icon} icon=${tab.icon} size=${tab.iconSize}/>
 <span>${tab.label}</span>
 </button>
 `)}
-<div style="flex: 1"></div>
+<div style="flex: 1; min-width: 96px; align-self: stretch; position: relative"><${Peck} dark=${v.isDark}/></div>
 <button onClick="${v.toggleTheme}" role="switch" aria-checked="${v.darkOn}" aria-label="Dark theme" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); background: ${v.t.toggleBg}; position: relative; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?0:1}; transform: rotate(${v.darkOn==='true'?'-60deg':'0deg'}) scale(${v.darkOn==='true'?0.6:1}); transition: opacity .3s ease, transform .3s ease"><circle cx="12" cy="12" r="4" style="fill: #F2B632; stroke: #B07D0A; stroke-width: 2px"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="fill: none; stroke: #B07D0A; stroke-width: 2px; stroke-linecap: round"></path></svg><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?1:0}; transform: rotate(${v.darkOn==='true'?'0deg':'60deg'}) scale(${v.darkOn==='true'?1:0.6}); transition: opacity .3s ease, transform .3s ease"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" style="fill: #FFE08A; stroke: #FFE08A; stroke-width: 2px; stroke-linejoin: round"></path></svg></button>
 <button onPointerDown="${v.editDown}" onPointerUp="${v.editUp}" onPointerLeave="${v.editUp}" onPointerCancel="${v.editUp}" aria-label="Edit cards for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
 <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="24" cy="24" r="21.5" style="fill: none; stroke: ${v.t.say}; stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 135.1; stroke-dashoffset: ${v.editOffset}; transform: rotate(-90deg); transform-origin: 24px 24px"></circle></svg>
@@ -184,7 +185,7 @@ ${(v.hasNew)?html`<span aria-label="${v.newCount} new cards" style="position: ab
 </button>
 </div>
 
-<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: var(--radius-xl); background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; gap: 14px">
+<div style="position: relative; z-index: 2; flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: var(--radius-xl); background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; gap: 14px">
 <div style="flex: 1; min-width: 0; min-height: 0; position: relative; display: flex">
 <div ref="${v.gridRef}" onScroll="${v.onGridScroll}" style="flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: ${v.gridCols}; grid-template-rows: ${v.gridRows}; grid-auto-rows: ${v.gridAuto}; align-content: start; gap: ${v.gridGap}; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 2px 4px 8px; margin: -2px -4px -8px; opacity: ${v.gridOp}; transform: translateY(${v.gridY}); transition: opacity .16s ease, transform .2s ease">
 ${(v.cards||[]).map((card)=>html`

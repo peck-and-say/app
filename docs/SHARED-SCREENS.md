@@ -3,6 +3,11 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.2.74 (13-Dec-2026)
+- New: About screen, opened by pressing and holding the peeking bird for 2 seconds (no PIN). Shows the logotype (Baloo 2 ExtraBold, tilted letters) and app icon side by side, tagline, "Designed by Ross A. Reyman", "Version 0.2.N · Released DD-MMM-YYYY", then credits in 12px: symbols, fonts, Kokoro voices, and "Large language models (LLMs) were used to assist development." Red X or tap outside closes. Planned as a Graykit component later; Super Solver can copy it with its own lockup and credits.
+- Board header (Peck & Say only, not shared): the Curious bird peeks over the tabs; tap = "&" balloon + chirp for 5 s.
+- New home-screen icon: the Curious bird with an "&" balloon on sky blue.
+
 ## 0.2.72 (13-Dec-2026)
 - Voice page (shared Settings screen): default speech speed 0.85 to 0.50 (Ross: slower and clearer for a speech-delayed child). Speed slider range 0.40 to 1.30 (was 0.50 to 1.30). Applies to every built-in voice, System Default/Siri included. A speed already saved on the device stays.
 
