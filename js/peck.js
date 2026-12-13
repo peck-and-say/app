@@ -1,5 +1,5 @@
 // Peck, the Curious bird: peeks over the tabs. Tap = "&" balloon + chirp (fades after 5 s). Hold 2 s = About.
-import { html, audioCtx } from './dc.js';
+import { html, audioCtx, resetCtx } from './dc.js';
 import { Component, render } from './vendor/preact.module.js';
 import { VERSION, RELEASED } from './version.js';
 
@@ -9,8 +9,9 @@ const HOLD_MS = 2000, SAY_MS = 5000;
 
 // A short two-note chirp made on the spot (no sound file).
 function chirp() {
-  const c = audioCtx(); if (!c) return;
-  if (c.state !== 'running') c.resume().catch(() => {});
+  // iOS can leave the shared player stuck after a spoken voice (Siri / iOS voices): make a fresh one inside the tap, like card taps do.
+  let c = audioCtx(); if (!c) return;
+  if (c.state !== 'running') c = resetCtx(); if (!c) return;
   const t = c.currentTime + 0.02;
   [[0, 2300, 3600], [0.14, 2500, 3900]].forEach(([d, f0, f1]) => {
     const o = c.createOscillator(), g = c.createGain();

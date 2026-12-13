@@ -8,12 +8,12 @@ import { fixWords, play as playFile } from './dc.js';
 const SECTIONS=[['voice','Voice','#3D6B4C'],['look','Appearance','#E0B730'],['board','Board','#E8893A'],['lock','Grown-Up Lock','#D9483D'],['backup','Backup','#4F8FD9']];
 class Component extends DCLogic {
   componentDidMount(){
-    this._up=()=>this.forceUpdate();window.addEventListener('pk-update',this._up);this._ks=KK.onStatus(()=>this.forceUpdate());
+    this._up=()=>this.forceUpdate();window.addEventListener('pk-update',this._up);this._kset=(e)=>this.setState(e.detail||{});window.addEventListener('pk-kset',this._kset);this._ks=KK.onStatus(()=>this.forceUpdate());
     const load=()=>{try{const s=window.speechSynthesis;if(!s)return;const vs=s.getVoices()||[];this.setState({voiceList:vs.map(v=>({name:v.name,lang:v.lang,uri:v.voiceURI,local:v.localService,def:!!v.default}))});}catch(e){}};
     load();
     try{if(window.speechSynthesis){this._vc=load;window.speechSynthesis.addEventListener('voiceschanged',load);}}catch(e){}
   }
-  componentWillUnmount(){window.removeEventListener('pk-update',this._up);if(this._ks)this._ks();try{if(this._vc)window.speechSynthesis.removeEventListener('voiceschanged',this._vc);}catch(e){}}
+  componentWillUnmount(){window.removeEventListener('pk-update',this._up);window.removeEventListener('pk-kset',this._kset);if(this._ks)this._ks();try{if(this._vc)window.speechSynthesis.removeEventListener('voiceschanged',this._vc);}catch(e){}}
   speak(text,uri){
     try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);const st=this.state||{};
       u.rate=st.rate||0.5;u.pitch=st.pitch||1;const id=uri||st.voice;

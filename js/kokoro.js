@@ -241,6 +241,22 @@ export function cancel() {
 
 // Make clips for every word on the board ahead of time.
 let preparing = null;
+// What making sounds for these words would take at the current settings (for the grown-up gate).
+// match: the settings are the ready-made Heart ones. toMake: sounds this iPad would have to make.
+export async function plan(words) {
+  const list = Array.from(new Set(words.map((w) => (w || '').trim()).filter(Boolean)));
+  const m = await shipList();
+  let have = {}; try { have = await audio.all(); } catch (e) {}
+  const has = (k) => bufs.has(k) || !!have[k];
+  const cur = prefix();
+  const match = !!m && cur === m.prefix;
+  const inShip = (w) => !!m && !!m.clips[w.toLowerCase()];
+  const toMake = list.filter((w) => !has(cur + w.toLowerCase()) && !(match && inShip(w))).length;
+  const hp = m ? m.prefix : '';
+  const heartToMake = list.filter((w) => !has(hp + w.toLowerCase()) && !inShip(w)).length;
+  return { match, total: list.length, toMake, heartToMake, heartReady: list.length - heartToMake };
+}
+
 export function prepare(words) {
   if (preparing) return preparing;
   const list = Array.from(new Set(words.map((w) => (w || '').trim()).filter(Boolean)));
@@ -251,13 +267,20 @@ export function prepare(words) {
     try { const keep = 'k:' + CLIP_V; const all = await audio.all(); for (const k of Object.keys(all)) if (k.indexOf('k:') === 0 && k.indexOf(keep) !== 0) { await audio.del(k); bufs.delete(k); } } catch (e) {}
     // free memory: only the current voice's sounds stay loaded
     { const cur = prefix(); for (const k of Array.from(bufs.keys())) if (k.indexOf(cur) !== 0) bufs.delete(k); }
-    emit({ phase: 'preparing', done: 0, total: list.length });
+    // First load what is already here or ready-made (quick, small pill), so the progress screen counts only sounds really being made.
+    const missing = [];
+    { const done = work('Loading sounds…');
+      try { for (const w of list) { const k = key(w); if (bufs.has(k)) continue;
+        try { const got = await audio.getOne(k) || await shipped(k); if (got) await decode(k, got); else missing.push(w); } catch (e) { missing.push(w); } }
+      } finally { done(); } }
+    if (!missing.length) { emit({ phase: 'ready' }); return; }
+    emit({ phase: 'preparing', done: 0, total: missing.length });
     let done = 0;
     stopPrep = false;
-    for (const w of list) {
+    for (const w of missing) {
       if (stopPrep) break;
-      try { const k = key(w); if (!bufs.has(k)) { const got = await audio.getOne(k); await decode(k, got || await render(w)); } } catch (e) { console.warn('kokoro prepare failed', w, e); }
-      done++; if (!stopPrep) emit({ phase: 'preparing', done, total: list.length });
+      try { const k = key(w); if (!bufs.has(k)) await decode(k, await render(w)); } catch (e) { console.warn('kokoro prepare failed', w, e); }
+      done++; if (!stopPrep) emit({ phase: 'preparing', done, total: missing.length });
     }
     emit({ phase: 'ready' });
   })().finally(() => { preparing = null; });
