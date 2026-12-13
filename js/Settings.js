@@ -1,5 +1,6 @@
 import { html, DCLogic, store, audio, speak, play } from './dc.js';
-import { saveBackup, restoreBackup } from './backup.js';
+import { makeBackup, shareBackup, readBackup, applyBackup, dayLabel } from './backup.js';
+import { showBusy, hideBusy } from './busy.js';
 import * as KK from './kokoro.js';
 import { OSV } from './dc.js';
 import { BUILD, VERSION, RELEASED } from './version.js';
@@ -49,9 +50,19 @@ class Component extends DCLogic {
       pinHead:st.pinStep==='again'?'Type It Again':'Choose a New PIN',pinSub:st.pinErr?'Those didn\'t match. Try again.':'4 digits, for the grown-up lock',
       pinDots:[0,1,2,3].map(i=>({bg:i<(st.pinIn||'').length?'var(--ink)':'transparent'})),
       pinKeys:['1','2','3','4','5','6','7','8','9','','0','del'].map(d=>({label:d==='del'?'Delete':d,aria:d==='del'?'Delete':d,vis:d===''?'hidden':'visible',bg:d==='del'?'transparent':'var(--card)',fs:d==='del'?'16px':'28px',tap:()=>{let s0={};this.setState(s=>{s0=s;return null;});const cur=s0.pinIn||'';if(d==='')return;if(d==='del'){this.setState({pinIn:cur.slice(0,-1)});return;}if(cur.length>=4)return;const nx=cur+d;this.setState({pinIn:nx,pinErr:false});if(nx.length<4)return;clearTimeout(this._pn);this._pn=setTimeout(()=>{if(s0.pinStep==='new')this.setState({pinStep:'again',pinA:nx,pinIn:''});else if(nx===s0.pinA){store.set('pin',nx);this.setState({pinStep:null,pinIn:'',pinA:''});}else this.setState({pinStep:'new',pinIn:'',pinA:'',pinErr:true});},250);}})),
-      saveBackup:()=>{saveBackup().then(()=>this.forceUpdate()).catch(e=>window.alert('Backup failed: '+e.message));},
-      restoreBackup:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!window.confirm('Replace everything on this iPad with this backup?'))return;restoreBackup(f).then(()=>location.reload()).catch(x=>window.alert('That file could not be restored: '+x.message));},
-      backupNote:store.get('lastBackup')?('Last backup: '+new Date(store.get('lastBackup')).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})):'No backup yet',
+      saveBackup:()=>{const after=(r)=>{this.setState({bk:r==='saved'?{phase:'saved'}:r==='cancel'?null:{phase:'ready',file:this._bkFile}});};
+        showBusy('Saving Backup','Packing your cards and sounds.',0.02);
+        makeBackup((i,n)=>showBusy('Saving Backup','Packing sound '+i+' of '+n+'.',i/n)).then(f=>{this._bkFile=f;hideBusy();return shareBackup(f);}).then(after).catch(e=>{hideBusy();this.setState({bk:{phase:'err',msg:'The backup couldn’t be saved. '+((e&&e.message)||'')}});});},
+      shareReady:()=>{const f=this._bkFile;if(!f)return;shareBackup(f).then(r=>this.setState({bk:r==='saved'?{phase:'saved'}:r==='cancel'?{phase:'ready'}:{phase:'ready'}})).catch(e=>this.setState({bk:{phase:'err',msg:'The backup couldn’t be saved. '+((e&&e.message)||'')}}));},
+      restoreBackup:(e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+        showBusy('Checking Backup','Reading the file. Nothing on this iPad changes yet.',0.02);
+        readBackup(f,(i,n)=>showBusy('Checking Backup','Checking sound '+i+' of '+n+'.',i/n)).then(b=>{hideBusy();this._bkData=b;this.setState({bk:{phase:'ask',note:(b.saved?'Saved '+dayLabel(b.saved)+' · ':'')+b.sounds+(b.sounds===1?' sound':' sounds')}});}).catch(x=>{hideBusy();this.setState({bk:{phase:'err',msg:(x&&x.message)||'That file couldn’t be read.'}});});},
+      restoreGo:()=>{const b=this._bkData;if(!b)return;showBusy('Restoring Backup','Putting your cards and sounds back.',0.02);
+        applyBackup(b,(i,n)=>showBusy('Restoring Backup','Restoring sound '+i+' of '+n+'.',i/n)).then(()=>{showBusy('Restoring Backup','Done. Restarting Peck & Say.',1);setTimeout(()=>location.reload(),600);}).catch(x=>{hideBusy();this.setState({bk:{phase:'err',msg:'Restore stopped: '+((x&&x.message)||'')+' Try the same file again.'}});});},
+      bkCancel:()=>{this._bkData=null;this.setState({bk:null});},
+      bkReady:!!(st.bk&&st.bk.phase==='ready'),bkSaved:!!(st.bk&&st.bk.phase==='saved'),bkAsk:!!(st.bk&&st.bk.phase==='ask'),bkErr:!!(st.bk&&st.bk.phase==='err'),
+      bkNote:(st.bk&&st.bk.note)||'',bkMsg:(st.bk&&st.bk.msg)||'',
+      backupNote:store.get('lastBackup')?('Last backup: '+dayLabel(store.get('lastBackup'))):'No backup yet',
       wowStatus:(st.wowName||this.props.wowName)?('Plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'Uses the voice until you choose a file',
       onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}play(url).catch(x=>{if(x&&x.name==='NotSupportedError')window.alert('That file could not be played on this iPad. MP3, M4A and WAV files work.');});},
       nav:nav,
@@ -295,7 +306,10 @@ ${(v.isBackup)?html`
 <button onClick="${v.saveBackup}" style="height: 56px; padding: 0 28px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">Save Backup</button>
 <label style="height: 56px; padding: 0 28px; border-radius: var(--radius-xl); background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Restore from Backup<input type="file" onChange="${v.restoreBackup}" style="display: none"/></label>
 </div>
-<span style="font-size: 14px; color: var(--muted2)">${v.backupNote}</span>
+<span style="font-size: 14px; color: var(--muted2); display: flex; gap: 10px; align-items: center">${v.backupNote}${(v.bkSaved)?html`<span style="font-weight: 700; color: ${v.greenInk}">Saved ✓</span>`:null}</span>
+${(v.bkReady)?html`<div style="padding: 14px 16px 14px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600">Backup Ready</span><button onClick="${v.shareReady}" style="flex: none; height: 44px; padding: 0 20px; border-radius: 22px; background: #3D6B4C; color: #FFFFFF; font-size: 15px; font-weight: 700">Save File</button></div>`:null}
+${(v.bkAsk)?html`<div style="padding: 14px 16px 14px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Restore This Backup?</span><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">${v.bkNote} · replaces all cards, sounds and settings</span></span><span style="flex: none; display: flex; gap: 8px"><button onClick="${v.bkCancel}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Cancel</button><button onClick="${v.restoreGo}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #C2453B; color: #FFFFFF; font-size: 15px; font-weight: 700">Yes, Restore</button></span></div>`:null}
+${(v.bkErr)?html`<span role="alert" style="font-size: 14px; font-weight: 600; color: ${v.redInk}">${v.bkMsg}</span>`:null}
 <div style="margin-top: 12px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 17px; font-weight: 600">Start Fresh</span>
 <span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Save a backup first. None of these can be undone without one.</span>

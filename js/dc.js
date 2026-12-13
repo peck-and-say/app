@@ -121,7 +121,16 @@ export function speakParts(parts) {
   KK.stopNow();
   ipadSpeak(text);
 }
+// Built-in words the iPad/Mac voices say wrong, respelled for those voices only (Kokoro has its own list, KPRON).
+// A grown-up's own "what it says" spelling for a card still wins, because fixWords runs first.
+export const IPAD_PRON = { mochi: 'moe chee' };
+function ipadFix(text) {
+  const ks = Object.keys(IPAD_PRON); if (!text) return text;
+  const re = new RegExp('\\b(' + ks.join('|') + ')\\b', 'gi');
+  return text.replace(re, (m) => IPAD_PRON[m.toLowerCase()] || m);
+}
 export function ipadSpeak(text, opt) {
+  text = ipadFix(text);
   try {
     const s = window.speechSynthesis; if (!s || !text) return;
     const sv = store.get('settings', {});
