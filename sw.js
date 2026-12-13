@@ -1,6 +1,6 @@
 // Peck & Say service worker: keeps the whole app on the iPad so it works offline.
 // A new version installs in the background and waits until a grown-up taps "update ready" in settings.
-const VERSION = '986b7c5845-72';
+const VERSION = 'd09a596be1-73';
 const CACHE = 'peckandsay-' + VERSION;
 const RUNTIME = 'pk-runtime';
 const FILES = [
@@ -21,6 +21,8 @@ const FILES = [
  "graykit/fonts/jost-latin-600-normal.woff2",
  "graykit/fonts/jost-latin-700-normal.woff2",
  "graykit/graykit.css",
+ "icons/icon-152.png",
+ "icons/icon-167.png",
  "icons/icon-180.png",
  "icons/icon-192.png",
  "icons/icon-512-maskable.png",
