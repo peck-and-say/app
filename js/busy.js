@@ -5,7 +5,7 @@ function colors() {
   const dark = document.documentElement.dataset.theme === 'dark';
   return dark
     ? { scrim: 'rgba(16,22,36,0.72)', card: '#2A3753', ink: '#EEF1F6', muted: '#B4BDD0', track: '#3A4867' }
-    : { scrim: 'rgba(60,40,20,0.28)', card: '#F8F4EE', ink: '#2F2A26', muted: '#5F574F', track: '#E2D9CB' };
+    : { scrim: 'rgba(40,30,20,0.28)', card: '#F8F6F3', ink: '#2D2A27', muted: '#615C56', track: '#E3DED6' };
 }
 
 export function showBusy(title, note, frac, onCancel) {
@@ -67,8 +67,8 @@ function renderPill() {
     stage.appendChild(pill);
   }
   const dark = document.documentElement.dataset.theme === 'dark';
-  pill.style.background = dark ? '#34425F' : '#F3EEE6'; pill.style.color = dark ? '#EEF1F6' : '#5F574F';
-  pill.style.boxShadow = dark ? 'none' : '0 1px 0 rgba(60,40,20,0.06), 0 4px 12px rgba(60,40,20,0.08)';
+  pill.style.background = dark ? '#34425F' : '#F3F1ED'; pill.style.color = dark ? '#EEF1F6' : '#615C56';
+  pill.style.boxShadow = dark ? 'none' : '0 1px 0 rgba(40,30,20,0.06), 0 4px 12px rgba(40,30,20,0.08)';
   pill.querySelector('.p-label').textContent = Array.from(jobs.values()).pop();
   requestAnimationFrame(() => { if (pill && jobs.size) pill.style.opacity = '1'; });
 }

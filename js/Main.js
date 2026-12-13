@@ -36,7 +36,7 @@ const look=(pal,theme,k,w)=>{const P=PALS[pal][theme];const f=P.fill[k];const in
 const fit=(l,max,room)=>Math.max(11,Math.min(max,Math.floor(room/((l||'').length*0.6))))+'px';
 const LABEL={};CORE.forEach(it=>{LABEL[it[0]]=it[1];});
 const THEMES={
- light:{bg:'#EEE7DC',text:'#2F2A26',muted:'#6B625A',tabOff:'#E2D9CB',tabOffText:'#5F574F',page:'#F8F4EE',pageShadow:'0 1px 0 rgba(60,40,20,0.05)',card:'#FFFFFF',cardShadow:'0 1px 0 rgba(60,40,20,0.06), 0 8px 20px rgba(60,40,20,0.07)',core:'#EFE8DD',strip:'#FFFFFF',stripSpeak:'#EAF3EC',ringSpeak:'0 0 0 4px #9CC5A8',stripShadow:'0 1px 0 rgba(60,40,20,0.06), 0 8px 20px rgba(60,40,20,0.05)',track:'#F3EEE6',dash:'#D6CCBE',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#E2D9CB',keySlot:'#F3EEE6',shade:'rgba(60,40,20,0.16)',fade0:'rgba(60,40,20,0)',knob:'#FFFFFF',knobSide:'flex-start',ring:'inset 0 0 0 3px #2F2A26',
+ light:{bg:'#EDEAE5',text:'#2D2A27',muted:'#67625C',tabOff:'#E3DED6',tabOffText:'#615C56',page:'#F8F6F3',pageShadow:'0 1px 0 rgba(40,30,20,0.05)',card:'#FFFFFF',cardShadow:'0 1px 0 rgba(40,30,20,0.06), 0 8px 20px rgba(40,30,20,0.07)',core:'#EEEBE6',strip:'#FFFFFF',stripSpeak:'#EAF3EC',ringSpeak:'0 0 0 4px #9CC5A8',stripShadow:'0 1px 0 rgba(40,30,20,0.06), 0 8px 20px rgba(40,30,20,0.05)',track:'#F3F1ED',dash:'#D3CDC4',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#E3DED6',keySlot:'#F3F1ED',shade:'rgba(40,30,20,0.16)',fade0:'rgba(40,30,20,0)',knob:'#FFFFFF',knobSide:'flex-start',ring:'inset 0 0 0 3px #2D2A27',
   pal:{pron:'#FFEDB0',verb:'#D5EDCD',desc:'#D5E5F8',noun:'#FDE0C4',soc:'#F8D7E3',imp:'#F7D0CB'}},
  dark:{bg:'radial-gradient(120% 90% at 50% 0%, #2B3A57 0%, #1F2A42 60%, #1A2338 100%)',text:'#EEF1F6',muted:'#B4BDD0',tabOff:'#25314A',tabOffText:'#B4BDD0',page:'#2A3753',pageShadow:'none',card:'#34425F',cardShadow:'none',core:'#24304A',strip:'#2A3753',stripSpeak:'#2C4450',ringSpeak:'0 0 0 3px #8ED0C3',stripShadow:'none',track:'#222D45',dash:'#4A5A7A',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#34425F',keySlot:'#D9DEE8',shade:'rgba(5,8,18,0.5)',fade0:'rgba(5,8,18,0)',knob:'#1F2A42',knobSide:'flex-end',tileBg:'#46577C',ring:'0 0 0 3px #EEF1F6',
   pal:{pron:'#E3D08E',verb:'#B3D3AA',desc:'#AEC5E6',noun:'#E5BF9B',soc:'#E2B5C6',imp:'#E0AAA2'}}
@@ -67,7 +67,7 @@ class Component extends DCLogic {
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
     const t=THEMES[themeId]||THEMES.light;
     try{const ov0=st.ov||{},sn0=st.snd||{},pd={};PAGES.forEach(p=>(ov0[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{const sy=(sn0['say:'+it.id]||'').trim();if(sy&&it.label&&sy.toLowerCase()!==it.label.trim().toLowerCase())pd[it.label.trim().toLowerCase()]=sy;}));const pj=JSON.stringify(pd);if(pj!==this._pj){this._pj=pj;store.set('pron',pd);}}catch(e){}
-    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=themeId==='dark'?'#1F2A42':'#EEE7DC';document.body.style.background=de.style.background;const m=document.querySelector('meta[name=theme-color]');const mc=themeId==='dark'?'#1F2A42':'#EEE7DC';if(m)setTimeout(()=>m.setAttribute('content',mc),150);}}catch(e){}
+    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=themeId==='dark'?'#1F2A42':'#EDEAE5';document.body.style.background=de.style.background;const m=document.querySelector('meta[name=theme-color]');const mc=themeId==='dark'?'#1F2A42':'#EDEAE5';if(m)setTimeout(()=>m.setAttribute('content',mc),150);}}catch(e){}
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
     const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;
@@ -99,7 +99,7 @@ class Component extends DCLogic {
     const pin=st.pin||'';
     const digits=['1','2','3','4','5','6','7','8','9','','0','del'];
     return {
-      tv:(themeId==='dark')?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2F2A26', 'inv': '#FFFFFF', 'muted': '#5F574F', 'faint': '#8A8178', 'sheet': '#F8F4EE', 'bg': '#EEE7DC', 'soft': '#EFE8DD', 'line': '#DCD3C6', 'card': '#FFFFFF', 's05': 'rgba(60,40,20,0.05)', 's06': 'rgba(60,40,20,0.06)', 's07': 'rgba(60,40,20,0.07)', 's08': 'rgba(60,40,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#6B625A'},
+      tv:(themeId==='dark')?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2D2A27', 'inv': '#FFFFFF', 'muted': '#615C56', 'faint': '#8B867F', 'sheet': '#F8F6F3', 'bg': '#EDEAE5', 'soft': '#EEEBE6', 'line': '#D9D4CC', 'card': '#FFFFFF', 's05': 'rgba(40,30,20,0.05)', 's06': 'rgba(40,30,20,0.06)', 's07': 'rgba(40,30,20,0.07)', 's08': 'rgba(40,30,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#67625C'},
       themeId:themeId,themePref:themePref,adv:adv,fontVal:fontId,fontId:fontId,wowName:st.wowName||'',
       gearOffset:(135.1*(1-(st.gprog||0))).toFixed(1),
       editDown:()=>{clearInterval(this._g);const t0=Date.now();this._g=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/(1000*parseFloat(store.get('settings',{}).hold||'2')));if(p>=1){clearInterval(this._g);this.setState({eprog:0,pinOpen:true,pin:'',pinFor:'edit'});}else{this.setState({eprog:p});}},40);},
@@ -125,7 +125,7 @@ class Component extends DCLogic {
       themeLabel:themeId==='dark'?'Switch to light theme':'Switch to dark theme',
       toggleTheme:()=>this.setTheme(themeId==='dark'?'light':'dark'),
       veilOp:st.veil?1:0,veilBg:st.veilBg||'transparent',
-      darkOn:themeId==='dark'?'true':'false',knobX:themeId==='dark'?'44px':'4px',sunFill:themeId==='dark'?'none':'#F2C14E',sunInk:themeId==='dark'?'#8E99B2':'#A27606',moonFill:themeId==='dark'?'#F8E7A6':'none',moonInk:themeId==='dark'?'#D9B85A':'#8A8178',
+      darkOn:themeId==='dark'?'true':'false',knobX:themeId==='dark'?'44px':'4px',sunFill:themeId==='dark'?'none':'#F2C14E',sunInk:themeId==='dark'?'#8E99B2':'#A27606',moonFill:themeId==='dark'?'#F8E7A6':'none',moonInk:themeId==='dark'?'#D9B85A':'#8B867F',
       tabs:tabs,core:core,cards:cards,slots:slots,showAdd:showAdd,addHint:editing?'Goes at the end':'Grown-Ups Only',
       editing:editing,notEditing:!editing,coreOp:editing?0.4:1,corePe:editing?'none':'auto',doneEdit:()=>this.setState({edit:false,sheet:null}),
       sheetOpen:!!(sh&&shItem),sheetMain:!!(sh&&!sh.confirm),sheetConfirm:!!(sh&&sh.confirm),
