@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.2.71 (13-Dec-2026)
+- Backup page (shared Settings screen): no more iPad pop-up alerts. In-app rows instead: "Backup Ready · Save File" when iPadOS needs another tap for the share sheet, "Saved ✓" after saving, a red message for a wrong or damaged file, and "Restore This Backup?" (Cancel / Yes, Restore) after the file is checked. Progress screen while saving, checking and restoring. Last backup date reads DD-MMM-YYYY.
+
 ## 0.2.70 (13-Dec-2026)
 - Peck & Say now loads Graykit 0.1.0 (graykit/graykit.css, copied from github.com/peck-and-say/graykit) and takes its base colors from it: ink, muted, faint, sheet, bg, soft, line, card, tab, go, go-ink, go-soft. Settings, PIN pad and Add/Edit Card read the same tokens (set on html[data-theme]).
 - faint text is darker to pass 4.5:1: light #8B867F to #6C6760, dark #8E99B2 to #A0AABF (footer note, hints).
