@@ -3,6 +3,10 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.2.75 (13-Dec-2026)
+- New grown-up dialog "Make Kokoro Sounds" (shown when Kokoro is turned on, or its voice/speed/pitch changed, and card sounds would need to be made): "Your settings" line, then three choices: Use Ready-Made Sounds (Heart, Speed 0.50, Pitch 1.00; the shipped clips), Keep My Settings (make N sounds, about X to Y minutes), Switch to iOS/macOS/System Voices (Siri and built-in voices, no wait). Cancel or tap outside closes. (i) pop-over explains ready-made clips. Super Solver has no Kokoro, so nothing to copy unless it adds voices.
+- Kokoro progress screen counts only sounds that really need making (ready or shipped clips load silently behind a small "Loading sounds…" pill).
+
 ## 0.2.74 (13-Dec-2026)
 - New: About screen, opened by pressing and holding the peeking bird for 2 seconds (no PIN). Shows the logotype (Baloo 2 ExtraBold, tilted letters) and app icon side by side, tagline, "Designed by Ross A. Reyman", "Version 0.2.N · Released DD-MMM-YYYY", then credits in 12px: symbols, fonts, Kokoro voices, and "Large language models (LLMs) were used to assist development." Red X or tap outside closes. Planned as a Graykit component later; Super Solver can copy it with its own lockup and credits.
 - Board header (Peck & Say only, not shared): the Curious bird peeks over the tabs; tap = "&" balloon + chirp for 5 s.
