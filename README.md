@@ -24,6 +24,10 @@ Nothing personal is stored in this repository: cards, recordings and settings li
 
 Plain HTML, CSS and JavaScript with no build step. [Preact](https://preactjs.com) and [htm](https://github.com/developit/htm) are vendored in `js/vendor/`. A service worker keeps the app offline; a new version installs quietly and is applied only when a grown-up taps **update ready** in settings.
 
+## Known issues
+
+- iPhone: add the app to the Home Screen from **Safari**. Adding it from Firefox (and likely other non-Safari browsers on iOS) gives a generic letter icon instead of the app icon.
+
 ## Credits
 
 - Symbols: [OpenMoji](https://openmoji.org), the open-source emoji and icon project. License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Some symbols are custom drawings in the OpenMoji style.
