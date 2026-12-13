@@ -87,7 +87,7 @@ class Component extends DCLogic {
     };
   }
 }
-Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; box-sizing: border-box; padding: 24px; display: flex; gap: 20px; background: var(--bg); font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink); overflow: hidden">
+Component.tpl = (v, self) => html`<div style="--s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; box-sizing: border-box; padding: 24px; display: flex; gap: 20px; background: var(--bg); font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink); overflow: hidden">
 
 <nav aria-label="Settings sections" style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 6px">
 <button onClick="${v.back}" style="height: 44px; align-self: flex-start; padding: 0 16px 0 10px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: var(--muted)">
@@ -96,7 +96,7 @@ Back to Board
 </button>
 <h1 style="margin: 14px 0 10px 6px; font-size: 32px; font-weight: 700">Settings</h1>
 ${(v.nav||[]).map((n)=>html`
-<button onClick="${n.pick}" aria-current="${n.current}" style="height: 56px; border-radius: 18px; background: ${n.bg}; box-shadow: ${n.shadow}; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; font-weight: ${n.weight}; text-align: left">
+<button onClick="${n.pick}" aria-current="${n.current}" style="height: 56px; border-radius: var(--radius-md); background: ${n.bg}; box-shadow: ${n.shadow}; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; font-weight: ${n.weight}; text-align: left">
 <span style="width: 10px; height: 10px; border-radius: 5px; background: ${n.dot}"></span>
 ${n.label}
 </button>
@@ -107,11 +107,11 @@ ${n.label}
 <span style="font-size: 14px; font-weight: 600; color: var(--ink)"><span onClick=${()=>self.setState({showFp:!(self.state||{}).showFp})} style="cursor: pointer">Version ${VERSION}${(self.state||{}).showFp?html`<span style="font-weight: 500; color: var(--muted)"> · ${v.build}</span>`:null}</span></span>
 <span>Released ${RELEASED}</span>
 <span>Symbols: OpenMoji, CC BY-SA 4.0</span>
-${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 16px; border-radius: 20px; background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Update Ready · Tap to Install</button>`:null}
+${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 14px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 16px; border-radius: var(--radius-md); background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Update Ready · Tap to Install</button>`:null}
 </div>
 </nav>
 
-<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 26px 30px; border-radius: 26px; background: var(--sheet); box-shadow: 0 1px 0 var(--s05); display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 26px 30px; border-radius: var(--radius-xl); background: var(--sheet); box-shadow: 0 1px 0 var(--s05); display: flex; flex-direction: column; gap: 18px; overflow: hidden">
 
 ${(v.isVoice)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
@@ -119,20 +119,20 @@ ${(v.isVoice)?html`
 <h2 style="margin: 0; font-size: 26px; font-weight: 700; flex: 1">Voice</h2>
 <span style="font-size: 13px; font-weight: 600; color: var(--muted2)">Engine</span>
 ${(v.segEngine||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: ${o.bg}; color: ${o.fg}; font-size: 14px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 36px; padding: 0 14px; border-radius: var(--radius-md); background: ${o.bg}; color: ${o.fg}; font-size: 14px; font-weight: 600">${o.label}</button>
 `)}
 </div>
 ${(v.isSystem)?html``:null}
 </div>
 ${(v.isNeural)?html`
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px">
-<div style="position: relative; padding: 12px 14px 12px 18px; border-radius: 18px; background: var(--soft); display: flex; align-items: center; gap: 16px">
+<div style="position: relative; padding: 12px 14px 12px 18px; border-radius: var(--radius-md); background: var(--soft); display: flex; align-items: center; gap: 16px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
 <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 17px; font-weight: 700">${v.engineName} <span style="font-weight: 500; color: var(--muted)"><span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #E8B23A; color: #2D2A27; font-size: 12px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px">BETA</span></span></span><button onClick="${v.kInfo}" aria-label="About Kokoro" aria-expanded="${v.kInfoOpen}" style="width: 30px; height: 30px; flex: none; border-radius: 15px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button></span>
-<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so taps play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.</span>
+<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this iPad and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so taps play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.</span>
 ${(v.kNote)?html`<span style="font-size: 14px; font-weight: 600; color: var(--ink)">${v.kNote}</span>`:null}
 </span>
-<button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: 24px; background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
+<button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: var(--radius-lg); background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
 </div>
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice · Speaker plays a sample · ★ Recommended</span>
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 8px; align-content: start; padding: 2px">
@@ -154,10 +154,10 @@ ${(nv.rec)?html`
 `:null}
 ${(v.isSystem)?html`
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px">
-<span style="position: relative; display: flex; align-items: center; gap: 6px"><span onClick=${()=>self.setState({sinfo:false})} style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice</span><button onClick=${()=>self.setState({sinfo:!(self.state||{}).sinfo})} aria-label="About these voices" aria-expanded="${!!(self.state||{}).sinfo}" style="width: 26px; height: 26px; flex: none; border-radius: 13px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button><span onClick=${()=>self.setState({sinfo:false})} aria-hidden="${(self.state||{}).sinfo?'false':'true'}" style="position: absolute; left: 0; top: 30px; z-index: 5; opacity: ${(self.state||{}).sinfo?1:0}; visibility: ${(self.state||{}).sinfo?'visible':'hidden'}; transform: translateY(${(self.state||{}).sinfo?'0':'6px'}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; font-weight: 500; line-height: 1.45">Siri Voice plays the voice chosen in iPad Settings › Accessibility › Read & Speak › Voices, so pick a Siri voice there. Safari offers web apps only the standard voices, so Enhanced and Premium downloads don't show up. Show Standard Voices is a fallback if Siri Voice stops working.</span><span style="flex: 1"></span><button role="switch" aria-checked="${v.showStd?'true':'false'}" onClick="${v.stdToggle}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--muted)">Show Standard Voices (${v.voiceCount})<span style="width: 46px; height: 28px; box-sizing: border-box; padding: 3px; border-radius: 14px; background: ${v.stdTrack}; display: flex; justify-content: ${v.stdSide}; transition: background .2s"><span style="width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)"></span></span></button></span>
+<span style="position: relative; display: flex; align-items: center; gap: 6px"><span onClick=${()=>self.setState({sinfo:false})} style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice</span><button onClick=${()=>self.setState({sinfo:!(self.state||{}).sinfo})} aria-label="About these voices" aria-expanded="${!!(self.state||{}).sinfo}" style="width: 26px; height: 26px; flex: none; border-radius: 13px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button><span onClick=${()=>self.setState({sinfo:false})} aria-hidden="${(self.state||{}).sinfo?'false':'true'}" style="position: absolute; left: 0; top: 30px; z-index: 5; opacity: ${(self.state||{}).sinfo?1:0}; visibility: ${(self.state||{}).sinfo?'visible':'hidden'}; transform: translateY(${(self.state||{}).sinfo?'0':'6px'}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; font-weight: 500; line-height: 1.45">Siri Voice plays the voice chosen in iPad Settings › Accessibility › Read & Speak › Voices, so pick a Siri voice there. Safari offers web apps only the standard voices, so Enhanced and Premium downloads don't show up. Show Standard Voices is a fallback if Siri Voice stops working.</span><span style="flex: 1"></span><button role="switch" aria-checked="${v.showStd?'true':'false'}" onClick="${v.stdToggle}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--muted)">Show Standard Voices (${v.voiceCount})<span style="width: 46px; height: 28px; box-sizing: border-box; padding: 3px; border-radius: 14px; background: ${v.stdTrack}; display: flex; justify-content: ${v.stdSide}; transition: background .2s"><span style="width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)"></span></span></button></span>
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 60px; gap: 8px; align-content: start; padding: 2px">
 ${(v.voices||[]).map((v)=>html`
-<button onClick="${v.pick}" aria-pressed="${v.pressed}" style="grid-column: ${v.feat?'1 / -1':'auto'}; border-radius: 16px; background: var(--card); box-shadow: ${v.ring}; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; min-width: 0">
+<button onClick="${v.pick}" aria-pressed="${v.pressed}" style="grid-column: ${v.feat?'1 / -1':'auto'}; border-radius: var(--radius-sm); background: var(--card); box-shadow: ${v.ring}; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; min-width: 0">
 <span style="width: 22px; height: 22px; flex: none; box-sizing: border-box; border-radius: 11px; border: 2px solid var(--ink); background: ${v.dot}; box-shadow: inset 0 0 0 4px var(--card)"></span>
 <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
 <span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${v.name}${v.feat?html`<span style="display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 8px; background: #E8B23A; color: #2D2A27; font-size: 12px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px">RECOMMENDED</span>`:null}</span>
@@ -181,7 +181,7 @@ ${(v.noVoices)?html`
 <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>Slower</span><span>Faster</span></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">
-<div style="position: relative; z-index: 8; height: 17px; display: flex; align-items: center; gap: 8px"><label for="st-pitch" style="font-size: 14px; font-weight: 600; color: var(--muted)">Pitch · ${v.pitchLabel}</label>${(v.kWarn)?html`<button onClick="${v.kWarnTap}" aria-label="About changing speed and pitch with Kokoro" aria-expanded="${v.kWarnOpen?'true':'false'}" style="width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: #B07D0A"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: none; stroke: currentColor; stroke-width: 2px"></circle><path d="M12 7v6M12 16.5v.5" style="fill: none; stroke: currentColor; stroke-width: 2.4px; stroke-linecap: round"></path></svg></button><span onClick="${v.kWarnTap}" style="position: absolute; right: 0; bottom: 30px; z-index: 6; width: 380px; box-sizing: border-box; padding: 14px 16px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 14px; line-height: 1.45; opacity: ${v.kWarnOpen?1:0}; visibility: ${v.kWarnOpen?'visible':'hidden'}; transform: translateY(${v.kWarnOpen?'0':'-4px'}); transition: opacity .18s ease, transform .18s ease, visibility .18s">With Kokoro, a new speed, pitch or voice needs every card's sound made once for it. That takes a few minutes, with a progress screen. Going back to a setting you used before is instant.</span>`:null}</div>
+<div style="position: relative; z-index: 8; height: 17px; display: flex; align-items: center; gap: 8px"><label for="st-pitch" style="font-size: 14px; font-weight: 600; color: var(--muted)">Pitch · ${v.pitchLabel}</label>${(v.kWarn)?html`<button onClick="${v.kWarnTap}" aria-label="About changing speed and pitch with Kokoro" aria-expanded="${v.kWarnOpen?'true':'false'}" style="width: 22px; height: 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; color: #B07D0A"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: none; stroke: currentColor; stroke-width: 2px"></circle><path d="M12 7v6M12 16.5v.5" style="fill: none; stroke: currentColor; stroke-width: 2.4px; stroke-linecap: round"></path></svg></button><span onClick="${v.kWarnTap}" style="position: absolute; right: 0; bottom: 30px; z-index: 6; width: 380px; box-sizing: border-box; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 14px; line-height: 1.45; opacity: ${v.kWarnOpen?1:0}; visibility: ${v.kWarnOpen?'visible':'hidden'}; transform: translateY(${v.kWarnOpen?'0':'-4px'}); transition: opacity .18s ease, transform .18s ease, visibility .18s">With Kokoro, a new speed, pitch or voice needs every card's sound made once for it. That takes a few minutes, with a progress screen. Going back to a setting you used before is instant.</span>`:null}</div>
 <input id="st-pitch" type="range" min="0.7" max="1.4" step="0.05" value="${v.pitch}" onInput="${v.onPitch}" style="width: 100%; height: 32px"/>
 <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>Lower</span><span>Higher</span></div>
 </div>
@@ -189,9 +189,9 @@ ${(v.noVoices)?html`
 <div style="display: flex; gap: 12px; align-items: flex-end">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
 <label for="st-sample" style="font-size: 14px; font-weight: 600; color: var(--muted)">Sample Sentence</label>
-<div style="position: relative; display: flex"><input id="st-sample" value="${v.sample}" onInput="${v.onSample}" onBlur="${v.sampleBlur}" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 52px 0 16px; font-size: 20px"/>${(v.sampleHas)?html`<button onPointerDown="${v.keepFocus}" onClick="${v.sampleClear}" aria-label="Clear the sample sentence" style="position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: 18px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: var(--muted2)"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg></button>`:null}</div>
+<div style="position: relative; display: flex"><input id="st-sample" value="${v.sample}" onInput="${v.onSample}" onBlur="${v.sampleBlur}" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 52px 0 16px; font-size: 20px"/>${(v.sampleHas)?html`<button onPointerDown="${v.keepFocus}" onClick="${v.sampleClear}" aria-label="Clear the sample sentence" style="position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: var(--muted2)"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg></button>`:null}</div>
 </div>
-<button onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: 26px; background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
+<button onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: #FFFFFF"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: #FFFFFF; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
 ${v.hearLabel}
 </button>
@@ -204,7 +204,7 @@ ${(v.isLook)?html`
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Theme</span>
 <div style="display: flex; gap: 8px">
 ${(v.segTheme||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
 </div>
@@ -212,10 +212,10 @@ ${(v.segTheme||[]).map((o)=>html`
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Card Lettering</span>
 <div style="display: flex; gap: 8px">
 ${(v.segFont||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
-<div style="display: flex; gap: 24px; align-items: baseline; padding: 14px 18px; border-radius: 18px; background: var(--card); font-family: ${v.fontSample}">
+<div style="display: flex; gap: 24px; align-items: baseline; padding: 14px 18px; border-radius: var(--radius-md); background: var(--card); font-family: ${v.fontSample}">
 <span style="font-size: 34px; font-weight: ${v.sampleW}">apple</span><span style="font-size: 34px; font-weight: ${v.sampleW}">grapes</span><span style="font-size: 34px; font-weight: ${v.sampleW}">I want</span>
 </div>
 <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted2)">${v.fontNote}</p>
@@ -224,7 +224,7 @@ ${(v.segFont||[]).map((o)=>html`
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Card Colors</span>
 <div style="display: flex; gap: 8px">
 ${(v.segPal||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 <span aria-label="Color preview" style="margin-left: auto; display: flex; gap: 8px; align-items: center">
 ${(v.palSw||[]).map((w)=>html`<span title="${w.name}" style="width: 38px; height: 38px; border-radius: 11px; background: ${w.fill}; box-shadow: ${w.ring}; transition: background .2s ease, box-shadow .2s ease"></span>`)}
@@ -237,7 +237,7 @@ ${(v.palSw||[]).map((w)=>html`<span title="${w.name}" style="width: 38px; height
 ${(v.isBoard)?html`
 <div style="display: flex; align-items: center; gap: 12px">
 <h2 style="margin: 0; font-size: 26px; font-weight: 700; flex: 1">Board</h2>
-<button onClick="${v.editCards}" style="height: 48px; padding: 0 20px 0 16px; border-radius: 24px; background: var(--ink); color: var(--inv); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<button onClick="${v.editCards}" style="height: 48px; padding: 0 20px 0 16px; border-radius: var(--radius-lg); background: var(--ink); color: var(--inv); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px">
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z" style="fill: none; stroke: var(--inv); stroke-width: 2.2px; stroke-linejoin: round"></path></svg>
 Edit Cards
 </button>
@@ -246,7 +246,7 @@ Edit Cards
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Card Size</span>
 <div style="display: flex; gap: 8px">
 ${(v.segSize||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
 </div>
@@ -254,17 +254,17 @@ ${(v.segSize||[]).map((o)=>html`
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Sentence Strip Length</span>
 <div style="display: flex; gap: 8px">
 ${(v.segStrip||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
 </div>
 ${(v.switches||[]).map((sw)=>html`
-<button onClick="${sw.toggle}" role="switch" aria-checked="${sw.checked}" style="min-height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px; text-align: left">
+<button onClick="${sw.toggle}" role="switch" aria-checked="${sw.checked}" style="min-height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px; text-align: left">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">${sw.label}</span><span style="font-size: 14px; color: var(--muted2)">${sw.hint}</span></span>
-<span style="width: 56px; height: 32px; flex: none; border-radius: 16px; background: ${sw.track}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${sw.side}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px var(--s20)"></span></span>
+<span style="width: 56px; height: 32px; flex: none; border-radius: var(--radius-sm); background: ${sw.track}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${sw.side}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px var(--s20)"></span></span>
 </button>
 `)}
-<div style="position: relative; min-height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px">
+<div style="position: relative; min-height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">“Wow” Card Sound</span><span style="font-size: 14px; color: var(--muted2)">${v.wowStatus}</span></span>
 <label for="st-wow" style="height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ink); color: var(--inv); font-size: 15px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Choose Audio File</label>
 <input id="st-wow" type="file" onChange="${v.onWowFile}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; left: 0; top: 0"/>
@@ -277,12 +277,12 @@ ${(v.isLock)?html`
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Press-and-Hold Time</span>
 <div style="display: flex; gap: 8px">
 ${(v.segHold||[]).map((o)=>html`
-<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: 24px; background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
 </div>
-<button onClick="${v.changePin}" style="height: 64px; border-radius: 18px; background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; font-size: 17px; font-weight: 600; text-align: left"><span>Change PIN</span><span style="font-size: 14px; font-weight: 500; color: var(--muted2)">${v.pinNote}</span></button>
-<div style="padding: 16px 18px; border-radius: 18px; background: var(--soft); display: flex; flex-direction: column; gap: 4px">
+<button onClick="${v.changePin}" style="height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; font-size: 17px; font-weight: 600; text-align: left"><span>Change PIN</span><span style="font-size: 14px; font-weight: 500; color: var(--muted2)">${v.pinNote}</span></button>
+<div style="padding: 16px 18px; border-radius: var(--radius-md); background: var(--soft); display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 16px; font-weight: 600">Keep Him in the App</span>
 <span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Turn on Guided Access in iPad Settings › Accessibility › Guided Access, then triple-click the top button while the board is open.</span>
 </div>
@@ -292,11 +292,11 @@ ${(v.isBackup)?html`
 <h2 style="margin: 0; font-size: 26px; font-weight: 700">Backup</h2>
 <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">Cards, recordings and settings live only on this iPad. Save a backup file to Files or iCloud Drive now and then, so nothing is lost if Safari clears its storage.</p>
 <div style="display: flex; gap: 12px">
-<button onClick="${v.saveBackup}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">Save Backup</button>
-<label style="height: 56px; padding: 0 28px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Restore from Backup<input type="file" onChange="${v.restoreBackup}" style="display: none"/></label>
+<button onClick="${v.saveBackup}" style="height: 56px; padding: 0 28px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">Save Backup</button>
+<label style="height: 56px; padding: 0 28px; border-radius: var(--radius-xl); background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Restore from Backup<input type="file" onChange="${v.restoreBackup}" style="display: none"/></label>
 </div>
 <span style="font-size: 14px; color: var(--muted2)">${v.backupNote}</span>
-<div style="margin-top: 12px; padding: 16px 18px; border-radius: 18px; background: var(--card); display: flex; flex-direction: column; gap: 6px">
+<div style="margin-top: 12px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 17px; font-weight: 600">Start Fresh</span>
 <span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Save a backup first. None of these can be undone without one.</span>
 ${(v.resets||[]).map((r)=>html`

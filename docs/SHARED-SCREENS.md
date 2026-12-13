@@ -3,6 +3,11 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.2.70 (13-Dec-2026)
+- Peck & Say now loads Graykit 0.1.0 (graykit/graykit.css, copied from github.com/peck-and-say/graykit) and takes its base colors from it: ink, muted, faint, sheet, bg, soft, line, card, tab, go, go-ink, go-soft. Settings, PIN pad and Add/Edit Card read the same tokens (set on html[data-theme]).
+- faint text is darker to pass 4.5:1: light #8B867F to #6C6760, dark #8E99B2 to #A0AABF (footer note, hints).
+- Corner radius snapped to Graykit steps: 16 (sm), 18 and 20 to 20 (md), 24 (lg), 26 and 28 to 28 (xl). Pills and circles unchanged.
+
 ## 0.2.69 (13-Dec-2026)
 - Shared screens now follow the Graykit Layered Theme (github.com/peck-and-say/graykit). Rotate prompt moved from its own grays onto Graykit base colors: light bg #EDEAE5, text #2D2A27, note #615C56, device #FFFFFF outlined #2D2A27; dark bg #1F2A42, text #EEF1F6, note #B4BDD0, device #34425F outlined #EEF1F6. Arrow unchanged (#3D6B4C, dark #7FC495).
 

@@ -36,9 +36,9 @@ const look=(pal,theme,k,w)=>{const P=PALS[pal][theme];const f=P.fill[k];const in
 const fit=(l,max,room)=>Math.max(11,Math.min(max,Math.floor(room/((l||'').length*0.6))))+'px';
 const LABEL={};CORE.forEach(it=>{LABEL[it[0]]=it[1];});
 const THEMES={
- light:{bg:'#EDEAE5',text:'#2D2A27',muted:'#67625C',tabOff:'#E3DED6',tabOffText:'#615C56',page:'#F8F6F3',pageShadow:'0 1px 0 rgba(40,30,20,0.05)',card:'#FFFFFF',cardShadow:'0 1px 0 rgba(40,30,20,0.06), 0 8px 20px rgba(40,30,20,0.07)',core:'#EEEBE6',strip:'#FFFFFF',stripSpeak:'#EAF3EC',ringSpeak:'0 0 0 4px #9CC5A8',stripShadow:'0 1px 0 rgba(40,30,20,0.06), 0 8px 20px rgba(40,30,20,0.05)',track:'#F3F1ED',dash:'#D3CDC4',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#E3DED6',keySlot:'#F3F1ED',shade:'rgba(40,30,20,0.16)',fade0:'rgba(40,30,20,0)',knob:'#FFFFFF',knobSide:'flex-start',ring:'inset 0 0 0 3px #2D2A27',
+ light:{bg:'var(--bg)',text:'var(--ink)',muted:'var(--muted)',tabOff:'var(--tab)',tabOffText:'var(--muted)',page:'var(--sheet)',pageShadow:'0 1px 0 rgba(40,30,20,0.05)',card:'var(--card)',cardShadow:'0 1px 0 rgba(40,30,20,0.06), 0 8px 20px rgba(40,30,20,0.07)',core:'var(--soft)',strip:'var(--card)',stripSpeak:'var(--go-soft)',ringSpeak:'0 0 0 4px #9CC5A8',stripShadow:'0 1px 0 rgba(40,30,20,0.06), 0 8px 20px rgba(40,30,20,0.05)',track:'#F3F1ED',dash:'#D3CDC4',say:'var(--go)',sayText:'var(--go-ink)',toggleBg:'var(--tab)',keySlot:'#F3F1ED',shade:'rgba(40,30,20,0.16)',fade0:'rgba(40,30,20,0)',knob:'#FFFFFF',knobSide:'flex-start',ring:'inset 0 0 0 3px #2D2A27',
   pal:{pron:'#FFEDB0',verb:'#D5EDCD',desc:'#D5E5F8',noun:'#FDE0C4',soc:'#F8D7E3',imp:'#F7D0CB'}},
- dark:{bg:'radial-gradient(120% 90% at 50% 0%, #2B3A57 0%, #1F2A42 60%, #1A2338 100%)',text:'#EEF1F6',muted:'#B4BDD0',tabOff:'#25314A',tabOffText:'#B4BDD0',page:'#2A3753',pageShadow:'none',card:'#34425F',cardShadow:'none',core:'#24304A',strip:'#2A3753',stripSpeak:'#2C4450',ringSpeak:'0 0 0 3px #8ED0C3',stripShadow:'none',track:'#222D45',dash:'#4A5A7A',say:'#3D6B4C',sayText:'#FFFFFF',toggleBg:'#34425F',keySlot:'#D9DEE8',shade:'rgba(5,8,18,0.5)',fade0:'rgba(5,8,18,0)',knob:'#1F2A42',knobSide:'flex-end',tileBg:'#46577C',ring:'0 0 0 3px #EEF1F6',
+ dark:{bg:'radial-gradient(120% 90% at 50% 0%, var(--bg-glow) 0%, var(--bg) 60%, var(--bg-deep) 100%)',text:'var(--ink)',muted:'var(--muted)',tabOff:'var(--tab)',tabOffText:'var(--muted)',page:'var(--sheet)',pageShadow:'none',card:'var(--card)',cardShadow:'none',core:'#24304A',strip:'var(--sheet)',stripSpeak:'var(--go-soft)',ringSpeak:'0 0 0 3px #8ED0C3',stripShadow:'none',track:'#222D45',dash:'#4A5A7A',say:'var(--go)',sayText:'var(--go-ink)',toggleBg:'var(--card)',keySlot:'#D9DEE8',shade:'rgba(5,8,18,0.5)',fade0:'rgba(5,8,18,0)',knob:'#1F2A42',knobSide:'flex-end',tileBg:'#46577C',ring:'0 0 0 3px #EEF1F6',
   pal:{pron:'#E3D08E',verb:'#B3D3AA',desc:'#AEC5E6',noun:'#E5BF9B',soc:'#E2B5C6',imp:'#E0AAA2'}}
 };
 class Component extends DCLogic {
@@ -163,7 +163,7 @@ class Component extends DCLogic {
   }
 }
 const MEDC=()=>store.get('settings',{}).size==='medium';
-Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: visible">
+Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: visible">
 
 <div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
 ${(v.tabs||[]).map((tab)=>html`
@@ -173,18 +173,18 @@ ${(v.tabs||[]).map((tab)=>html`
 </button>
 `)}
 <div style="flex: 1"></div>
-<button onClick="${v.toggleTheme}" role="switch" aria-checked="${v.darkOn}" aria-label="Dark theme" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: 24px; background: ${v.t.toggleBg}; position: relative; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?0:1}; transform: rotate(${v.darkOn==='true'?'-60deg':'0deg'}) scale(${v.darkOn==='true'?0.6:1}); transition: opacity .3s ease, transform .3s ease"><circle cx="12" cy="12" r="4" style="fill: #F2B632; stroke: #B07D0A; stroke-width: 2px"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="fill: none; stroke: #B07D0A; stroke-width: 2px; stroke-linecap: round"></path></svg><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?1:0}; transform: rotate(${v.darkOn==='true'?'0deg':'60deg'}) scale(${v.darkOn==='true'?1:0.6}); transition: opacity .3s ease, transform .3s ease"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" style="fill: #FFE08A; stroke: #FFE08A; stroke-width: 2px; stroke-linejoin: round"></path></svg></button>
-<button onPointerDown="${v.editDown}" onPointerUp="${v.editUp}" onPointerLeave="${v.editUp}" onPointerCancel="${v.editUp}" aria-label="Edit cards for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: 24px; position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
+<button onClick="${v.toggleTheme}" role="switch" aria-checked="${v.darkOn}" aria-label="Dark theme" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); background: ${v.t.toggleBg}; position: relative; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?0:1}; transform: rotate(${v.darkOn==='true'?'-60deg':'0deg'}) scale(${v.darkOn==='true'?0.6:1}); transition: opacity .3s ease, transform .3s ease"><circle cx="12" cy="12" r="4" style="fill: #F2B632; stroke: #B07D0A; stroke-width: 2px"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="fill: none; stroke: #B07D0A; stroke-width: 2px; stroke-linecap: round"></path></svg><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?1:0}; transform: rotate(${v.darkOn==='true'?'0deg':'60deg'}) scale(${v.darkOn==='true'?1:0.6}); transition: opacity .3s ease, transform .3s ease"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" style="fill: #FFE08A; stroke: #FFE08A; stroke-width: 2px; stroke-linejoin: round"></path></svg></button>
+<button onPointerDown="${v.editDown}" onPointerUp="${v.editUp}" onPointerLeave="${v.editUp}" onPointerCancel="${v.editUp}" aria-label="Edit cards for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
 <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="24" cy="24" r="21.5" style="fill: none; stroke: ${v.t.say}; stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 135.1; stroke-dashoffset: ${v.editOffset}; transform: rotate(-90deg); transform-origin: 24px 24px"></circle></svg>
 ${(v.hasNew)?html`<span aria-label="${v.newCount} new cards" style="position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 11px; background: #3D6B4C; color: #FFFFFF; border: 2px solid ${v.t.bg}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 1">${v.newCount}</span>`:null}<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: ${v.t.muted}"><circle cx="5" cy="5" r="2.2"></circle><circle cx="12" cy="5" r="2.2"></circle><circle cx="19" cy="5" r="2.2"></circle><circle cx="5" cy="12" r="2.2"></circle><circle cx="12" cy="12" r="2.2"></circle><circle cx="19" cy="12" r="2.2"></circle><circle cx="5" cy="19" r="2.2"></circle><circle cx="12" cy="19" r="2.2"></circle><circle cx="19" cy="19" r="2.2"></circle></svg>
 </button>
-<button onPointerDown="${v.gearDown}" onPointerUp="${v.gearUp}" onPointerLeave="${v.gearUp}" onPointerCancel="${v.gearUp}" aria-label="Settings for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: 24px; position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
+<button onPointerDown="${v.gearDown}" onPointerUp="${v.gearUp}" onPointerLeave="${v.gearUp}" onPointerCancel="${v.gearUp}" aria-label="Settings for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
 <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="24" cy="24" r="21.5" style="fill: none; stroke: ${v.t.say}; stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 135.1; stroke-dashoffset: ${v.gearOffset}; transform: rotate(-90deg); transform-origin: 24px 24px"></circle></svg>
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" style="fill: none; stroke: ${v.t.muted}; stroke-width: 2px"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" style="fill: none; stroke: ${v.t.muted}; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 </button>
 </div>
 
-<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: 26px; background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; gap: 14px">
+<div style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: var(--radius-xl); background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; gap: 14px">
 <div style="flex: 1; min-width: 0; min-height: 0; position: relative; display: flex">
 <div ref="${v.gridRef}" onScroll="${v.onGridScroll}" style="flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: ${v.gridCols}; grid-template-rows: ${v.gridRows}; grid-auto-rows: ${v.gridAuto}; align-content: start; gap: ${v.gridGap}; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 2px 4px 8px; margin: -2px -4px -8px; opacity: ${v.gridOp}; transform: translateY(${v.gridY}); transition: opacity .16s ease, transform .2s ease">
 ${(v.cards||[]).map((card)=>html`
@@ -210,7 +210,7 @@ ${(card.isKey)?html`
 </button>
 `)}
 ${(v.showAdd)?html`
-<button onClick="${v.openAdd}" aria-label="Add a card, grown-ups only" style="scroll-snap-align: start; border-radius: 24px; box-sizing: border-box; border: 3px dashed ${v.t.dash}; color: ${v.t.muted}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+<button onClick="${v.openAdd}" aria-label="Add a card, grown-ups only" style="scroll-snap-align: start; border-radius: var(--radius-lg); box-sizing: border-box; border: 3px dashed ${v.t.dash}; color: ${v.t.muted}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
 <${Icon} icon="add" size=${v.iconAdd}/>
 <span style="font-size: 19px; font-weight: 600">Add a Card</span>
 <span style="font-size: 14px; font-weight: 500">${v.addHint}</span>
@@ -235,28 +235,28 @@ ${(v.core||[]).map((c)=>html`
 </div>
 
 ${(v.editing)?html`
-<div style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px 12px 12px 28px; border-radius: 28px; background: ${v.t.strip}; box-shadow: ${v.t.stripShadow}; display: flex; align-items: center; gap: 18px">
-<div style="width: 52px; height: 52px; flex: none; border-radius: 26px; background: ${v.t.track}; display: flex; align-items: center; justify-content: center">
+<div style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px 12px 12px 28px; border-radius: var(--radius-xl); background: ${v.t.strip}; box-shadow: ${v.t.stripShadow}; display: flex; align-items: center; gap: 18px">
+<div style="width: 52px; height: 52px; flex: none; border-radius: var(--radius-xl); background: ${v.t.track}; display: flex; align-items: center; justify-content: center">
 <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" style="fill: none; stroke: ${v.t.text}; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 22px; font-weight: 700">Editing Cards</span>
 <span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but he won't see them.</span>
 </div>
-<div role="radiogroup" aria-label="Card size" style="display: flex; flex: none; gap: 6px; padding: 5px; border-radius: 30px; background: ${v.t.track}">${[['big','8 Big'],['medium','15 Medium']].map((o)=>{const on=(store.get('settings',{}).size||'big')===o[0];return html`<button role="radio" aria-checked="${on?'true':'false'}" onClick=${()=>{store.set('settings',Object.assign({},store.get('settings',{}),{size:o[0]}));self.forceUpdate();}} style="height: 48px; padding: 0 18px; border-radius: 24px; background: ${on?'var(--ink)':'transparent'}; color: ${on?'var(--inv)':'var(--ink)'}; font-size: 17px; font-weight: 700; white-space: nowrap">${o[1]}</button>`;})}</div>
+<div role="radiogroup" aria-label="Card size" style="display: flex; flex: none; gap: 6px; padding: 5px; border-radius: 30px; background: ${v.t.track}">${[['big','8 Big'],['medium','15 Medium']].map((o)=>{const on=(store.get('settings',{}).size||'big')===o[0];return html`<button role="radio" aria-checked="${on?'true':'false'}" onClick=${()=>{store.set('settings',Object.assign({},store.get('settings',{}),{size:o[0]}));self.forceUpdate();}} style="height: 48px; padding: 0 18px; border-radius: var(--radius-lg); background: ${on?'var(--ink)':'transparent'}; color: ${on?'var(--inv)':'var(--ink)'}; font-size: 17px; font-weight: 700; white-space: nowrap">${o[1]}</button>`;})}</div>
 <button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">Done</button>
 </div>
 `:null}
 ${(v.notEditing)?html`
-<div data-drop="strip" style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: 28px; background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
+<div data-drop="strip" style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: var(--radius-xl); background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
 <div style="display: flex; gap: 8px; padding: 4px; border-radius: 22px; background: ${v.t.track}">
-<button onClick="${v.sayStarter}" data-snd="1" aria-label="${v.starterLabel}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<button onClick="${v.sayStarter}" data-snd="1" aria-label="${v.starterLabel}" style="width: 84px; height: 84px; flex: none; border-radius: var(--radius-md); background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 <${Icon} icon=${v.starterId} size=${v.iconS}/>
 <span style="font-size: 15px; font-weight: 700">${v.starterLabel}</span>
 </button>
 ${(v.slots||[]).map((slot)=>html`
 ${(slot.filled)?html`
-<button onClick="${slot.remove}" aria-label="Remove ${slot.label}" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; padding: 4px; border-radius: 18px; background: ${slot.bg}; box-shadow: ${slot.ring}; color: ${slot.ink}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<button onClick="${slot.remove}" aria-label="Remove ${slot.label}" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; padding: 4px; border-radius: var(--radius-md); background: ${slot.bg}; box-shadow: ${slot.ring}; color: ${slot.ink}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 ${(slot.isPic)?html`
 <${Icon} icon=${slot.sym} size=${v.iconS}/>
 <span style="font-size: ${slot.fs}; font-weight: 600; line-height: 1.05; text-align: center; white-space: nowrap">${slot.label}</span>
@@ -267,7 +267,7 @@ ${(slot.isKey)?html`
 </button>
 `:null}
 ${(slot.empty)?html`
-<div style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 3px dashed ${v.t.dash}"></div>
+<div style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: var(--radius-md); border: 3px dashed ${v.t.dash}"></div>
 `:null}
 `)}
 </div>
@@ -288,8 +288,8 @@ ${(v.sheetOpen)?html`
 <div class="pk-rise" role="dialog" aria-label="Edit card" style="width: 640px; box-sizing: border-box; padding: 26px 28px 24px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
 ${(v.sheetMain)?html`
 <div style="display: flex; gap: 24px">
-<div style="width: 170px; height: 190px; flex: none; border-radius: 24px; background: var(--card); opacity: ${v.sheetOp}; box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
-<div style="width: 108px; height: 108px; border-radius: 28px; background: ${v.sheetTint}; display: flex; align-items: center; justify-content: center">
+<div style="width: 170px; height: 190px; flex: none; border-radius: var(--radius-lg); background: var(--card); opacity: ${v.sheetOp}; box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+<div style="width: 108px; height: 108px; border-radius: var(--radius-xl); background: ${v.sheetTint}; display: flex; align-items: center; justify-content: center">
 <${Icon} icon=${v.sheetId} size=${v.iconSheet}/>
 </div>
 <span style="font-size: 20px; font-weight: 600; text-align: center; line-height: 1.15; padding: 0 8px">${v.sheetLabel}</span>
@@ -297,7 +297,7 @@ ${(v.sheetMain)?html`
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <h1 style="margin: 0; font-size: 26px; font-weight: 700">Edit Card</h1>
 <label for="ed-word" style="font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: -6px">Word on the Card</label>
-<input id="ed-word" value="${v.sheetLabel}" onInput="${v.sheetWord}" autocomplete="off" style="height: 50px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px; font-family: inherit; color: var(--ink); outline: none"/>
+<input id="ed-word" value="${v.sheetLabel}" onInput="${v.sheetWord}" autocomplete="off" style="height: 50px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px; font-family: inherit; color: var(--ink); outline: none"/>
 <div style="display: flex; gap: 8px">
 <button onClick="${v.sheetEarlier}" aria-disabled="${v.sheetFirst}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetEarlierOp}">← Move Earlier</button>
 <button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">Move Later →</button>
@@ -306,18 +306,18 @@ ${(v.sheetMain)?html`
 <button onClick="${v.sheetChange}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Change Symbol, Sound or Category…</button>
 </div>
 </div>
-<button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: 18px; background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
+<button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Hide from the Board</span><span style="font-size: 14px; color: var(--muted2)">For cards he isn't ready for yet. Nothing is deleted.</span></span>
-<span style="width: 56px; height: 32px; flex: none; border-radius: 16px; background: ${v.sheetTrack}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${v.sheetSide}"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--card); box-shadow: 0 1px 3px var(--s20)"></span></span>
+<span style="width: 56px; height: 32px; flex: none; border-radius: var(--radius-sm); background: ${v.sheetTrack}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${v.sheetSide}"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--card); box-shadow: 0 1px 3px var(--s20)"></span></span>
 </button>
 <div style="display: flex; align-items: center; gap: 12px">
-<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: 26px; color: ${v.redInk}; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
+<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: var(--radius-xl); color: ${v.redInk}; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" style="fill: none; stroke: ${v.redInk}; stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 Delete Card
 </button>
 <div style="flex: 1"></div>
 <button onClick="${v.sheetClose}" style="height: 52px; padding: 0 20px; font-size: 18px; color: var(--muted)">Cancel</button>
-<button onClick="${v.sheetSave}" style="height: 56px; padding: 0 30px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Save</button>
+<button onClick="${v.sheetSave}" style="height: 56px; padding: 0 30px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Save</button>
 </div>
 `:null}
 ${(v.sheetConfirm)?html`
@@ -328,8 +328,8 @@ ${(v.sheetConfirm)?html`
 <h1 style="margin: 0; font-size: 26px; font-weight: 700">delete “${v.sheetLabel}”?</h1>
 <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.45; color: var(--muted)">${v.sheetDeleteNote}</p>
 <div style="display: flex; gap: 12px; margin-top: 4px">
-<button onClick="${v.sheetBack}" style="height: 56px; padding: 0 26px; border-radius: 28px; background: var(--soft); font-size: 18px; font-weight: 600">Keep It</button>
-<button onClick="${v.sheetDelete}" style="height: 56px; padding: 0 28px; border-radius: 28px; background: #C2453B; color: #FFFFFF; font-size: 18px; font-weight: 700">Delete</button>
+<button onClick="${v.sheetBack}" style="height: 56px; padding: 0 26px; border-radius: var(--radius-xl); background: var(--soft); font-size: 18px; font-weight: 600">Keep It</button>
+<button onClick="${v.sheetDelete}" style="height: 56px; padding: 0 28px; border-radius: var(--radius-xl); background: #C2453B; color: #FFFFFF; font-size: 18px; font-weight: 700">Delete</button>
 </div>
 </div>
 `:null}
@@ -347,7 +347,7 @@ ${(v.pinDots||[]).map((d)=>html`
 </div>
 <div style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 ${(v.pinKeys||[]).map((k)=>html`
-<button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
+<button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: var(--radius-md); background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
 <button onClick="${v.closePin}" style="font-size: 17px; color: var(--muted); padding: 10px 20px">Cancel</button>
@@ -373,7 +373,7 @@ ${(v.wizOn)?html`
 </div>
 <div style="display: flex; gap: 26px">
 <div style="width: 210px; flex: none; display: flex; flex-direction: column; gap: 10px">
-<div style="height: 220px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
+<div style="height: 220px; border-radius: var(--radius-lg); background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px">
 <div style="width: 124px; height: 124px; border-radius: 32px; background: ${v.wiz.tint}; display: flex; align-items: center; justify-content: center"><${Icon} icon=${v.wiz.sym} size="96"/></div>
 <span style="font-size: 22px; font-weight: 600">${v.wiz.label}</span>
 </div>
@@ -381,16 +381,16 @@ ${(v.wizOn)?html`
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="wz-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
-<input id="wz-word" value="${v.wiz.word}" onInput="${v.wiz.onWord}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 0 16px; font-size: 20px"/></div>
+<input id="wz-word" value="${v.wiz.word}" onInput="${v.wiz.onWord}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 0 16px; font-size: 20px"/></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: var(--muted)">Tab</span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px">${(v.wiz.cats||[]).map((c)=>html`<button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: 20px; background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>`)}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">${(v.wiz.cats||[]).map((c)=>html`<button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: var(--radius-md); background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>`)}</div></div>
 <span style="font-size: 13px; line-height: 1.4; color: var(--muted2)">Skipped cards wait in Add a Card under From Claude.</span>
 </div>
 </div>
 <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end">
-<button onClick="${v.wiz.skip}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: transparent; color: var(--muted); font-size: 17px; font-weight: 600">Skip</button>
-<button onClick="${v.wiz.addHidden}" disabled="${v.wiz.busy}" style="height: 52px; padding: 0 22px; border-radius: 26px; background: var(--soft); font-size: 17px; font-weight: 600">Add Hidden</button>
-<button onClick="${v.wiz.add}" disabled="${v.wiz.busy}" style="height: 52px; padding: 0 30px; border-radius: 26px; background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">Add</button>
+<button onClick="${v.wiz.skip}" style="height: 52px; padding: 0 22px; border-radius: var(--radius-xl); background: transparent; color: var(--muted); font-size: 17px; font-weight: 600">Skip</button>
+<button onClick="${v.wiz.addHidden}" disabled="${v.wiz.busy}" style="height: 52px; padding: 0 22px; border-radius: var(--radius-xl); background: var(--soft); font-size: 17px; font-weight: 600">Add Hidden</button>
+<button onClick="${v.wiz.add}" disabled="${v.wiz.busy}" style="height: 52px; padding: 0 30px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 18px; font-weight: 700">Add</button>
 </div>
 </div>
 </div>

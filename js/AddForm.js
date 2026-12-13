@@ -80,7 +80,7 @@ class Component extends DCLogic {
     };
   }
 }
-Component.tpl = (v, self) => html`<div style="--ink: ${v.tv.ink}; --inv: ${v.tv.inv}; --muted: ${v.tv.muted}; --faint: ${v.tv.faint}; --sheet: ${v.tv.sheet}; --bg: ${v.tv.bg}; --soft: ${v.tv.soft}; --line: ${v.tv.line}; --card: ${v.tv.card}; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; overflow: hidden; font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink)">
+Component.tpl = (v, self) => html`<div style="--s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; overflow: hidden; font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink)">
 <div onClick="${(e)=>{if(e.target===e.currentTarget&&(v.isHold||v.isPin))v.cancel();}}" style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); z-index: 1; display: flex; align-items: center; justify-content: center">
 
 ${(v.isHold)?html`
@@ -91,7 +91,7 @@ ${(v.isHold)?html`
 <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="66" cy="66" r="58" style="fill: none; stroke: var(--soft); stroke-width: 8px"></circle><circle cx="66" cy="66" r="58" style="fill: none; stroke: #3D6B4C; stroke-width: 8px; stroke-linecap: round; stroke-dasharray: 364.4; stroke-dashoffset: ${v.ringOffset}; transform: rotate(-90deg); transform-origin: 66px 66px"></circle></svg>
 <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" style="fill: #3D6B4C"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" style="fill: none; stroke: #3D6B4C; stroke-width: 2.4px; stroke-linecap: round"></path><circle cx="12" cy="15.5" r="1.6" style="fill: var(--card)"></circle></svg>
 </button>
-<button onClick="${v.cancel}" aria-label="Close" style="width: 56px; height: 56px; margin-top: 6px; border-radius: 28px; background: #D9443C; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: #FFFFFF; stroke-width: 3.2px; stroke-linecap: round"></path></svg></button>
+<button onClick="${v.cancel}" aria-label="Close" style="width: 56px; height: 56px; margin-top: 6px; border-radius: var(--radius-xl); background: #D9443C; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: #FFFFFF; stroke-width: 3.2px; stroke-linecap: round"></path></svg></button>
 </div>
 `:null}
 
@@ -105,10 +105,10 @@ ${(v.dots||[]).map((d)=>html`
 </div>
 <div style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 ${(v.keys||[]).map((k)=>html`
-<button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: 20px; background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
+<button onPointerDown="${(e)=>{e.preventDefault();k.tap();}}" aria-label="${k.aria}" style="touch-action: manipulation; -webkit-user-select: none; user-select: none; height: 66px; border-radius: var(--radius-md); background: ${k.bg}; visibility: ${k.vis}; font-size: ${k.fs}; font-weight: 600">${k.label}</button>
 `)}
 </div>
-<button onClick="${v.cancel}" aria-label="Close" style="width: 56px; height: 56px; margin-top: 6px; border-radius: 28px; background: #D9443C; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: #FFFFFF; stroke-width: 3.2px; stroke-linecap: round"></path></svg></button>
+<button onClick="${v.cancel}" aria-label="Close" style="width: 56px; height: 56px; margin-top: 6px; border-radius: var(--radius-xl); background: #D9443C; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.18)"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: #FFFFFF; stroke-width: 3.2px; stroke-linecap: round"></path></svg></button>
 </div>
 `:null}
 
@@ -124,7 +124,7 @@ ${(v.isForm)?html`
 <div style="flex: 1; min-height: 0; display: flex; gap: 28px">
 <div style="width: 220px; flex: none; display: flex; flex-direction: column; gap: 10px">
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Preview</span>
-<div style="height: 236px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box">
+<div style="height: 236px; border-radius: var(--radius-lg); background: var(--card); box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box">
 <div style="width: 132px; height: 132px; border-radius: 34px; background: ${v.typeTint}; display: flex; align-items: center; justify-content: center; transition: background .2s ease">
 ${(v.hasSym)?html`
 <${Icon} icon=${v.symId} size=${v.previewSize}/>
@@ -135,7 +135,7 @@ ${(v.noSym)?html`
 </div>
 <span style="font-size: 22px; font-weight: 600; text-align: center; line-height: 1.15; color: ${v.previewColor}">${v.previewLabel}</span>
 </div>
-<button onClick="${v.playPreview}" style="height: 48px; border-radius: 24px; background: var(--soft); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600">
+<button onClick="${v.playPreview}" style="height: 48px; border-radius: var(--radius-lg); background: var(--soft); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600">
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: var(--ink)"></path><path d="M16 8.5a5 5 0 0 1 0 7" style="fill: none; stroke: var(--ink); stroke-width: 2.2px; stroke-linecap: round"></path></svg>
 Preview
 </button>
@@ -153,15 +153,15 @@ ${v.label}
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <label for="ac-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
-<input id="ac-word" value="${v.word}" onInput="${v.onWord}" placeholder="type a word, like car or mochi" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+<input id="ac-word" value="${v.word}" onInput="${v.onWord}" placeholder="type a word, like car or mochi" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
-<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 34px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: var(--muted)">Symbol <span style="font-weight: 500">· Search 2,000+ OpenMoji symbols</span></span><span style="position: relative; display: flex; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 11px"><circle cx="10.5" cy="10.5" r="6.5" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px"></circle><path d="M15.5 15.5L20 20" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px; stroke-linecap: round"></path></svg><input id="ac-sym" value="${v.sqVal}" onInput="${v.onSq}" placeholder="Search symbols" aria-label="Search symbols" autocomplete="off" style="width: 230px; height: 34px; box-sizing: border-box; border-radius: 17px; border: 2px solid var(--line); background: var(--card); padding: 0 12px 0 32px; font-size: 15px"/></span><span onClick="${v.askTap}" aria-hidden="${v.askOpen?'false':'true'}" style="position: absolute; right: 0; top: 40px; z-index: 6; width: 400px; box-sizing: border-box; padding: 14px 16px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 14px; line-height: 1.45; opacity: ${v.askOp}; visibility: ${v.askVis}; transform: translateY(${v.askY}); transition: opacity .18s ease, transform .18s ease, visibility .18s"><b>Not finding it? Ask Claude.</b> In your Peck & Say project, say something like “make a swing card for the Play tab.” Claude draws it in the OpenMoji style for your OK. After you tap Check for Updates in Settings, it waits here under <b>From Claude</b>, ready to add.</span></div>
+<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 34px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: var(--muted)">Symbol <span style="font-weight: 500">· Search 2,000+ OpenMoji symbols</span></span><span style="position: relative; display: flex; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 11px"><circle cx="10.5" cy="10.5" r="6.5" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px"></circle><path d="M15.5 15.5L20 20" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px; stroke-linecap: round"></path></svg><input id="ac-sym" value="${v.sqVal}" onInput="${v.onSq}" placeholder="Search symbols" aria-label="Search symbols" autocomplete="off" style="width: 230px; height: 34px; box-sizing: border-box; border-radius: 17px; border: 2px solid var(--line); background: var(--card); padding: 0 12px 0 32px; font-size: 15px"/></span><span onClick="${v.askTap}" aria-hidden="${v.askOpen?'false':'true'}" style="position: absolute; right: 0; top: 40px; z-index: 6; width: 400px; box-sizing: border-box; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 14px; line-height: 1.45; opacity: ${v.askOp}; visibility: ${v.askVis}; transform: translateY(${v.askY}); transition: opacity .18s ease, transform .18s ease, visibility .18s"><b>Not finding it? Ask Claude.</b> In your Peck & Say project, say something like “make a swing card for the Play tab.” Claude draws it in the OpenMoji style for your OK. After you tap Check for Updates in Settings, it waits here under <b>From Claude</b>, ready to add.</span></div>
 <div style="height: 92px; display: flex; gap: 10px; overflow-x: auto; align-items: center; padding: 2px">
-${(v.inbox||[]).map((r)=>html`<button onClick="${r.pick}" aria-label="${r.name}, from Claude" aria-pressed="${r.pressed}" style="position: relative; width: 84px; height: 84px; flex: none; border-radius: 18px; background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="position: absolute; top: 5px; right: 5px; height: 16px; padding: 0 6px; border-radius: 8px; background: #3D6B4C; color: #FFFFFF; font-size: 9px; font-weight: 700; letter-spacing: .05em; display: flex; align-items: center">NEW</span><${Icon} icon=${r.id} size=${v.tileSize}/><span style="max-width: 76px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${r.name}</span></button>`)}
+${(v.inbox||[]).map((r)=>html`<button onClick="${r.pick}" aria-label="${r.name}, from Claude" aria-pressed="${r.pressed}" style="position: relative; width: 84px; height: 84px; flex: none; border-radius: var(--radius-md); background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="position: absolute; top: 5px; right: 5px; height: 16px; padding: 0 6px; border-radius: 8px; background: #3D6B4C; color: #FFFFFF; font-size: 9px; font-weight: 700; letter-spacing: .05em; display: flex; align-items: center">NEW</span><${Icon} icon=${r.id} size=${v.tileSize}/><span style="max-width: 76px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${r.name}</span></button>`)}
 ${(v.results||[]).map((r)=>html`
-<button onClick="${r.pick}" aria-label="${r.name}" aria-pressed="${r.pressed}" style="width: 84px; height: 84px; flex: none; border-radius: 18px; background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+<button onClick="${r.pick}" aria-label="${r.name}" aria-pressed="${r.pressed}" style="width: 84px; height: 84px; flex: none; border-radius: var(--radius-md); background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
 <${Icon} icon=${r.id} size=${v.tileSize}/>
 <span style="max-width: 76px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${r.name}</span>
 </button>
@@ -172,12 +172,12 @@ ${(v.noQuery)?html`
 ${(v.noMatch)?html`
 <span style="font-size: 15px; color: var(--muted2); padding: 0 8px; flex: none">No symbol for that word yet.</span>
 `:null}
-<label aria-label="Upload your own SVG symbol" style="cursor: pointer; box-shadow: ${v.upRing}; width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)">
+<label aria-label="Upload your own SVG symbol" style="cursor: pointer; box-shadow: ${v.upRing}; width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: var(--radius-md); border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)">
 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--muted2); stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 ${v.upLabel}
 <input type="file" onChange="${v.onSvg}" style="display: none"/>
 </label>
-<button onClick="${v.askTap}" aria-label="Ask Claude to draw a symbol" aria-expanded="${v.askOpen?'true':'false'}" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: 18px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" style="fill: none; stroke: var(--muted2); stroke-width: 2px; stroke-linejoin: round"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" style="fill: var(--muted2)"></path></svg>Ask Claude</button>
+<button onClick="${v.askTap}" aria-label="Ask Claude to draw a symbol" aria-expanded="${v.askOpen?'true':'false'}" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: var(--radius-md); border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" style="fill: none; stroke: var(--muted2); stroke-width: 2px; stroke-linejoin: round"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" style="fill: var(--muted2)"></path></svg>Ask Claude</button>
 </div>
 </div>
 
@@ -185,7 +185,7 @@ ${v.upLabel}
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Category</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 ${(v.cats||[]).map((c)=>html`
-<button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: 20px; background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>
+<button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: var(--radius-md); background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>
 `)}
 </div>
 </div>
@@ -194,7 +194,7 @@ ${(v.cats||[]).map((c)=>html`
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Word Type <span style="font-weight: 500">· Sets the card color</span></span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 ${(v.types||[]).map((ty)=>html`
-<button onClick="${ty.pick}" aria-pressed="${ty.pressed}" style="height: 40px; padding: 0 12px 0 7px; border-radius: 20px; background: ${ty.bg}; box-shadow: ${ty.ring}; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600">
+<button onClick="${ty.pick}" aria-pressed="${ty.pressed}" style="height: 40px; padding: 0 12px 0 7px; border-radius: var(--radius-md); background: ${ty.bg}; box-shadow: ${ty.ring}; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600">
 <span style="width: 22px; height: 22px; border-radius: 11px; background: ${ty.tint}; box-shadow: inset 0 0 0 1px var(--s08b)"></span>
 ${ty.label}
 </button>
@@ -205,7 +205,7 @@ ${ty.label}
 ${(v.isTts)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
 <label for="ac-say" style="font-size: 14px; font-weight: 600; color: var(--muted)">What It Says <span style="font-weight: 500">· Spell it how it sounds if the voice gets it wrong</span></label>
-<input id="ac-say" value="${v.sayText}" onInput="${v.onSay}" placeholder="${v.sayPlaceholder}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+<input id="ac-say" value="${v.sayText}" onInput="${v.onSay}" placeholder="${v.sayPlaceholder}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 <span style="font-size: 13px; color: var(--muted2)">${v.ttsNote}</span>
 </div>
 `:null}
@@ -213,8 +213,8 @@ ${(v.isTts)?html`
 ${(v.isRec)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Your Recording <span style="font-weight: 500">· Say the word once, up to 5 seconds. Taps play it; sentences use the voice engine.</span></span>
-<div style="height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 8px 0 8px; display: flex; align-items: center; gap: 12px">
-<button onClick="${v.recTap}" aria-label="${v.recAria}" style="width: 48px; height: 48px; flex: none; border-radius: 24px; background: #E5534B; display: flex; align-items: center; justify-content: center">
+<div style="height: 64px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 8px 0 8px; display: flex; align-items: center; gap: 12px">
+<button onClick="${v.recTap}" aria-label="${v.recAria}" style="width: 48px; height: 48px; flex: none; border-radius: var(--radius-lg); background: #E5534B; display: flex; align-items: center; justify-content: center">
 <span style="width: ${v.recIconSize}; height: ${v.recIconSize}; border-radius: ${v.recIconRadius}; background: var(--card)"></span>
 </button>
 <span style="flex: 1; font-size: 17px; color: ${v.recColor}">${v.recStatus}</span>
@@ -228,8 +228,8 @@ ${(v.hasRec)?html`
 ${(v.isFile)?html`
 <div style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600; color: var(--muted)">Sound File <span style="font-weight: 500">· MP3, M4A or WAV. Taps play it; sentences use the voice engine.</span></span>
-<div style="height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 8px; display: flex; align-items: center; gap: 12px">
-<label style="height: 48px; padding: 0 18px; flex: none; border-radius: 24px; background: var(--soft); display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer">
+<div style="height: 64px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 8px; display: flex; align-items: center; gap: 12px">
+<label style="height: 48px; padding: 0 18px; flex: none; border-radius: var(--radius-lg); background: var(--soft); display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; cursor: pointer">
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14" style="fill: none; stroke: var(--ink); stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 Choose File
 <input type="file" onChange="${v.onFile}" style="display: none"/>
@@ -243,7 +243,7 @@ ${(v.hasFile)?html`<button onClick="${v.filePlay}" style="height: 44px; flex: no
 <div style="flex: 1"></div>
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px">
 <button onClick="${v.cancel}" style="height: 52px; padding: 0 22px; font-size: 18px; color: var(--muted)">Cancel</button>
-<button onClick="${v.save}" aria-disabled="${v.saveDisabled}" style="height: 56px; padding: 0 32px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700; opacity: ${v.saveOpacity}">Save Card</button>
+<button onClick="${v.save}" aria-disabled="${v.saveDisabled}" style="height: 56px; padding: 0 32px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700; opacity: ${v.saveOpacity}">Save Card</button>
 </div>
 </div>
 </div>
@@ -257,7 +257,7 @@ ${(v.isSaved)?html`
 </div>
 <h1 style="margin: 0; font-size: 26px; font-weight: 700">Card Added</h1>
 <p style="margin: 0; font-size: 17px; line-height: 1.4; color: var(--muted)">“${v.word}” is now at the end of ${v.catLabel}.</p>
-<button onClick="${v.cancel}" style="height: 56px; padding: 0 36px; border-radius: 28px; background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Done</button>
+<button onClick="${v.cancel}" style="height: 56px; padding: 0 36px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Done</button>
 </div>
 `:null}
 
