@@ -134,7 +134,7 @@ export function ipadSpeak(text, opt) {
   try {
     const s = window.speechSynthesis; if (!s || !text) return;
     const sv = store.get('settings', {});
-    const p = Object.assign({ rate: sv.rate || 0.85, pitch: sv.pitch || 1, voice: sv.voice || null }, opt || {});
+    const p = Object.assign({ rate: sv.rate || 0.5, pitch: sv.pitch || 1, voice: sv.voice || null }, opt || {});
     if (s.speaking || s.pending) s.cancel(); // a cancel right before speak adds a pause on iPadOS
     const u = new SpeechSynthesisUtterance(text);
     u.rate = p.rate; u.pitch = p.pitch;

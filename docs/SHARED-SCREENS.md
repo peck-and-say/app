@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.2.72 (13-Dec-2026)
+- Voice page (shared Settings screen): default speech speed 0.85 to 0.50 (Ross: slower and clearer for a speech-delayed child). Speed slider range 0.40 to 1.30 (was 0.50 to 1.30). Applies to every built-in voice, System Default/Siri included. A speed already saved on the device stays.
+
 ## 0.2.71 (13-Dec-2026)
 - Backup page (shared Settings screen): no more iPad pop-up alerts. In-app rows instead: "Backup Ready · Save File" when iPadOS needs another tap for the share sheet, "Saved ✓" after saving, a red message for a wrong or damaged file, and "Restore This Backup?" (Cancel / Yes, Restore) after the file is checked. Progress screen while saving, checking and restoring. Last backup date reads DD-MMM-YYYY.
 

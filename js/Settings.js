@@ -16,7 +16,7 @@ class Component extends DCLogic {
   componentWillUnmount(){window.removeEventListener('pk-update',this._up);if(this._ks)this._ks();try{if(this._vc)window.speechSynthesis.removeEventListener('voiceschanged',this._vc);}catch(e){}}
   speak(text,uri){
     try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);const st=this.state||{};
-      u.rate=st.rate||0.85;u.pitch=st.pitch||1;const id=uri||st.voice;
+      u.rate=st.rate||0.5;u.pitch=st.pitch||1;const id=uri||st.voice;
       if(id){const v=(s.getVoices()||[]).find(x=>x.voiceURI===id);if(v){u.voice=v;u.lang=v.lang;}}
       s.speak(u);}catch(e){}
   }
@@ -27,7 +27,7 @@ class Component extends DCLogic {
     const st=this.state||{};
     const sec=st.sec||'voice';
     const sample=st.sample==null?'I want mochi':st.sample;
-    const rate=st.rate||0.85,pitch=st.pitch||1;
+    const rate=st.rate||0.5,pitch=st.pitch||1;
     const VQ=(v)=>{const s=(v.name||'')+' '+(v.uri||'');return /premium/i.test(s)?'premium':/enhanced/i.test(s)?'enhanced':'';};const NOV=/^(Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i;const seen={};const all=(st.voiceList||[]).filter(v=>/^en/i.test(v.lang)&&!NOV.test(v.name)).filter(v=>{const k=v.name+'|'+v.lang+'|'+VQ(v);if(seen[k])return false;seen[k]=1;return true;});
     all.sort((a,b)=>{const q=(v)=>VQ(v)==='premium'?0:VQ(v)==='enhanced'?1:2;return q(a)-q(b)||a.name.localeCompare(b.name);});
     const sel=(st.voice&&all.some(v=>v.uri===st.voice))?st.voice:null;
@@ -188,7 +188,7 @@ ${(v.noVoices)?html`
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <label for="st-rate" style="font-size: 14px; font-weight: 600; color: var(--muted)">Speed · ${v.rateLabel}</label>
-<input id="st-rate" type="range" min="0.5" max="1.3" step="0.05" value="${v.rate}" onInput="${v.onRate}" style="width: 100%; height: 32px"/>
+<input id="st-rate" type="range" min="0.4" max="1.3" step="0.05" value="${v.rate}" onInput="${v.onRate}" style="width: 100%; height: 32px"/>
 <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>Slower</span><span>Faster</span></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px">

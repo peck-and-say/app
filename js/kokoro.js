@@ -48,7 +48,7 @@ export function onStatus(f) { listeners.add(f); return () => listeners.delete(f)
 const cfg = () => store.get('settings', {});
 export const enabled = () => cfg().engine === 'kokoro' && !!store.get('kokoro', {}).downloaded;
 export const voiceId = () => VOICES[cfg().kvoice] || 'af_heart';
-const speed = () => Math.max(0.6, Math.min(1.6, (cfg().rate || 0.85) / 0.85));
+const speed = () => Math.max(0.6, Math.min(1.6, (cfg().rate || 0.5) / 0.5));
 // Kokoro has no pitch setting. Pitch = play the clip faster or slower (higher or lower), and make the clip
 // at a matching opposite speed, so the speech speed stays what the speed slider says.
 // Some voices get a built-in pitch (Ross: Nicole at 1.3, same speed); the Pitch slider adjusts on top of it.
