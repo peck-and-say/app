@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.2.76 (13-Dec-2026)
+- Home-screen icon (Peck & Say only, not shared): the Curious bird and "&" balloon as a sticker (white die-cut edge) on a sky fade (#CFE6F5 to #78AAD6), with a sky-tinted shadow so it mostly disappears when iOS uses Dark icons. One icon serves Light and Dark: web apps can't supply a separate dark icon. Super Solver can use the same sticker approach for its icon.
+
 ## 0.2.75 (13-Dec-2026)
 - New grown-up dialog "Make Kokoro Sounds" (shown when Kokoro is turned on, or its voice/speed/pitch changed, and card sounds would need to be made): "Your settings" line, then three choices: Use Ready-Made Sounds (Heart, Speed 0.50, Pitch 1.00; the shipped clips), Keep My Settings (make N sounds, about X to Y minutes), Switch to iOS/macOS/System Voices (Siri and built-in voices, no wait). Cancel or tap outside closes. (i) pop-over explains ready-made clips. Super Solver has no Kokoro, so nothing to copy unless it adds voices.
 - Kokoro progress screen counts only sounds that really need making (ready or shipped clips load silently behind a small "Loading sounds…" pill).
