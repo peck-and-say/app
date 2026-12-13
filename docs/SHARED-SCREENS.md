@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## Next release (not shipped yet)
+- Shared screens now follow the Graykit Layered Theme (github.com/peck-and-say/graykit). Rotate prompt moved from its own grays onto Graykit base colors: light bg #EDEAE5, text #2D2A27, note #615C56, device #FFFFFF outlined #2D2A27; dark bg #1F2A42, text #EEF1F6, note #B4BDD0, device #34425F outlined #EEF1F6. Arrow unchanged (#3D6B4C, dark #7FC495).
+
 ## 0.2.68 (13-Dec-2026)
 - Rotate prompt: words and drawing follow the device. "Turn Your iPhone Sideways" (iPhone drawing), "Turn Your iPad Sideways" (iPad drawing), "Turn Your Device Sideways" (plain device drawing, any non-Apple device). Detection: user agent iPhone/iPod, or iPad / Macintosh with touch. Shown on any touch screen held upright (iPad included), never on desktop. Neutral core colors: light bg #ECECEB, text #2B2B2B, note #616161; dark bg #1D1E21, text #EDEDEF, note #B3B5BA; arrow #3D6B4C (dark #7FC495). Title 23px Futura bold, one line; 1.5x on screens 700px+ wide.
 - Light theme nudged from oat toward neutral (bg #EDEAE5, page/sheet #F8F6F3, soft #EEEBE6, tab-off #E3DED6, line #D9D4CC, ink #2D2A27, muted #615C56 / #67625C, faint #8B867F, shadows rgba(40,30,20,x)). Settings, PIN and Add/Edit Card use these light values; dark theme unchanged.

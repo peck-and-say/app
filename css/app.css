@@ -41,18 +41,18 @@ input:focus{border-color:#3D6B4C !important}
 #rotate{display:none}
 #rotate .rot-dev svg{display:none}
 html.dev-iphone #rotate .rot-iphone,html.dev-ipad #rotate .rot-ipad,html.dev-other #rotate .rot-other{display:block}
-#rotate .rot-body{fill:#FFFFFF;stroke:#2B2B2B;stroke-width:4}
-#rotate .rot-mark{fill:#2B2B2B}
+#rotate .rot-body{fill:#FFFFFF;stroke:#2D2A27;stroke-width:4}
+#rotate .rot-mark{fill:#2D2A27}
 @media (orientation: portrait) and (pointer: coarse){
-  #rotate{display:flex;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;box-sizing:border-box;background:#ECECEB;color:#2B2B2B;font-family:Futura,'Futura PT','Jost',system-ui,sans-serif;text-align:center}
+  #rotate{display:flex;position:fixed;inset:0;z-index:1000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;box-sizing:border-box;background:#EDEAE5;color:#2D2A27;font-family:Futura,'Futura PT','Jost',system-ui,sans-serif;text-align:center}
   #rotate .rot-arrow{margin-top:-26px}
   #rotate h1{margin:8px 0 0;font-size:23px;font-weight:700;white-space:nowrap}
-  #rotate p{margin:0;font-size:17px;color:#616161}
+  #rotate p{margin:0;font-size:17px;color:#615C56}
   #rotate .rot-dev{animation:pk-rot 2.4s ease-in-out infinite}
-  html[data-theme=dark] #rotate{background:#1D1E21;color:#EDEDEF}
-  html[data-theme=dark] #rotate p{color:#B3B5BA}
-  html[data-theme=dark] #rotate .rot-body{fill:#313338;stroke:#EDEDEF}
-  html[data-theme=dark] #rotate .rot-mark{fill:#EDEDEF}
+  html[data-theme=dark] #rotate{background:#1F2A42;color:#EEF1F6}
+  html[data-theme=dark] #rotate p{color:#B4BDD0}
+  html[data-theme=dark] #rotate .rot-body{fill:#34425F;stroke:#EEF1F6}
+  html[data-theme=dark] #rotate .rot-mark{fill:#EEF1F6}
   html[data-theme=dark] #rotate .rot-arrow path{stroke:#7FC495}
 }
 @media (orientation: portrait) and (pointer: coarse) and (min-width: 700px){
