@@ -82,10 +82,11 @@ class Component extends DCLogic {
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
       sampleHas:!!sample,keepFocus:(e)=>e.preventDefault(),sampleClear:()=>{this.setState({sample:''});const i=document.getElementById('st-sample');if(i)i.focus();},sampleBlur:(e)=>{if(!(e.target.value||'').trim())this.setState({sample:'I want mochi'});},
       sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone){this.setState({saying:true});KK.say(sample,KK.VOICES[kv]).then(ok=>{this.setState({saying:false});if(!ok)window.alert('Kokoro could not say that just now. Try again, or switch to '+OSV+' voices.');});}else this.speak(fixWords(sample));},hearLabel:st.saying?'Making…':'Hear It',
-      rate:rate,pitch:pitch,rateLabel:rate.toFixed(2)+'×',pitchLabel:pitch.toFixed(2),
-      onRate:(e)=>{this.setState({rate:parseFloat(e.target.value)});this.kRemake(eng);},onPitch:(e)=>{this.setState({pitch:parseFloat(e.target.value)});this.kRemake(eng);},
+      // iOS voices and Kokoro keep their own Speed and Pitch (Ross, 14-Dec-2026): rate/pitch for iOS, krate/kpitch for Kokoro.
+      rate:(eng==='kokoro'?(st.krate||0.5):rate),pitch:(eng==='kokoro'?(st.kpitch||1):pitch),rateLabel:(eng==='kokoro'?(st.krate||0.5):rate).toFixed(2)+'×',pitchLabel:(eng==='kokoro'?(st.kpitch||1):pitch).toFixed(2),
+      onRate:(e)=>{const x=parseFloat(e.target.value);this.setState(eng==='kokoro'?{krate:x}:{rate:x});this.kRemake(eng);},onPitch:(e)=>{const x=parseFloat(e.target.value);this.setState(eng==='kokoro'?{kpitch:x}:{pitch:x});this.kRemake(eng);},
       kWarn:eng==='kokoro'&&kDone,kWarnOpen:!!st.kWarnOpen,kWarnTap:()=>this.setState({kWarnOpen:!st.kWarnOpen}),voices:voices,noVoices:showStd&&voices.length<=1,voiceCount:all.length,showStd:showStd,stdTrack:showStd?'#3D6B4C':'var(--line)',stdSide:showStd?'flex-end':'flex-start',stdToggle:()=>{const on=!showStd;this.setState({stdVoices:on});if(this.props.onSet)this.props.onSet('stdVoices',on);},
-      segTheme:this.seg('theme',[['light','Light'],['dark','Dark'],['auto','Match iPad']],'light'),
+      segTheme:this.seg('theme',[['light','Light'],['dark','Dark'],['auto','Follow System']],'light'),
       segFont:this.seg('font',[['geo','Geometric'],['round','Rounded'],['friendly','Friendly']],'geo'),
       palSw:(()=>{const PS={tier:{light:{fill:{noun:'#E1E3E8',verb:'#CDEDC7',desc:'#CCE0F8',soc:'#E0D3F7',imp:'#F8CFCA',pron:'#F8E08C'},edge:{noun:'#7E8594',verb:'#3E9B4F',desc:'#3D7BD0',soc:'#8456D1',imp:'#CC4A42',pron:'#A27606'}},dark:{fill:{noun:'#596277',verb:'#2E7A47',desc:'#2F63B5',soc:'#6A44B5',imp:'#AE3A37',pron:'#D9A62A'},edge:{noun:'#9AA3B5',verb:'#6FD08A',desc:'#7FB1FF',soc:'#B794FF',imp:'#FF8A80',pron:'#FFE08A'}}},classic:{light:{fill:{noun:'#F3E3D3',verb:'#D3EDCB',desc:'#CFE1F8',soc:'#EED4EE',imp:'#F8CCC6',pron:'#FCE29A'}},dark:{fill:{noun:'#D2B9A2',verb:'#ABD3A0',desc:'#A6C2EA',soc:'#D6AEDC',imp:'#E6A096',pron:'#EBC970'}}}};const pid=(st.pal||this.init('pal')||'tier')==='classic'?'classic':'tier';const P=PS[pid][this.props.themeDark?'dark':'light'];return [['noun','things'],['verb','actions'],['desc','describing'],['soc','social'],['imp','important'],['pron','I want']].map(k=>({name:k[1],fill:P.fill[k[0]],ring:P.edge?('inset 0 0 0 2px '+P.edge[k[0]]):'inset 0 0 0 1px rgba(0,0,0,.08)'}));})(),
       segPal:this.seg('pal',[['tier','Bright'],['classic','Classic']],'tier'),
@@ -333,5 +334,5 @@ ${(v.pinOn)?html`<div class="pk-fade" style="position: absolute; inset: 0; z-ind
 <button onClick="${v.pinCancel}" style="margin-top: 6px; height: 44px; padding: 0 22px; border-radius: 22px; background: var(--card); font-size: 16px; font-weight: 600">Cancel</button>
 </div>`:null}
 </div>`;
-Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "hold", "strip", "starter", "size", "sample", "sec", "stdVoices"];
+Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "krate", "kpitch", "hold", "strip", "starter", "size", "sample", "sec", "stdVoices"];
 export default Component;
