@@ -3,6 +3,10 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.0 (13-Dec-2026)
+- Settings › Voice (shared Settings screen): iOS Voices and Kokoro each keep their own Speed and Pitch (saved as rate/pitch and krate/kpitch). Both start at 0.50 / 1.00. A device that already had Kokoro on keeps the speed and pitch it was using. Layout unchanged.
+- Settings › Appearance: theme options read Light / Dark / Follow System (was "Match iPad").
+
 ## 0.2.76 (13-Dec-2026)
 - Home-screen icon (Peck & Say only, not shared): the Curious bird and "&" balloon as a sticker (white die-cut edge) on a sky fade (#CFE6F5 to #78AAD6), with a sky-tinted shadow so it mostly disappears when iOS uses Dark icons. One icon serves Light and Dark: web apps can't supply a separate dark icon. Super Solver can use the same sticker approach for its icon.
 
