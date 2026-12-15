@@ -3,6 +3,21 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.2 (14-Dec-2026)
+- Device-aware wording, matching Super Solver 0.2.7. Every hard-coded "iPad" in grown-up text now names the device the app runs on. Detection (dc.js, same test as the rotate prompt): `DEVNAME` = "iPhone" (iPhone/iPod), "iPad" (iPad, or Macintosh with touch), otherwise "device". `DEVSETTINGS` = "iPhone Settings" / "iPad Settings" / "your device’s Settings". Rotate prompt unchanged. Every other word unchanged.
+- Shared lines (must match Super Solver word for word):
+  - Settings footer: "Changes save on this {DEVNAME} right away."
+  - Backup: "Cards, recordings and settings live only on this {DEVNAME}. …"
+  - Backup check (progress screen): "Reading the file. Nothing on this {DEVNAME} changes yet."
+  - Sound file error (Wow file): "That file could not be played on this {DEVNAME}. MP3, M4A and WAV files work."
+  - Grown-Up Lock: "Turn on Guided Access in {DEVSETTINGS} › Accessibility › Guided Access, then triple-click the {side button on iPhone / top button on iPad and other devices} while the board is open."
+- Peck & Say only lines (same rule):
+  - Add/Edit Card: "Not enough room on this {DEVNAME} to keep that symbol."
+  - Card delete note: "This removes the card, its symbol and its sound from this {DEVNAME}. …"
+  - Kokoro info: "…runs on this {DEVNAME} and works offline…"; Piper blurb "…suits older devices." (was "older iPads"); Make Kokoro Sounds dialog: "…made once on this {DEVNAME}."
+  - Siri Voice row and (i) note: "…in {DEVSETTINGS} › Accessibility › Read & Speak…" (shown only when the voice engine is iOS).
+  - Left as is: "No voices found yet on this device. On the iPad this list fills with its installed voices." and the "iPad" card label on the Play board (a word for the child).
+
 ## 0.3.0 (13-Dec-2026)
 - Settings › Voice (shared Settings screen): iOS Voices and Kokoro each keep their own Speed and Pitch (saved as rate/pitch and krate/kpitch). Both start at 0.50 / 1.00. A device that already had Kokoro on keeps the speed and pitch it was using. Layout unchanged.
 - Settings › Appearance: theme options read Light / Dark / Follow System (was "Match iPad").

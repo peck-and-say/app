@@ -5,7 +5,7 @@ import AddForm from './AddForm.js';
 import Peck from './peck.js';
 import KGate from './kgate.js';
 import { attachDrag } from './drag.js';
-import { speakParts, talkAudio } from './dc.js';
+import { speakParts, talkAudio, DEVNAME } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
 const STARTERS={iwant:1,isee:1,ihear:1,ifeel:1};
 const PAGES=[
@@ -150,7 +150,7 @@ class Component extends DCLogic {
       sheetAskDelete:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:true})}),
       sheetBack:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:false})}),
       sheetDelete:()=>{const s2=this.state.sheet;const nl=list.slice();nl.splice(s2.idx,1);setList(nl,{sheet:null});},
-      sheetDeleteNote:shItem&&page.items.some(it=>it[0]===shItem.id)?'This is one of the starting cards. Hiding it keeps it handy; if you delete it, “reset to factory” in settings brings it back.':'This removes the card, its symbol and its sound from this iPad. Hiding it instead keeps it for later.',
+      sheetDeleteNote:shItem&&page.items.some(it=>it[0]===shItem.id)?'This is one of the starting cards. Hiding it keeps it handy; if you delete it, “reset to factory” in settings brings it back.':'This removes the card, its symbol and its sound from this '+DEVNAME+'. Hiding it instead keeps it for later.',
       gridCols:isKeys?'repeat(9, minmax(0, 1fr))':med?'repeat(5, minmax(0, 1fr))':'repeat(4, minmax(0, 1fr))',gridRows:isKeys?'repeat(4, minmax(0, 1fr))':'none',gridAuto:isKeys?'auto':med?'134px':'208px',
       fadeTop:sc.top?1:0,fadeBot:sc.bot?1:0,
       gridRef:(el)=>{this._grid=el;},

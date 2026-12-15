@@ -202,5 +202,10 @@ export class DCLogic extends Component {
   render() { return this.constructor.tpl(this.renderVals(), this); }
 }
 
+// The device the app runs on, for wording ("this iPad", "this iPhone", "this device"). Same test as the rotate prompt.
+export const DEVNAME=(()=>{const u=navigator.userAgent||'';return /iPhone|iPod/.test(u)?'iPhone':(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))?'iPad':'device';})();
+// Where its settings live: "iPad Settings", "iPhone Settings", or "your device’s Settings".
+export const DEVSETTINGS=DEVNAME==='device'?'your device’s Settings':DEVNAME+' Settings';
+
 // The built-in voice engine's name for this device: iOS on iPad/iPhone, macOS on a Mac, otherwise just "System".
 export const OSV = (() => { try { const ua = navigator.userAgent || ''; if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'iOS'; if (/Macintosh/.test(ua)) return 'macOS'; } catch (e) {} return 'System'; })();
