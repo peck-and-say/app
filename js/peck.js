@@ -85,7 +85,7 @@ export default class Peck extends Component {
 <div style="font-size: 20px; font-weight: 700">Designed by Ross A. Reyman</div>
 <div style="font-size: 16px; color: var(--muted)">Version ${VERSION} · Released ${RELEASED}</div>
 <div style="width: 100%; height: 1.5px; background: var(--line)"></div>
-<div style="font-size: 12px; line-height: 1.55; color: var(--muted)">Symbols: OpenMoji, CC BY-SA 4.0<br/>Fonts: Baloo 2, Titan One, Jost, Nunito and Fredoka, SIL Open Font License<br/>Kokoro voices: Kokoro-82M, Apache 2.0<br/>Large language models (LLMs) were used to assist development.</div>
+<div style="font-size: 12px; line-height: 1.55; color: var(--muted)">Symbols: OpenMoji, CC BY-SA 4.0<br/>Fonts: Baloo 2, Titan One, Jost, Nunito and Fredoka, SIL Open Font License<br/>Kokoro voices: Kokoro-82M, Apache 2.0<br/>Wow sound: “Anime WOW - Sound Effect” by ejah_music,<span style="white-space: nowrap"> Pixabay (Pixabay Content License)</span><br/>Large language models (LLMs) were used to assist development.</div>
 </div></div>`;
   }
   render({ dark }, { say, held, about }) {

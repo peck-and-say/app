@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.3 (14-Dec-2026)
+- About screen credits: new line after the Kokoro line, matching Super Solver 0.3.0: Wow sound: “Anime WOW - Sound Effect” by ejah_music, Pixabay (Pixabay Content License). The clip itself is not in the repo (the license bars redistributing the file on its own).
+
 ## 0.3.2 (14-Dec-2026)
 - Device-aware wording, matching Super Solver 0.2.7. Every hard-coded "iPad" in grown-up text now names the device the app runs on. Detection (dc.js, same test as the rotate prompt): `DEVNAME` = "iPhone" (iPhone/iPod), "iPad" (iPad, or Macintosh with touch), otherwise "device". `DEVSETTINGS` = "iPhone Settings" / "iPad Settings" / "your device’s Settings". Rotate prompt unchanged. Every other word unchanged.
 - Shared lines (must match Super Solver word for word):
