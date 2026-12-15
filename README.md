@@ -31,6 +31,7 @@ Plain HTML, CSS and JavaScript with no build step. [Preact](https://preactjs.com
 ## Credits
 
 - Symbols: [OpenMoji](https://openmoji.org), the open-source emoji and icon project. License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Some symbols are custom drawings in the OpenMoji style.
-- Fonts: Nunito and Fredoka, [SIL Open Font License 1.1](https://openfontlicense.org). Futura is the iPad's built-in font.
+- Fonts: Baloo 2, Titan One, Jost, Nunito and Fredoka, [SIL Open Font License 1.1](https://openfontlicense.org). Futura is the iPad's built-in font.
+- Wow sound (`sounds/wow.mp3`, the default sound of the wow card): "Anime WOW - Sound Effect" by ejah_music, [Pixabay](https://pixabay.com), under the [Pixabay Content License](https://pixabay.com/service/license-summary/). It ships as part of the app; the license does not allow sharing the file on its own.
 - Preact and htm: MIT License (see `js/vendor/`).
 - [kokoro-js](https://github.com/hexgrad/kokoro) 1.2.1 (bundles Transformers.js): Apache License 2.0 (see `js/vendor/kokoro.LICENSE`). The Kokoro-82M voice model (Apache 2.0) downloads from Hugging Face when a grown-up turns it on. Ready-made Kokoro sounds (Heart voice) for the built-in cards ship in `kclips/`, made with the same model.
