@@ -1,6 +1,6 @@
 // Peck & Say service worker: keeps the whole app on the iPad so it works offline.
 // A new version installs in the background and waits until a grown-up taps "update ready" in settings.
-const VERSION = '4fda21d9d2-3';
+const VERSION = '0a80be8b62-4';
 const CACHE = 'peckandsay-' + VERSION;
 const RUNTIME = 'pk-runtime';
 const FILES = [
@@ -123,6 +123,7 @@ const FILES = [
  "kclips/heart/yellow.m4a",
  "kclips/heart/yes.m4a",
  "manifest.webmanifest",
+ "sounds/wow.mp3",
  "symbols/alldone.svg",
  "symbols/apple.svg",
  "symbols/ball.svg",

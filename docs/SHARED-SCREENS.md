@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.4 (15-Dec-2026)
+- Settings, “Wow” Card Sound row: with no file chosen, the note now reads "Plays the built-in Anime WOW · choose a file to replace it" (was "Uses the voice until you choose a file"). The Pixabay clip ships as sounds/wow.mp3 and is the default Wow card sound; Say It still speaks "wow" with the voice engine. Super Solver: copy only if it has a matching sound setting.
+
 ## 0.3.3 (14-Dec-2026)
 - About screen credits: new line after the Kokoro line, matching Super Solver 0.3.0: Wow sound: “Anime WOW - Sound Effect” by ejah_music, Pixabay (Pixabay Content License). The clip itself is not in the repo (the license bars redistributing the file on its own).
 

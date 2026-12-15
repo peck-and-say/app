@@ -63,7 +63,7 @@ class Component extends DCLogic {
       bkReady:!!(st.bk&&st.bk.phase==='ready'),bkSaved:!!(st.bk&&st.bk.phase==='saved'),bkAsk:!!(st.bk&&st.bk.phase==='ask'),bkErr:!!(st.bk&&st.bk.phase==='err'),
       bkNote:(st.bk&&st.bk.note)||'',bkMsg:(st.bk&&st.bk.msg)||'',
       backupNote:store.get('lastBackup')?('Last backup: '+dayLabel(store.get('lastBackup'))):'No backup yet',
-      wowStatus:(st.wowName||this.props.wowName)?('Plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'Uses the voice until you choose a file',
+      wowStatus:(st.wowName||this.props.wowName)?('Plays '+(st.wowName||this.props.wowName)+' · test it on the feelings tab'):'Plays the built-in Anime WOW · choose a file to replace it',
       onWowFile:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);this.setState({wowName:f.name});if(this.props.onSet){this.props.onSet('wowAudio',url);this.props.onSet('wowName',f.name);}play(url).catch(x=>{if(x&&x.name==='NotSupportedError')window.alert('That file could not be played on this '+DEVNAME+'. MP3, M4A and WAV files work.');});},
       nav:nav,
       segEngine:this.seg('engine',[['system',OSV+' Voices'],['kokoro','Kokoro']],'system'),

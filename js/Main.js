@@ -17,6 +17,9 @@ const PAGES=[
  {id:'places',label:'Places',icon:'home',items:[['home','home'],['outside','outside'],['park','park'],['car','car'],['shower','shower'],['toilet','toilet'],['diaper','diaper'],['bed','bed'],['school','school']]},
  {id:'house',label:'My Things',icon:'mochi',items:[['mochi','mochi'],['stickers','stickers'],['stuffies','stuffies'],['waffles','waffles'],['toycars','toy cars'],['minipets','mini pets'],['blocks','blocks'],['lego','lego'],['figures','figures']]}
 ];
+// Built-in Wow card sound (Ross, 15-Dec-2026): Pixabay "Anime WOW - Sound Effect" by ejah_music, credited in About.
+// A file chosen in Settings replaces it; Say It still speaks "wow" with the voice engine.
+const WOW_DEFAULT='sounds/wow.mp3';
 const CLS={iwant:'pron',isee:'pron',ihear:'pron',ifeel:'pron',more:'desc',big:'desc',little:'desc',help:'imp',stop:'imp',go:'verb',eat:'verb',drink:'verb',play:'verb',open:'verb',like:'verb',alldone:'soc',yes:'soc',no:'soc',wow:'soc'};
 PAGES[3].items.forEach(it=>{CLS[it[0]]='desc';});PAGES[4].items.forEach(it=>{CLS[it[0]]='desc';});
 const KEYS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch=>({ch:ch,shown:ch+ch.toLowerCase(),kind:'key'})).concat('0123456789'.split('').map(n=>({ch:n,shown:n,kind:'desc'})));
@@ -66,7 +69,7 @@ class Component extends DCLogic {
   }
   cur(){return (this.state&&this.state.strip)||[];}
   componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
-  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&this.state&&this.state.wowUrl);if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);talkAudio(this._au);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else if(id.indexOf('key:')===0){speak(this.spoken(id,label),{});}else{this.say(sn['say:'+id]||this.spoken(id,label));}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
+  add(id,label){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&((this.state&&this.state.wowUrl)||WOW_DEFAULT));if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);talkAudio(this._au);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else if(id.indexOf('key:')===0){speak(this.spoken(id,label),{});}else{this.say(sn['say:'+id]||this.spoken(id,label));}const cur=this.cur();if(cur.length<this.stripN())this.setState({strip:cur.concat([{id:id,label:label}])});}
   renderVals() {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
@@ -144,7 +147,7 @@ class Component extends DCLogic {
       sheetEarlier:()=>{const s2=this.state.sheet;if(s2.idx===0)return;const nl=list.slice();const tmp=nl[s2.idx-1];nl[s2.idx-1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx-1})});},
       sheetLater:()=>{const s2=this.state.sheet;if(s2.idx>=list.length-1)return;const nl=list.slice();const tmp=nl[s2.idx+1];nl[s2.idx+1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx+1})});},
       sheetClose:()=>this.setState({sheet:null}),
-      sheetChange:()=>{const s2=this.state.sheet;const it=list[s2.idx];if(!it)return;const sn=st.snd||{};const sid=it.id.split('~')[0];this.setState({sheet:null,addOpen:true,editCard:{page:page.id,idx:s2.idx,id:it.id,sym:sid,label:(s2.label||'').trim()||it.label,cat:page.id,type:xc[it.id]||cls(sid),say:sn['say:'+it.id]||'',url:(it.id==='wow'?st.wowUrl:sn[it.id])||null,sndKind:(sn['nm:'+it.id]||'').split('|')[0]||(it.id==='wow'?'file':''),sndName:(sn['nm:'+it.id]||'').split('|').slice(1).join('|')||(it.id==='wow'?(st.wowName||''):'')}});},
+      sheetChange:()=>{const s2=this.state.sheet;const it=list[s2.idx];if(!it)return;const sn=st.snd||{};const sid=it.id.split('~')[0];this.setState({sheet:null,addOpen:true,editCard:{page:page.id,idx:s2.idx,id:it.id,sym:sid,label:(s2.label||'').trim()||it.label,cat:page.id,type:xc[it.id]||cls(sid),say:sn['say:'+it.id]||'',url:(it.id==='wow'?(st.wowUrl||WOW_DEFAULT):sn[it.id])||null,sndKind:(sn['nm:'+it.id]||'').split('|')[0]||(it.id==='wow'?'file':''),sndName:(sn['nm:'+it.id]||'').split('|').slice(1).join('|')||(it.id==='wow'?(st.wowName||'Anime WOW'):'')}});},
       editCard:st.editCard||null,redInk:themeId==='dark'?'#F4A79E':'#B23A33',
       sheetSave:()=>{const s2=this.state.sheet;const nl=list.slice();nl[s2.idx]=Object.assign({},nl[s2.idx],{label:(s2.label||'').trim()||nl[s2.idx].label,hidden:!!s2.hidden});setList(nl,{sheet:null});},
       sheetAskDelete:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:true})}),
