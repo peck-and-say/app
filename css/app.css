@@ -9,11 +9,11 @@
 @font-face{font-family:'Fredoka';font-weight:700 900;font-display:swap;src:url(../fonts/fredoka-latin-700-normal.woff2) format('woff2')}
 
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-html{background:#EDEAE5}
-body{background:#EDEAE5}
+html{background:var(--page-light)}
+body{background:var(--page-light)}
 /* a page-color layer taller than the screen, so no strip of another color shows at the edges */
-#bg{position:absolute;left:-50px;right:-50px;top:-100px;height:calc(100lvh + 300px);z-index:-1;background:#EDEAE5;pointer-events:none}
-html[data-theme=dark] #bg{background:#1F2A42}
+#bg{position:absolute;left:-50px;right:-50px;top:-100px;height:calc(100lvh + 300px);z-index:-1;background:var(--page-light);pointer-events:none}
+html[data-theme=dark] #bg{background:var(--page-dark)}
 #veil{display:none}
 /* Theme change: every color crossfades together, page background included, so no strip or edge changes on its own */
 html.pk-tfade,html.pk-tfade body,html.pk-tfade *,html.pk-tfade *::before,html.pk-tfade *::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease,box-shadow .3s ease,outline-color .3s ease !important}

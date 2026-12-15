@@ -75,7 +75,7 @@ class Component extends DCLogic {
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
     const t=THEMES[themeId]||THEMES.light;
     try{const ov0=st.ov||{},sn0=st.snd||{},pd={};PAGES.forEach(p=>(ov0[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{const sy=(sn0['say:'+it.id]||'').trim();if(sy&&it.label&&sy.toLowerCase()!==it.label.trim().toLowerCase())pd[it.label.trim().toLowerCase()]=sy;}));const pj=JSON.stringify(pd);if(pj!==this._pj){this._pj=pj;store.set('pron',pd);}}catch(e){}
-    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;de.style.background=themeId==='dark'?'#1F2A42':'#EDEAE5';document.body.style.background=de.style.background;const m=document.querySelector('meta[name=theme-color]');const mc=themeId==='dark'?'#1F2A42':'#EDEAE5';if(m)setTimeout(()=>m.setAttribute('content',mc),150);}}catch(e){}
+    try{const de=document.documentElement;if(de.dataset.theme!==themeId){de.dataset.theme=themeId;const mc=getComputedStyle(de).getPropertyValue(themeId==='dark'?'--page-dark':'--page-light').trim()||(themeId==='dark'?'#1F2A42':'#EDEAE5');de.style.background=mc;document.body.style.background=mc;const m=document.querySelector('meta[name=theme-color]');if(m)setTimeout(()=>m.setAttribute('content',mc),150);}}catch(e){}
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
     const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;

@@ -10,12 +10,21 @@ probe.style.cssText = 'position:fixed;top:0;left:0;height:env(safe-area-inset-to
 document.body.appendChild(probe);
 function fit() {
   const top = probe.getBoundingClientRect().height || 0;
-  const H = window.innerHeight - top;
-  const s = Math.min(window.innerWidth / 1133, H / 744);
+  const W = window.innerWidth;
+  // Smallest height the browser reports: innerHeight alone can be too tall (bottom cut off on iPhone 16 Pro Max).
+  let vh = window.innerHeight;
+  const vv = window.visualViewport;
+  if (vv && vv.height) vh = Math.min(vh, vv.height);
+  if (W > vh && screen.width && screen.height) vh = Math.min(vh, Math.min(screen.width, screen.height));
+  const H = vh - top;
+  const s = Math.min(W / 1133, H / 744);
   stage.style.top = (top + H / 2) + 'px';
   stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
 }
 window.addEventListener('resize', fit);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+// iOS can report the old size when orientationchange fires: fit again once it settles.
+window.addEventListener('orientationchange', () => { fit(); setTimeout(fit, 300); });
 fit();
 
 render(h(Main, {}), stage);

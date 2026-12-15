@@ -1,4 +1,4 @@
-/* Graykit Layered Theme 0.1.0 (copied from github.com/peck-and-say/graykit; Nunito/Fredoka faces live in css/app.css). v1: generated from tokens.json by tools/build-css.py. Do not edit by hand. */
+/* Graykit Layered Theme 0.1.7 (copied from github.com/peck-and-say/graykit; Nunito/Fredoka faces live in css/app.css). v1: generated from tokens.json by tools/build-css.py. Do not edit by hand. */
 @font-face{font-family:'Jost';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/jost-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Jost';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/jost-latin-700-normal.woff2) format('woff2')}
@@ -10,6 +10,7 @@
   --card: #FFFFFF;
   --soft: #EEEBE6;
   --tab: #E3DED6;
+  --icon-bg: #E3DED6;
   --line: #D9D4CC;
   --ink: #2D2A27;
   --muted: #615C56;
@@ -38,6 +39,7 @@
   --card: #34425F;
   --soft: #3A4867;
   --tab: #25314A;
+  --icon-bg: #3A4867;
   --line: #4A5A7A;
   --ink: #EEF1F6;
   --muted: #B4BDD0;
@@ -59,6 +61,8 @@
   --elev-2: none;
 }
 :root {
+  --page-light: #EDEAE5;
+  --page-dark: #1F2A42;
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -83,7 +87,9 @@
   --font-round: Nunito, system-ui, sans-serif;
   --font-friendly: Fredoka, Nunito, system-ui, sans-serif;
 }
+.gk-type-page-title{font-family:var(--font-geo);font-size:32px;line-height:38px;font-weight:700}
 .gk-type-display{font-family:var(--font-geo);font-size:26px;line-height:32px;font-weight:700}
+.gk-type-dialog-title{font-family:var(--font-geo);font-size:28px;line-height:34px;font-weight:700}
 .gk-type-title{font-family:var(--font-geo);font-size:23px;line-height:28px;font-weight:700}
 .gk-type-row{font-family:var(--font-geo);font-size:18px;line-height:24px;font-weight:600}
 .gk-type-body{font-family:var(--font-geo);font-size:16px;line-height:22px;font-weight:500}
@@ -91,3 +97,4 @@
 .gk-type-small{font-family:var(--font-geo);font-size:14px;line-height:19px;font-weight:500}
 .gk-type-caption{font-family:var(--font-geo);font-size:13px;line-height:18px;font-weight:600}
 .gk-type-card-label{font-family:var(--font-geo);font-size:22px;line-height:26px;font-weight:600}
+
