@@ -250,7 +250,7 @@ ${(v.editing)?html`
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 22px; font-weight: 700">Editing Cards</span>
-<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but he won't see them.</span>
+<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but don't show on the board.</span>
 </div>
 <div role="radiogroup" aria-label="Card size" style="display: flex; flex: none; gap: 6px; padding: 5px; border-radius: 30px; background: ${v.t.track}">${[['big','8 Big'],['medium','15 Medium']].map((o)=>{const on=(store.get('settings',{}).size||'big')===o[0];return html`<button role="radio" aria-checked="${on?'true':'false'}" onClick=${()=>{store.set('settings',Object.assign({},store.get('settings',{}),{size:o[0]}));self.forceUpdate();}} style="height: 48px; padding: 0 18px; border-radius: var(--radius-lg); background: ${on?'var(--ink)':'transparent'}; color: ${on?'var(--inv)':'var(--ink)'}; font-size: 17px; font-weight: 700; white-space: nowrap">${o[1]}</button>`;})}</div>
 <button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">Done</button>
@@ -316,7 +316,7 @@ ${(v.sheetMain)?html`
 </div>
 </div>
 <button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
-<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Hide from the Board</span><span style="font-size: 14px; color: var(--muted2)">For cards he isn't ready for yet. Nothing is deleted.</span></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Hide from the Board</span><span style="font-size: 14px; color: var(--muted2)">For cards they aren't ready for yet. Nothing is deleted.</span></span>
 <span style="width: 56px; height: 32px; flex: none; border-radius: var(--radius-sm); background: ${v.sheetTrack}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${v.sheetSide}"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--card); box-shadow: 0 1px 3px var(--s20)"></span></span>
 </button>
 <div style="display: flex; align-items: center; gap: 12px">

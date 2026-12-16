@@ -3,6 +3,13 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.5 (16-Dec-2026)
+Gender-neutral grown-up wording, matching Super Solver 0.3.7. Every he/him/his/she/her that meant the child is gone (searched all screens, settings, prompts and About):
+- Settings › Grown-Up Lock, Guided Access row title: "Keep Them in the App" (was "Keep Him in the App"). Word for word as Super Solver.
+- Edit Cards (board in edit mode), help line under the title: "Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but don't show on the board." (was "...but he won't see them."). Peck & Say only.
+- Add/Edit Card, "Hide from the Board" row note: "For cards they aren't ready for yet. Nothing is deleted." (was "For cards he isn't ready for yet."). Peck & Say only.
+- No other child pronouns found: PIN pad, rotate prompt, Voice, Backup, Appearance, footer, Check for Updates and About had none.
+
 ## 0.3.4 (15-Dec-2026)
 - Settings, “Wow” Card Sound row: with no file chosen, the note now reads "Plays the built-in Anime WOW · choose a file to replace it" (was "Uses the voice until you choose a file"). The Pixabay clip ships as sounds/wow.mp3 and is the default Wow card sound; Say It still speaks "wow" with the voice engine. Super Solver: copy only if it has a matching sound setting.
 

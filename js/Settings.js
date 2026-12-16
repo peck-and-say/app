@@ -295,7 +295,7 @@ ${(v.segHold||[]).map((o)=>html`
 </div>
 <button onClick="${v.changePin}" style="height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; font-size: 17px; font-weight: 600; text-align: left"><span>Change PIN</span><span style="font-size: 14px; font-weight: 500; color: var(--muted2)">${v.pinNote}</span></button>
 <div style="padding: 16px 18px; border-radius: var(--radius-md); background: var(--soft); display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 16px; font-weight: 600">Keep Him in the App</span>
+<span style="font-size: 16px; font-weight: 600">Keep Them in the App</span>
 <span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Turn on Guided Access in ${DEVSETTINGS} › Accessibility › Guided Access, then triple-click the ${DEVNAME==='iPhone'?'side':'top'} button while the board is open.</span>
 </div>
 `:null}
