@@ -76,6 +76,8 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   if (talk.phase !== 'idle') { e.preventDefault(); e.stopPropagation(); return; }
   tapEl = b;
+  // A tap that makes no sound (e.g. the starter after a hold) must not leave its spinner waiting for the next sound.
+  setTimeout(() => { if (tapEl === b && talk.phase === 'idle') tapEl = null; }, 400);
 }, true);
 onTalk((s) => {
   // iOS reports a voice as started before its sound comes out, so the spinner stays until the sound has finished.

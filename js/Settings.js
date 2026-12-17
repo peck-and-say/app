@@ -43,7 +43,7 @@ class Component extends DCLogic {
       build:BUILD,noUpdate:!window.PK_UPDATE,checkLabel:st.chk==='busy'?'Checking…':st.chk==='none'?'Up to Date · Check Again':'Check for Updates',
       checkUpdate:()=>{this.setState({chk:'busy'});const c=window.PK_CHECK?window.PK_CHECK():Promise.resolve();Promise.resolve(c).catch(()=>{}).then(()=>setTimeout(()=>{if(!window.PK_UPDATE)this.setState({chk:'none'});},3500));},
       redInk:this.props.themeDark?'#F4A79E':'#8E2A22',redSoft:this.props.themeDark?'#5A3440':'#F7D0CB',greenInk:this.props.themeDark?'#8FD3A3':'#2F6E44',
-      resets:[['board','Reset Board','Brings back the starting cards. Removes the cards, recordings and sounds you added. Settings and PIN stay.'],['settings','Reset Settings','Voice, speed, look, lock timing and other settings go back to their defaults. Cards and PIN stay.'],['all','Reset All','Everything back to day one: cards, sounds, settings, and the PIN (1234). Kokoro has to be turned on again.']].map(x=>{const r=st.reset||'';return {title:x[1],note:x[2],idle:r!==x[0]+'-ask'&&r!==x[0]+'-done',asking:r===x[0]+'-ask',done:r===x[0]+'-done',ask:()=>this.setState({reset:x[0]+'-ask'}),go:()=>{if(x[0]==='board'){this.setState({reset:'board-done'});if(this.props.onSet)this.props.onSet('factory',true);}else if(x[0]==='settings'){const ns={reset:'settings-done',theme:null,pal:null,font:null,adv:null};['voice','rate','pitch','engine','kvoice','hold','strip','starter','size','sample'].forEach(k=>{ns[k]=undefined;});store.remove('settings');this.setState(ns);const os=this.props.onSet;if(os){os('theme','light');os('pal','tier');os('font','geo');os('adv',false);os('strip');os('hold');}}else{store.keys().forEach(k=>store.remove(k));audio.clear().catch(()=>{}).then(()=>location.reload());}}};}),
+      resets:[['board','Reset Board','Brings back the starting cards. Removes the cards, recordings and sounds you added. Settings and PIN stay.'],['settings','Reset Settings','Voice, speed, look, lock timing and other settings go back to their defaults. Cards and PIN stay.'],['all','Reset All','Everything back to day one: cards, sounds, settings, and the PIN (1234). Kokoro has to be turned on again.']].map(x=>{const r=st.reset||'';return {title:x[1],note:x[2],idle:r!==x[0]+'-ask'&&r!==x[0]+'-done',asking:r===x[0]+'-ask',done:r===x[0]+'-done',ask:()=>this.setState({reset:x[0]+'-ask'}),go:()=>{if(x[0]==='board'){this.setState({reset:'board-done'});if(this.props.onSet)this.props.onSet('factory',true);}else if(x[0]==='settings'){const ns={reset:'settings-done',theme:null,pal:null,font:null,adv:null};['voice','rate','pitch','engine','kvoice','hold','strip','addMode','starter','size','sample'].forEach(k=>{ns[k]=undefined;});store.remove('settings');this.setState(ns);const os=this.props.onSet;if(os){os('theme','light');os('pal','tier');os('font','geo');os('adv',false);os('strip');os('addMode');os('hold');}}else{store.keys().forEach(k=>store.remove(k));audio.clear().catch(()=>{}).then(()=>location.reload());}}};}),
       updateReady:!!window.PK_UPDATE,applyUpdate:()=>{try{sessionStorage.setItem('pk-after-update',String(Date.now()));}catch(e){}if(window.PK_UPDATE)window.PK_UPDATE();},
       pinNote:store.get('pin')?'Set':'1234 until you change it',
       changePin:()=>this.setState({pinStep:'new',pinA:'',pinIn:'',pinErr:false}),pinCancel:()=>this.setState({pinStep:null,pinIn:''}),pinOn:!!st.pinStep,
@@ -93,9 +93,9 @@ class Component extends DCLogic {
       fontSample:{geo:"Futura, 'Futura PT', 'Jost', sans-serif",round:"'Nunito', system-ui, sans-serif",friendly:"'Fredoka', 'Nunito', system-ui, sans-serif"}[fid],sampleW:fid==='round'?800:600,
       fontNote:{geo:'Geometric uses Futura, with the simple “a” and “g” children learn to write.',round:'Rounded uses Nunito in extra bold: soft ends, sturdy strokes, easy to read from a distance.',friendly:'Friendly uses Fredoka: round and bouncy, like a picture book.'}[fid],
       segSize:this.seg('size',[['big','8 Big Cards'],['medium','15 Medium Cards']],'big'),
-      segStrip:this.seg('strip',[['3','3 Cards'],['4','4 Cards'],['5','5 Cards']],'3'),
+      segStrip:this.seg('strip',[['3','3 Cards'],['4','4 Cards'],['5','5 Cards']],'3'),segAdd:this.seg('addMode',[['tap','Tap or Drag'],['drag','Drag Only']],'tap'),
       segHold:this.seg('hold',[['1','1 Second'],['2','2 Seconds'],['3','3 Seconds']],'2'),
-      switches:[sw('adv','Letters and Numbers Tab','Adds the ABC 123 keyboard for spelling and counting. Letters and numbers always use the '+OSV+' voice.',false),sw('starter','Reset Starter on Each Tab','Opens with “I want”, and “I feel” on feelings.',true)]
+      switches:[sw('adv','Letters and Numbers Tab','Adds the ABC 123 keyboard for spelling and counting. Letters and numbers always use the '+OSV+' voice.',false),sw('starter','Reset Starter on Each Tab','Opens with “I want”, and “I feel” on feelings. A removed starter stays off.',true)]
     };
   }
 }
@@ -270,6 +270,14 @@ ${(v.segStrip||[]).map((o)=>html`
 `)}
 </div>
 </div>
+<div style="position: relative; z-index: 3; display: flex; flex-direction: column; gap: 8px">
+<span style="position: relative; display: flex; align-items: center; gap: 6px"><span onClick=${()=>self.setState({ainfo:false})} style="font-size: 14px; font-weight: 600; color: var(--muted)">Adding Cards to the Strip</span><button onClick=${()=>self.setState({ainfo:!(self.state||{}).ainfo})} aria-label="About adding cards" aria-expanded="${!!(self.state||{}).ainfo}" style="width: 26px; height: 26px; flex: none; border-radius: 13px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button><span onClick=${()=>self.setState({ainfo:false})} aria-hidden="${(self.state||{}).ainfo?'false':'true'}" style="position: absolute; left: 0; top: 30px; z-index: 5; opacity: ${(self.state||{}).ainfo?1:0}; visibility: ${(self.state||{}).ainfo?'visible':'hidden'}; transform: translateY(${(self.state||{}).ainfo?'0':'6px'}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; font-weight: 500; line-height: 1.45">Drag Only locks the strip against stray taps. A tap still says the card out loud, but only a card that is held and dragged onto the strip gets added. Letters and numbers still add with a tap.</span></span>
+<div style="display: flex; gap: 8px">
+${(v.segAdd||[]).map((o)=>html`
+<button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
+`)}
+</div>
+</div>
 ${(v.switches||[]).map((sw)=>html`
 <button onClick="${sw.toggle}" role="switch" aria-checked="${sw.checked}" style="min-height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px; text-align: left">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">${sw.label}</span><span style="font-size: 14px; color: var(--muted2)">${sw.hint}</span></span>
@@ -334,5 +342,5 @@ ${(v.pinOn)?html`<div class="pk-fade" style="position: absolute; inset: 0; z-ind
 <button onClick="${v.pinCancel}" style="margin-top: 6px; height: 44px; padding: 0 22px; border-radius: 22px; background: var(--card); font-size: 16px; font-weight: 600">Cancel</button>
 </div>`:null}
 </div>`;
-Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "krate", "kpitch", "hold", "strip", "starter", "size", "sample", "sec", "stdVoices"];
+Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "krate", "kpitch", "hold", "strip", "addMode", "starter", "size", "sample", "sec", "stdVoices"];
 export default Component;

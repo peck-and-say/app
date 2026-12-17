@@ -71,3 +71,6 @@ html[data-theme=dark] .pk-wait::after{box-shadow:0 0 0 2px #fff}
 button[aria-label="Say the sentence"].pk-wait::after{top:50%;left:24px;right:auto;width:28px;height:28px;margin-top:-14px;box-shadow:0 0 0 2px #fff}
 @keyframes pk-spin{to{transform:rotate(360deg)}}
 @keyframes pk-in{from{opacity:0}to{opacity:1}}
+
+/* 0.3.7: press-and-hold ring on the strip starter (1 s, steady) */
+.pk-hold path{stroke-dasharray:100;stroke-dashoffset:100;animation:pk-holdr 1s linear forwards}@keyframes pk-holdr{to{stroke-dashoffset:0}}

@@ -3,6 +3,11 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.7 (17-Dec-2026)
+- Settings › Board, new row under Sentence Strip Length: "Adding Cards to the Strip", segmented Tap or Drag (default) | Drag Only, with an (i) pop-over: "Drag Only locks the strip against stray taps. A tap still says the card out loud, but only a card that is held and dragged onto the strip gets added. Letters and numbers still add with a tap." Saved as settings.addMode ('tap' | 'drag'); Reset Settings clears it. Peck & Say only (Super Solver has no sentence strip).
+- Settings › Board, Reset Starter on Each Tab hint: "Opens with “I want”, and “I feel” on feelings. A removed starter stays off."
+- Board (Peck & Say only, not shared): press and hold the strip starter for 1 s (ring fills, steady) to remove it; gold dashed slot remains; tab changes keep it empty; tapping a starter in the core panel brings it back. Core words can be dragged onto the strip.
+
 ## 0.3.5 (16-Dec-2026)
 Gender-neutral grown-up wording, matching Super Solver 0.3.7. Every he/him/his/she/her that meant the child is gone (searched all screens, settings, prompts and About):
 - Settings › Grown-Up Lock, Guided Access row title: "Keep Them in the App" (was "Keep Him in the App"). Word for word as Super Solver.
