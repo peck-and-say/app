@@ -1,7 +1,8 @@
 // Press and hold a picture card, then drag it.
 // On the board: drop it on the sentence strip to add it (same as a tap).
 // In edit mode: drop it on another card to move it to that spot.
-// On the strip: hold a strip card, then drop it on another slot to move it there; the cards between shift over.
+// On the strip: hold a strip card, then drop it on another slot to move it there. While it is held, the other
+// strip cards slide calmly into the places they will take, so the new order shows before the drop.
 // A quick swipe still scrolls the cards; only a held finger picks a card up.
 const HOLD = 280, SLOP = 10;
 
@@ -15,6 +16,7 @@ export function attachDrag(root, comp) {
     if (st.over) st.over.style.outline = st.over._pkO || '';
     if (st.ghost) st.ghost.remove();
     if (st.el) st.el.style.opacity = st.op || '';
+    if (st.strip) st.strip.items.forEach((it) => { it.style.transition = 'none'; it.style.transform = ''; });
     st = null;
   };
 
@@ -33,7 +35,7 @@ export function attachDrag(root, comp) {
     const r = st.el.getBoundingClientRect();
     const sc = R.width / root.offsetWidth || 1;
     const g = st.el.cloneNode(true);
-    g.removeAttribute('data-di');
+    g.removeAttribute('data-di'); g.removeAttribute('data-si');
     g.setAttribute('aria-hidden', 'true');
     st.gx = (r.left - R.left) / sc; st.gy = (r.top - R.top) / sc; st.sc = sc;
     Object.assign(g.style, {
@@ -43,21 +45,45 @@ export function attachDrag(root, comp) {
     });
     root.appendChild(g);
     st.ghost = g; st.active = true; st.op = st.el.style.opacity; st.el.style.opacity = '0.35';
+    if (st.el.dataset.si != null) {
+      const items = [...root.querySelectorAll('[data-si]')].sort((p, q) => p.dataset.si - q.dataset.si);
+      const slots = [...root.querySelectorAll('[data-si],[data-st]')].map((n) => ({ i: +(n.dataset.si != null ? n.dataset.si : n.dataset.st), r: n.getBoundingClientRect() })).sort((p, q) => p.i - q.i);
+      const centers = slots.map((o) => o.r.left + o.r.width / 2);
+      const strip = st.el.closest('[data-drop="strip"]').getBoundingClientRect();
+      const pitch = centers.length > 1 ? (centers[1] - centers[0]) / sc : 0;
+      items.forEach((it) => { it.style.transition = 'transform .22s ease'; });
+      st.strip = { items, centers, strip, pitch, a: +st.el.dataset.si, b: +st.el.dataset.si };
+    }
     move({ clientX: st.x, clientY: st.y });
   }
 
   function target(x, y) {
     const el = document.elementFromPoint(x, y);
     if (!el) return null;
-    if (st.el.dataset.si != null) {
-      const c = el.closest('[data-si],[data-st]');
-      return c && c !== st.el ? c : null;
-    }
     if (st.el.dataset.edit === '1') {
       const c = el.closest('[data-di]');
       return c && c !== st.el && c.dataset.edit === '1' && c.dataset.di !== '' ? c : null;
     }
     return el.closest('[data-drop="strip"]');
+  }
+
+  // Strip reorder: pick the nearest slot (by where the slots were at pickup, so shifting cards never
+  // change the answer), then slide each card to the spot it will take.
+  function preview(x, y) {
+    const S = st.strip, n = S.items.length, R = S.strip;
+    let b = S.a;
+    if (y > R.top - 60 && y < R.bottom + 60 && x > R.left && x < R.right) {
+      let best = Infinity;
+      S.centers.forEach((c, i) => { const d = Math.abs(x - c); if (d < best) { best = d; b = i; } });
+      b = Math.min(b, n - 1);
+    }
+    if (b === S.b) return;
+    S.b = b;
+    const a = S.a;
+    S.items.forEach((it, i) => {
+      const k = i === a ? b - a : (a < b && i > a && i <= b) ? -1 : (a > b && i >= b && i < a) ? 1 : 0;
+      it.style.transform = k ? 'translateX(' + k * S.pitch + 'px)' : '';
+    });
   }
 
   function move(e) {
@@ -67,6 +93,7 @@ export function attachDrag(root, comp) {
     if (!st.active) { if (Math.hypot(dx, dy) > SLOP) clear(); return; }
     st.ghost.style.left = st.gx + dx / st.sc + 'px';
     st.ghost.style.top = st.gy + dy / st.sc + 'px';
+    if (st.strip) { preview(e.clientX, e.clientY); return; }
     const t = target(e.clientX, e.clientY);
     if (t !== st.over) {
       if (st.over) st.over.style.outline = st.over._pkO || '';
@@ -78,12 +105,12 @@ export function attachDrag(root, comp) {
   function up() {
     if (!st) return;
     if (!st.active) { clear(); return; }
-    const el = st.el, t = st.over;
+    const el = st.el, t = st.over, S = st.strip;
     clear();
     blockClick = Date.now();
+    if (S) { if (S.b !== S.a) comp.stripMove(S.a, S.b); return; }
     if (!t) return;
-    if (el.dataset.si != null) comp.stripMove(parseInt(el.dataset.si, 10), parseInt(t.dataset.si != null ? t.dataset.si : t.dataset.st, 10));
-    else if (el.dataset.edit === '1') comp.dragMove(parseInt(el.dataset.di, 10), parseInt(t.dataset.di, 10));
+    if (el.dataset.edit === '1') comp.dragMove(parseInt(el.dataset.di, 10), parseInt(t.dataset.di, 10));
     else comp.add(el.dataset.did, el.dataset.dl);
   }
 

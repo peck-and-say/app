@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.9 (not released yet)
+- Board (Peck & Say only): while a strip card is held, the other strip cards slide (0.22 s ease) into the places they will take, and the faded card waits at its new spot, so the new order shows before the drop. Dragging off the strip puts everything back.
+
 ## 0.3.8 (20-Dec-2026)
 - Settings › Board, Adding Cards to the Strip (i) pop-over: dropped the last sentence. It now reads: "Drag Only locks the strip against stray taps. A tap still says the card out loud, but only a card that is held and dragged onto the strip gets added." In Drag Only, letters and numbers have to be dragged too.
 - Board (Peck & Say only): hold a strip card to pick it up, then drop it on another slot. It moves there and the cards in between shift over. A quick tap still removes it.
