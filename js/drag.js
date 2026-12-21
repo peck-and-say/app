@@ -1,5 +1,5 @@
 // Press and hold a picture card, then drag it.
-// On the board: drop it on the sentence strip to add it (same as a tap).
+// On the board: drop it on the sentence strip to add it at that spot; the strip cards after it slide over to make room.
 // In edit mode: drop it on another card to move it to that spot.
 // On the strip: hold a strip card, then drop it on another slot to move it there. While it is held, the other
 // strip cards slide calmly into the places they will take, so the new order shows before the drop.
@@ -16,7 +16,7 @@ export function attachDrag(root, comp) {
     if (st.over) st.over.style.outline = st.over._pkO || '';
     if (st.ghost) st.ghost.remove();
     if (st.el) st.el.style.opacity = st.op || '';
-    if (st.strip) st.strip.items.forEach((it) => { it.style.transition = 'none'; it.style.transform = ''; });
+    [st.strip, st.ins].forEach((S) => { if (S) S.items.forEach((it) => { it.style.transition = 'none'; it.style.transform = ''; }); });
     st = null;
   };
 
@@ -45,14 +45,17 @@ export function attachDrag(root, comp) {
     });
     root.appendChild(g);
     st.ghost = g; st.active = true; st.op = st.el.style.opacity; st.el.style.opacity = '0.35';
-    if (st.el.dataset.si != null) {
+    const stripEl = st.el.dataset.edit === '1' ? null : root.querySelector('[data-drop="strip"]');
+    if (stripEl) {
       const items = [...root.querySelectorAll('[data-si]')].sort((p, q) => p.dataset.si - q.dataset.si);
       const slots = [...root.querySelectorAll('[data-si],[data-st]')].map((n) => ({ i: +(n.dataset.si != null ? n.dataset.si : n.dataset.st), r: n.getBoundingClientRect() })).sort((p, q) => p.i - q.i);
       const centers = slots.map((o) => o.r.left + o.r.width / 2);
-      const strip = st.el.closest('[data-drop="strip"]').getBoundingClientRect();
       const pitch = centers.length > 1 ? (centers[1] - centers[0]) / sc : 0;
       items.forEach((it) => { it.style.transition = 'transform .22s ease'; });
-      st.strip = { items, centers, strip, pitch, a: +st.el.dataset.si, b: +st.el.dataset.si };
+      const S = { items, centers, strip: stripEl.getBoundingClientRect(), pitch };
+      // Reorder a strip card (a = where it was), or insert a new card (a = -1; only while the strip has room).
+      if (st.el.dataset.si != null) { S.a = S.b = +st.el.dataset.si; st.strip = S; }
+      else if (items.length < centers.length) { S.a = -1; S.b = -1; st.ins = S; }
     }
     move({ clientX: st.x, clientY: st.y });
   }
@@ -69,19 +72,19 @@ export function attachDrag(root, comp) {
 
   // Strip reorder: pick the nearest slot (by where the slots were at pickup, so shifting cards never
   // change the answer), then slide each card to the spot it will take.
-  function preview(x, y) {
-    const S = st.strip, n = S.items.length, R = S.strip;
-    let b = S.a;
+  function preview(S, x, y) {
+    const n = S.items.length, R = S.strip, a = S.a;
+    let b = a;
     if (y > R.top - 60 && y < R.bottom + 60 && x > R.left && x < R.right) {
       let best = Infinity;
       S.centers.forEach((c, i) => { const d = Math.abs(x - c); if (d < best) { best = d; b = i; } });
-      b = Math.min(b, n - 1);
+      b = Math.min(b, a < 0 ? n : n - 1);
     }
     if (b === S.b) return;
     S.b = b;
-    const a = S.a;
     S.items.forEach((it, i) => {
-      const k = i === a ? b - a : (a < b && i > a && i <= b) ? -1 : (a > b && i >= b && i < a) ? 1 : 0;
+      const k = a < 0 ? (b >= 0 && i >= b ? 1 : 0)
+        : i === a ? b - a : (a < b && i > a && i <= b) ? -1 : (a > b && i >= b && i < a) ? 1 : 0;
       it.style.transform = k ? 'translateX(' + k * S.pitch + 'px)' : '';
     });
   }
@@ -93,7 +96,8 @@ export function attachDrag(root, comp) {
     if (!st.active) { if (Math.hypot(dx, dy) > SLOP) clear(); return; }
     st.ghost.style.left = st.gx + dx / st.sc + 'px';
     st.ghost.style.top = st.gy + dy / st.sc + 'px';
-    if (st.strip) { preview(e.clientX, e.clientY); return; }
+    if (st.strip) { preview(st.strip, e.clientX, e.clientY); return; }
+    if (st.ins) preview(st.ins, e.clientX, e.clientY);
     const t = target(e.clientX, e.clientY);
     if (t !== st.over) {
       if (st.over) st.over.style.outline = st.over._pkO || '';
@@ -105,13 +109,13 @@ export function attachDrag(root, comp) {
   function up() {
     if (!st) return;
     if (!st.active) { clear(); return; }
-    const el = st.el, t = st.over, S = st.strip;
+    const el = st.el, t = st.over, S = st.strip, I = st.ins;
     clear();
     blockClick = Date.now();
     if (S) { if (S.b !== S.a) comp.stripMove(S.a, S.b); return; }
     if (!t) return;
     if (el.dataset.edit === '1') comp.dragMove(parseInt(el.dataset.di, 10), parseInt(t.dataset.di, 10));
-    else comp.add(el.dataset.did, el.dataset.dl);
+    else comp.add(el.dataset.did, el.dataset.dl, false, I && I.b >= 0 ? I.b : undefined);
   }
 
   const noScroll = (e) => { if (st && st.active) e.preventDefault(); };
