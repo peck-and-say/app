@@ -3,6 +3,10 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.8 (not released yet)
+- Settings › Board, Adding Cards to the Strip (i) pop-over: dropped the last sentence. It now reads: "Drag Only locks the strip against stray taps. A tap still says the card out loud, but only a card that is held and dragged onto the strip gets added." In Drag Only, letters and numbers have to be dragged too.
+- Board (Peck & Say only): hold a strip card to pick it up, then drop it on another slot. It moves there and the cards in between shift over. A quick tap still removes it.
+
 ## 0.3.7 (17-Dec-2026)
 - Settings › Board, new row under Sentence Strip Length: "Adding Cards to the Strip", segmented Tap or Drag (default) | Drag Only, with an (i) pop-over: "Drag Only locks the strip against stray taps. A tap still says the card out loud, but only a card that is held and dragged onto the strip gets added. Letters and numbers still add with a tap." Saved as settings.addMode ('tap' | 'drag'); Reset Settings clears it. Peck & Say only (Super Solver has no sentence strip).
 - Settings › Board, Reset Starter on Each Tab hint: "Opens with “I want”, and “I feel” on feelings. A removed starter stays off."
