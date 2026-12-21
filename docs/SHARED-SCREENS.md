@@ -3,7 +3,7 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
-## 0.3.9 (not released yet)
+## 0.3.9 (20-Dec-2026)
 - Board (Peck & Say only): while a strip card is held, the other strip cards slide (0.22 s ease) into the places they will take, and the faded card waits at its new spot, so the new order shows before the drop. Dragging off the strip puts everything back.
 
 ## 0.3.8 (20-Dec-2026)
