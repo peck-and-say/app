@@ -3,7 +3,7 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
-## 0.3.11
+## 0.3.11 (28-Dec-2026)
 - Rotate prompt wording (now a Graykit 0.1.8 shared rule): heading "Rotate Your iPhone" / "Rotate Your iPad" / "Rotate Your Device" (was "Turn Your … Sideways"); note "Peck & Say only works in landscape orientation." (was "Peck & Say is made for landscape."). Use your own app name in the note. Layout, drawing, colors and device test unchanged.
 
 ## 0.3.10 (20-Dec-2026)
