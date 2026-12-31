@@ -8,7 +8,8 @@ A picture-card talker for iPad, made for one boy who doesn't speak yet. Tap pict
 
 ## What's in it
 
-- Board with category tabs, picture cards, an 18-word core panel and a sentence strip
+- **Say:** the board, with category tabs, picture cards, an 18-word core panel and a sentence strip
+- **Peck:** picture sets for naming things: 49 animals in 7 groups, ABC 123 and colors. Chips choose the group; a tap says the name and shows the picture large. A grown-up can copy a card to My Things to use it in sentences
 - Big (8) or Medium (15) cards per page
 - Speech with the device's built-in voices, or Kokoro neural voices (Beta), with voice, speed and pitch in Settings. System Default plays the voice chosen in iPad Settings › Accessibility › Read & Speak › Voices (Siri voices work there).
 - Light and dark themes, three lettering styles, bright or classic card colors

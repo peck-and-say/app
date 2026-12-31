@@ -4,6 +4,8 @@ import Settings from './Settings.js';
 import AddForm from './AddForm.js';
 import Peck from './peck.js';
 import KGate from './kgate.js';
+import { SETS, grid, PeckSwitch, Chips, BigCard, CopyRow } from './PeckPanel.js';
+import { talk } from './dc.js';
 import { attachDrag } from './drag.js';
 import { speakParts, talkAudio, DEVNAME } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
@@ -53,7 +55,7 @@ class Component extends DCLogic {
   editDone(c){const s0=this.state||{};const e=c.editOf;const o=Object.assign({},s0.ov||{});const listOf=(pid)=>{const pg=PAGES.find(p=>p.id===pid);return (o[pid]||(pg?pg.items.map(it=>({id:it[0],label:it[1],hidden:false})):[])).slice();};const src=listOf(e.page);const old=src[e.idx];if(!old)return;const same=c.cat===e.page;const dst=same?src:listOf(c.cat);let nid=c.id===e.sym?old.id:(dst.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id);const item={id:nid,label:c.label,hidden:!!old.hidden};if(same){src[e.idx]=item;o[e.page]=src;}else{src.splice(e.idx,1);o[e.page]=src;dst.push(item);o[c.cat]=dst;}const xcl=Object.assign({},s0.xcls||{});delete xcl[old.id];xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});const oldUrl=old.id==='wow'?null:sn[old.id];delete sn[old.id];delete sn['say:'+old.id];delete sn['nm:'+old.id];if(c.url&&old.id!=='wow'){sn[nid]=c.url;if(c.sndName)sn['nm:'+nid]=c.sndKind+'|'+c.sndName;if(c.url!==oldUrl||nid!==old.id)fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(old.id!=='wow'&&(nid!==old.id||!c.url))audio.del(old.id).catch(()=>{});if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,editCard:null,page:c.cat});setTimeout(()=>this.kokoroPrepare(),300);}
   dragMove(a,b){if(this._move)this._move(a,b);}
   stripMove(a,b){const cur=this.cur().slice();if(!cur[a])return;b=Math.min(b,cur.length-1);if(a===b)return;const x=cur.splice(a,1)[0];cur.splice(b,0,x);this.setState({strip:cur});}
-  kokoroWords(){const st=this.state||{};const ov=st.ov||{};const sn=st.snd||{};const w=CORE.map(c=>c[1]);PAGES.forEach(p=>(ov[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{if(it.hidden||sn[it.id]||(it.id==='wow'&&st.wowUrl))return;w.push(sn['say:'+it.id]||it.label);}));return w;}
+  kokoroWords(){const st=this.state||{};const ov=st.ov||{};const sn=st.snd||{};const w=CORE.map(c=>c[1]);PAGES.concat(SETS).forEach(p=>(ov[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{if(it.hidden||sn[it.id]||(it.id==='wow'&&st.wowUrl))return;w.push(sn['say:'+it.id]||it.label);}));return w;}
   kokoroGate(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!store.get('kokoro',{}).downloaded)return;const words=this.kokoroWords();import('./kokoro.js').then(k=>k.plan(words).then(p=>{if(p.match||!p.toMake){k.prepare(words);return;}this.setState({kgate:p});})).catch(()=>{});}
   kSet(patch){store.set('settings',Object.assign({},store.get('settings',{}),patch));try{window.dispatchEvent(new CustomEvent('pk-kset',{detail:patch}));}catch(e){}}
   kgatePick(c){this.setState({kgate:null});if(c==='ready'){this.kSet({kvoice:'Heart',krate:0.5,kpitch:1});this.kokoroPrepare();}else if(c==='keep')this.kokoroPrepare();else if(c==='ios')this.kSet({engine:'system'});}
@@ -61,7 +63,7 @@ class Component extends DCLogic {
   stripN(){return Math.max(3,Math.min(5,parseInt(store.get('settings',{}).strip||'3',10)||3));}
   inboxNew(){const ib=this._inbox||[];const done=store.get('inboxDone',[])||[];const seen=store.get('inboxSeen',[])||[];return ib.filter(c=>done.indexOf(c.id)<0&&seen.indexOf(c.id)<0);}
   inboxAdd(c,hidden){const fin=(symId)=>{const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===symId)?symId+'~'+Date.now():symId;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:!!hidden}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type||'noun';const d=store.get('inboxDone',[])||[];if(d.indexOf(c.id)<0)store.set('inboxDone',d.concat([c.id]));this.setState({ov:o,xcls:xcl});this.wizNext();setTimeout(()=>this.kokoroPrepare(),300);};this.setState({wizBusy:true});fetch(c.svg).then(r=>{if(!r.ok)throw new Error(r.status);return r.text();}).then(txt=>{const id='u'+Date.now();const all=Object.assign({},store.get('syms',{}));all[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);store.set('syms',all);this.setState({wizBusy:false});fin(id);}).catch(()=>{this.setState({wizBusy:false});window.alert('Could not get that card just now. Check Wi-Fi and try again.');});}
-  wizNext(){const w=this.state.wiz;if(!w)return;const s=store.get('inboxSeen',[])||[];const c=w.items[w.i];if(c&&s.indexOf(c.id)<0)store.set('inboxSeen',s.concat([c.id]));if(w.i+1>=w.items.length)this.setState({wiz:null,edit:true,page:w.items[w.i]?w.items[w.i].cat:this.state.page});else this.setState({wiz:{i:w.i+1,items:w.items}});}
+  wizNext(){const w=this.state.wiz;if(!w)return;const s=store.get('inboxSeen',[])||[];const c=w.items[w.i];if(c&&s.indexOf(c.id)<0)store.set('inboxSeen',s.concat([c.id]));if(w.i+1>=w.items.length)this.setState({wiz:null,edit:true,panel:'say',page:w.items[w.i]?w.items[w.i].cat:this.state.page});else this.setState({wiz:{i:w.i+1,items:w.items}});}
   componentDidMount(){try{const s0=store.get('settings',{});if(s0.engine==='kokoro'&&s0.krate==null&&(s0.rate!=null||s0.pitch!=null))store.set('settings',Object.assign({},s0,{krate:s0.rate||0.5,kpitch:s0.pitch||1}));}catch(e){}/* 0.3.0: Kokoro got its own Speed/Pitch; keep a Kokoro user's old values so their sounds still match */fetch('cards/inbox.json').then(r=>r.ok?r.json():[]).then(d=>{this._inbox=Array.isArray(d)?d:[];this.forceUpdate();}).catch(()=>{});setTimeout(()=>import('./kokoro.js').then(k=>{if(k.enabled()&&k.stale())this.kokoroPrepare();}).catch(()=>{}),2500);try{const au=+sessionStorage.getItem('pk-after-update')||0;sessionStorage.removeItem('pk-after-update');if(au&&Date.now()-au<60000)this.setState({settingsOpen:true});}catch(e){}
     const sn=Object.assign({},this.state.snd||{});Object.keys(sn).forEach(k=>{if(typeof sn[k]==='string'&&sn[k].indexOf('blob:')===0)delete sn[k];});
     audio.all().then(all=>{const extra={};Object.keys(all).forEach(id=>{if(id.indexOf('k:')===0)return;const u=URL.createObjectURL(all[id]);if(id==='wow')extra.wowUrl=u;else sn[id]=u;});this.setState(Object.assign({snd:sn},extra));}).catch(()=>this.setState({snd:sn}));
@@ -69,8 +71,13 @@ class Component extends DCLogic {
     try{this._dd=attachDrag(this.base,this);}catch(e){}
   }
   cur(){return (this.state&&this.state.strip)||[];}
-  componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearTimeout(this._pt);}
+  componentWillUnmount(){try{this._mq.removeEventListener('change',this._mqf);}catch(e){}if(this._dd)this._dd();clearTimeout(this._v1);clearTimeout(this._v2);clearTimeout(this._tf);clearTimeout(this._sc);clearTimeout(this._ac);clearTimeout(this._t);clearInterval(this._g);clearInterval(this._bg);clearTimeout(this._pt);}
   add(id,label,tap,at){const sn=(this.state&&this.state.snd)||{};const w=sn[id]||(id==='wow'&&((this.state&&this.state.wowUrl)||WOW_DEFAULT));if(w){try{if(this._au)this._au.pause();this._au=new Audio(w);talkAudio(this._au);const pr=this._au.play();if(pr&&pr.catch)pr.catch(er=>{console.warn('Card sound failed',er);this.say(sn['say:'+id]||label);});}catch(e){this.say(label);}}else if(id.indexOf('key:')===0){speak(this.spoken(id,label),{});}else{this.say(sn['say:'+id]||this.spoken(id,label));}if(tap&&store.get('settings',{}).addMode==='drag')return;const cur=this.cur().slice();if(cur.length<this.stripN()){cur.splice(at==null?cur.length:Math.min(at,cur.length),0,{id:id,label:label});this.setState({strip:cur});}}
+  // Peck: say the card's name and show it large until the name has been said (at least 1.3 s, never stuck past 8 s).
+  peckTap(id,label){this.say(label);clearInterval(this._bg);const t0=Date.now();this.setState({big:{id:id,sym:id.split('~')[0],label:label}});this._bg=setInterval(()=>{const d=Date.now()-t0;if(d>1300&&(talk.phase==='idle'||d>8000))this.closeBig();},100);}
+  closeBig(){clearInterval(this._bg);if(this.state&&this.state.big)this.setState({big:null});}
+  // Grown-ups: put a copy of a Peck card on My Things. It is its own card; changing or deleting it leaves Peck alone.
+  copyToBoard(it,label){if(!it)return;const s0=this.state||{};const sid=it.id.split('~')[0];const o=Object.assign({},s0.ov||{});const base=o.house||PAGES.find(p=>p.id==='house').items.map(x=>({id:x[0],label:x[1],hidden:false}));const nid=sid+'~'+Date.now();o.house=base.concat([{id:nid,label:label,hidden:false}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=cls(sid);this.setState({ov:o,xcls:xcl});}
   renderVals() {
     const st=this.state||{};
     const themePref=st.theme||this.props.theme||'light';const themeId=themePref==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):themePref;
@@ -80,36 +87,50 @@ class Component extends DCLogic {
     const palId=st.pal||'tier';
     const xc=st.xcls||{};const LK=(id,w)=>look(palId,themeId==='dark'?'dark':'light',xc[id]||cls(id),w);
     const P=PALS[palId][themeId==='dark'?'dark':'light'].fill;
-    const pageId=st.page||'house';
+    // Two panels: Say (the board) and Peck (naming). Each remembers its own tab, and Peck its chip, between sessions.
+    const peckOn=store.get('settings',{}).peck!==false;const peck=peckOn&&st.panel==='peck';
+    const ALL=peck?SETS:PAGES;const want=peck?st.ptab:st.page;
+    const page=ALL.find(p=>p.id===want)||ALL[0];const pageId=page.id;
     const starter=st.starter||(pageId==='feel'?'ifeel':'iwant');const noS=!!st.noStarter;
     
     const strip=st.strip||[];
-    const adv=!!st.adv;
-    const ALL=adv?PAGES.concat([{id:'abc',label:'ABC 123',icon:'abc',items:[]}]):PAGES;
-    const isKeys=pageId==='abc'&&adv;const med=!isKeys&&store.get('settings',{}).size==='medium';
-    const page=ALL.find(p=>p.id===pageId)||PAGES[0];
+    const isKeys=pageId==='abc';const med=!isKeys&&store.get('settings',{}).size==='medium';
     const editing=st.edit!==undefined?!!st.edit:this.props.mode==='edit';
     const ov=st.ov||{};
     const demoHid=this.props.mode==='edit'?{lego:1}:{};
-    const list=ov[page.id]||page.items.map(it=>({id:it[0],label:it[1],hidden:!!demoHid[it[0]]}));
+    const list=ov[page.id]||page.items.map(it=>Object.assign({id:it[0],label:it[1],hidden:!!demoHid[it[0]]},peck?{g:it[2]}:{}));
+    // Chips: only groups that have a card to show. Say has none.
+    const groups=peck?(page.groups||[]).filter(g=>isKeys||editing||list.some(x=>x.g===g[0]&&!x.hidden)):[];
+    const chip0=(st.chips||{})[pageId];const chip=groups.some(g=>g[0]===chip0)?chip0:'All';
+    const inChip=(x)=>chip==='All'||x.g===chip;
+    // Places in the full list that the chip shows: Move Earlier / Later step through these.
+    const vis=list.map((x,i)=>i).filter(i=>inChip(list[i]));
     const setList=(nl,extra)=>{const o=Object.assign({},(this.state&&this.state.ov)||{});o[page.id]=nl;this.setState(Object.assign({ov:o},extra||{}));};
     this._move=(a,b)=>{if(a===b||a<0||b<0||a>=list.length||b>=list.length)return;const nl=list.slice();const x=nl.splice(a,1)[0];nl.splice(b,0,x);setList(nl);};
     const sh=st.sheet&&st.sheet.page===page.id?st.sheet:null;
     const shItem=sh?list[sh.idx]:null;
-    const tabs=ALL.map(p=>{const on=p.id===page.id;return {id:p.id,label:p.label,icon:p.icon,iconSize:26,pressed:on?'true':'false',h:on?'64px':'56px',bg:on?t.page:t.tabOff,fg:on?t.text:t.tabOffText,weight:on?700:500,pick:()=>{if(p.id===page.id)return;clearTimeout(this._tf);this.setState({fadeG:true});this._tf=setTimeout(()=>{if(this._grid)this._grid.scrollTop=0;this.setState(Object.assign({page:p.id,scr:null,fadeG:false},(store.get('settings',{}).starter===false||(this.state&&this.state.noStarter))?{}:{starter:p.id==='feel'?'ifeel':'iwant'}));},140);}};});
+    const tabs=ALL.map(p=>{const on=p.id===page.id;return {id:p.id,label:p.label,icon:p.icon,iconSize:26,pressed:on?'true':'false',h:on?'64px':'56px',bg:on?t.page:t.tabOff,fg:on?t.text:t.tabOffText,weight:on?700:500,pick:()=>{if(p.id===page.id)return;clearTimeout(this._tf);this.setState({fadeG:true});this._tf=setTimeout(()=>{if(this._grid)this._grid.scrollTop=0;if(peck){this.setState({ptab:p.id,scr:null,fadeG:false});return;}this.setState(Object.assign({page:p.id,scr:null,fadeG:false},(store.get('settings',{}).starter===false||(this.state&&this.state.noStarter))?{}:{starter:p.id==='feel'?'ifeel':'iwant'}));},140);}};});
     const core=CORE.map(it=>{const id=it[0],label=it[1];const isS=!!STARTERS[id];const on=isS&&id===starter&&!noS;const L=LK(id);return {id:id,label:label,bg:L.bg,ink:L.ink,ring:on?(LK(id,3).ring!=='none'?LK(id,3).ring:t.ring):'none',drag:!isS,tap:isS?()=>{this.say(label);this.setState({starter:id,noStarter:false});}:()=>this.add(id,label,true)};});
-    const cards=isKeys?KEYS.map(k=>({id:'key',label:k.shown,say:k.ch,isPic:false,isKey:true,bg:k.kind==='desc'?P.desc:t.card,fg:k.kind==='desc'?'#2A2622':t.text,radius:'18px',pad:'0',tint:'none',di:'key',did:'key:'+k.kind,dl:k.ch,editFlag:'0',tap:()=>this.add('key:'+k.kind,k.ch,true)})):list.map((it,i)=>({it:it,i:i})).filter(x=>editing||!x.it.hidden).map(x=>{const id=x.it.id,label=x.it.label,hid=!!x.it.hidden;return {id:id,sym:id.split('~')[0],label:label,say:label,aria:editing?('Edit '+label):label,isPic:true,isKey:false,isEdit:editing,fs:med?fit(label,18,112):fit(label,22,148),op:editing&&hid?0.45:1,outline:editing&&hid?('3px dashed '+t.dash):'none',badgeBg:hid?t.track:t.say,badgeFg:hid?t.text:t.sayText,badgePad:'10px',badgeText:hid?'hidden':'edit',badgeIcon:hid?'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.4 2.9M6.2 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1':'M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4',bg:t.card,fg:t.text,radius:'24px',pad:'12px',tint:t.tileBg||LK(id).bg,tileRing:t.tileBg?'none':(PALS[palId].light.edge?('inset 0 0 0 1.5px '+PALS[palId].light.edge[xc[id]||cls(id)]+'59'):'none'),di:String(x.i),editFlag:editing?'1':'0',tap:editing?()=>this.setState({sheet:{page:page.id,idx:x.i,label:label,hidden:hid,confirm:false}}):()=>this.add(id,label,true)};});
+    const keyList=chip==='All'?KEYS:KEYS.filter(k=>(k.kind==='key')===(chip==='ABC'));
+    const pg=peck?grid(isKeys,med,isKeys?keyList.length:list.filter(x=>inChip(x)&&(editing||!x.hidden)).length,editing):null;
+    const cards=isKeys?keyList.map(k=>({id:'key',label:k.shown,say:k.ch,isPic:false,isKey:true,bg:k.kind==='desc'?P.desc:t.card,fg:k.kind==='desc'?'#2A2622':t.text,radius:'18px',pad:'0',tint:'none',di:'',did:'key:'+k.kind,dl:k.ch,editFlag:'0',aria:k.ch,tap:()=>speak(this.spoken('key:'+k.kind,k.ch),{})})):list.map((it,i)=>({it:it,i:i})).filter(x=>(editing||!x.it.hidden)&&(!peck||inChip(x.it))).map(x=>{const id=x.it.id,label=x.it.label,hid=!!x.it.hidden;return {id:id,sym:id.split('~')[0],label:label,say:label,aria:editing?('Edit '+label):label,isPic:true,isKey:false,isEdit:editing,fs:pg?fit(label,pg.fs,pg.room):med?fit(label,18,112):fit(label,22,148),op:editing&&hid?0.45:1,outline:editing&&hid?('3px dashed '+t.dash):'none',badgeBg:hid?t.track:t.say,badgeFg:hid?t.text:t.sayText,badgePad:'10px',badgeText:hid?'hidden':'edit',badgeIcon:hid?'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.4 2.9M6.2 7.6C4.2 9.2 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4-1':'M21.17 6.81a2.83 2.83 0 0 0-4-4L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4',bg:t.card,fg:t.text,radius:'24px',pad:'12px',tint:t.tileBg||LK(id).bg,tileRing:t.tileBg?'none':(PALS[palId].light.edge?('inset 0 0 0 1.5px '+PALS[palId].light.edge[xc[id]||cls(id)]+'59'):'none'),di:peck&&!editing?'':String(x.i),editFlag:editing?'1':'0',tap:editing?()=>this.setState({sheet:{page:page.id,idx:x.i,label:label,hidden:hid,confirm:false}}):peck?()=>this.peckTap(id,label):()=>this.add(id,label,true)};});
     const slots=Array.from({length:this.stripN()},(_,i)=>i).map(i=>{const it=strip[i];const key=it&&it.id.indexOf('key:')===0;return it?{si:i,filled:true,empty:false,isPic:!key,isKey:key,id:it.id,sym:it.id.split('~')[0],label:it.label,fs:fit(it.label,12,74),bg:key?(it.id==='key:desc'?P.desc:t.keySlot):LK(it.id).bg,ring:key?'none':LK(it.id).ring,ink:key?'#2A2622':LK(it.id).ink,remove:()=>{const cur=this.cur().slice();cur.splice(i,1);this.setState({strip:cur});}}:{si:i,filled:false,empty:true,isPic:false,isKey:false,id:'blank',label:'',bg:'transparent',remove:null};});
-    const showAdd=editing?!isKeys:page.id==='house';
-    const overflow=!isKeys&&(cards.length+(showAdd?1:0))>(med?15:8);
-    const sc=(st.scr&&st.scr.page===page.id)?st.scr:{top:false,bot:overflow};
+    const showAdd=!peck&&(editing||page.id==='house');
+    const overflow=pg?pg.overflow:(cards.length+(showAdd?1:0))>(med?15:8);
+    const gk=page.id+'|'+chip+'|'+(peck&&editing?1:0);
+    const sc=(st.scr&&st.scr.page===gk)?st.scr:{top:false,bot:overflow};
     const speaking=!!st.speaking;
     const fontId=st.font||({Geometric:'geo',Rounded:'round',Friendly:'friendly'}[this.props.labelFont||'Geometric']||'geo');
     const pin=st.pin||'';
     const digits=['1','2','3','4','5','6','7','8','9','','0','del'];
     return {
       tv:(themeId==='dark')?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2D2A27', 'inv': '#FFFFFF', 'muted': '#615C56', 'faint': '#8B867F', 'sheet': '#F8F6F3', 'bg': '#EDEAE5', 'soft': '#EEEBE6', 'line': '#D9D4CC', 'card': '#FFFFFF', 's05': 'rgba(40,30,20,0.05)', 's06': 'rgba(40,30,20,0.06)', 's07': 'rgba(40,30,20,0.07)', 's08': 'rgba(40,30,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#67625C'},
-      themeId:themeId,themePref:themePref,adv:adv,fontVal:fontId,fontId:fontId,wowName:st.wowName||'',
+      themeId:themeId,themePref:themePref,peck:peck,peckOn:peckOn,goPanel:(id)=>{if((id==='peck')===peck)return;if(this._grid)this._grid.scrollTop=0;this.setState({panel:id,scr:null,sheet:null,fadeG:false});},
+      chips:groups.length?[['All',null]].concat(groups):null,chip:chip,pickChip:(c)=>{if(this._grid)this._grid.scrollTop=0;const m=Object.assign({},(this.state&&this.state.chips)||{});m[pageId]=c;this.setState({chips:m,scr:null});},
+      big:st.big||null,bigTint:st.big?(t.tileBg||LK(st.big.id).bg):'',closeBig:()=>this.closeBig(),cardGap:pg?pg.cardGap:'10px',
+      sheetPeck:peck,sheetInfo:!!(sh&&sh.info),sheetInfoTap:()=>this.setState({sheet:Object.assign({},this.state.sheet,{info:!this.state.sheet.info})}),
+      sheetCopied:!!(peck&&shItem)&&(ov.house||[]).some(x=>x.id.split('~')[0]===shItem.id.split('~')[0]),sheetCopy:()=>this.copyToBoard(shItem,(sh.label||'').trim()||shItem.label),
+      fontVal:fontId,fontId:fontId,wowName:st.wowName||'',
       gearOffset:(135.1*(1-(st.gprog||0))).toFixed(1),
       editDown:()=>{clearInterval(this._g);const t0=Date.now();this._g=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/(1000*parseFloat(store.get('settings',{}).hold||'2')));if(p>=1){clearInterval(this._g);this.setState({eprog:0,pinOpen:true,pin:'',pinFor:'edit'});}else{this.setState({eprog:p});}},40);},
       editUp:()=>{clearInterval(this._g);if(this.state&&this.state.eprog)this.setState({eprog:0});},
@@ -128,8 +149,8 @@ class Component extends DCLogic {
       openAdd:()=>this.setState({addOpen:true}),
       closeAdd:()=>{this.setState({addClosing:true,editCard:null});clearTimeout(this._ac);this._ac=setTimeout(()=>this.setState({addOpen:false,addClosing:false}),200);},
       addOp:st.addClosing?0:1,setOp:st.setClosing?0:1,gridOp:st.fadeG?0:1,gridY:st.fadeG?'6px':'0px',
-      onAdd:(c)=>{if(c.editOf){this.editDone(c);return;}const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:false}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});if(c.url){sn[nid]=c.url;if(c.sndName)sn['nm:'+nid]=c.sndKind+'|'+c.sndName;fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,page:pg.id,starter:pg.id==='feel'?'ifeel':'iwant',scr:null});setTimeout(()=>this.kokoroPrepare(),300);},
-      onSet:(k,v)=>{if(k==='kokoroPrepare'){this.kokoroGate();return;}if(k==='theme')this.setTheme(v);else if(k==='font')this.setState({font:v});else if(k==='wowAudio'){this.setState({wowUrl:v});fetch(v).then(r=>r.blob()).then(b=>audio.put('wow',b)).catch(()=>{});}else if(k==='wowName')this.setState({wowName:v});else if(k==='pal')this.setState({pal:v==='classic'?'classic':'tier'});else if(k==='edit')this.setState({edit:true,settingsOpen:false,sheet:null});else if(k==='factory'){this.setState({ov:{},strip:[],xcls:{},snd:{}});audio.all().then(all=>Promise.all(Object.keys(all).filter(id=>id!=='wow').map(id=>audio.del(id)))).catch(()=>{});}else if(k==='size'){store.set('settings',Object.assign({},store.get('settings',{}),{size:v}));this.forceUpdate();}else if(k==='strip'||k==='hold'||k==='starter'){this.forceUpdate();}else if(k==='adv'){const cur=(this.state&&this.state.page)||'house';this.setState(v?{adv:true}:{adv:false,page:cur==='abc'?'house':cur});}},
+      onAdd:(c)=>{if(c.editOf){this.editDone(c);return;}const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===c.id)?c.id+'~'+Date.now():c.id;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:false}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type;const sn=Object.assign({},s0.snd||{});if(c.url){sn[nid]=c.url;if(c.sndName)sn['nm:'+nid]=c.sndKind+'|'+c.sndName;fetch(c.url).then(r=>r.blob()).then(b=>audio.put(nid,b)).catch(()=>{});}if(c.say)sn['say:'+nid]=c.say;this.setState({ov:o,xcls:xcl,snd:sn,panel:'say',page:pg.id,starter:pg.id==='feel'?'ifeel':'iwant',scr:null});setTimeout(()=>this.kokoroPrepare(),300);},
+      onSet:(k,v)=>{if(k==='kokoroPrepare'){this.kokoroGate();return;}if(k==='theme')this.setTheme(v);else if(k==='font')this.setState({font:v});else if(k==='wowAudio'){this.setState({wowUrl:v});fetch(v).then(r=>r.blob()).then(b=>audio.put('wow',b)).catch(()=>{});}else if(k==='wowName')this.setState({wowName:v});else if(k==='pal')this.setState({pal:v==='classic'?'classic':'tier'});else if(k==='edit')this.setState({edit:true,settingsOpen:false,sheet:null});else if(k==='factory'){this.setState({ov:{},strip:[],xcls:{},snd:{}});audio.all().then(all=>Promise.all(Object.keys(all).filter(id=>id!=='wow').map(id=>audio.del(id)))).catch(()=>{});}else if(k==='size'){store.set('settings',Object.assign({},store.get('settings',{}),{size:v}));this.forceUpdate();}else if(k==='strip'||k==='hold'||k==='starter'){this.forceUpdate();}else if(k==='peck'){this.setState(v?{}:{panel:'say',scr:null});}},
       kgate:(this.state||{}).kgate||null,kgatePick:(c)=>this.kgatePick(c),kcur:(()=>{const ks=store.get('settings',{});return {voice:ks.kvoice||'Heart',rate:(ks.krate||0.5).toFixed(2),pitch:(ks.kpitch||1).toFixed(2)};})(),
       t:t,isLight:themeId!=='dark',isDark:themeId==='dark',
       themeLabel:themeId==='dark'?'Switch to light theme':'Switch to dark theme',
@@ -141,12 +162,12 @@ class Component extends DCLogic {
       sheetOpen:!!(sh&&shItem),sheetMain:!!(sh&&!sh.confirm),sheetConfirm:!!(sh&&sh.confirm),
       sheetId:shItem?shItem.id.split('~')[0]:'blank',sheetLabel:sh?sh.label:'',sheetTint:shItem?P[cls(shItem.id)]:'#FFFFFF',iconSheet:80,sheetOp:sh&&sh.hidden?0.5:1,
       sheetHidden:sh&&sh.hidden?'true':'false',sheetTrack:sh&&sh.hidden?'#3D6B4C':'#CFC6B8',sheetSide:sh&&sh.hidden?'flex-end':'flex-start',
-      sheetPos:sh?('Card '+(sh.idx+1)+' of '+list.length):'',sheetFirst:sh&&sh.idx===0?'true':'false',sheetLast:sh&&sh.idx===list.length-1?'true':'false',
-      sheetEarlierOp:sh&&sh.idx===0?0.4:1,sheetLaterOp:sh&&sh.idx===list.length-1?0.4:1,
+      sheetPos:sh?('Card '+(vis.indexOf(sh.idx)+1)+' of '+vis.length):'',sheetFirst:sh&&sh.idx===vis[0]?'true':'false',sheetLast:sh&&sh.idx===vis[vis.length-1]?'true':'false',
+      sheetEarlierOp:sh&&sh.idx===vis[0]?0.4:1,sheetLaterOp:sh&&sh.idx===vis[vis.length-1]?0.4:1,
       sheetWord:(e)=>this.setState({sheet:Object.assign({},this.state.sheet,{label:e.target.value})}),
       sheetHide:()=>this.setState({sheet:Object.assign({},this.state.sheet,{hidden:!this.state.sheet.hidden})}),
-      sheetEarlier:()=>{const s2=this.state.sheet;if(s2.idx===0)return;const nl=list.slice();const tmp=nl[s2.idx-1];nl[s2.idx-1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx-1})});},
-      sheetLater:()=>{const s2=this.state.sheet;if(s2.idx>=list.length-1)return;const nl=list.slice();const tmp=nl[s2.idx+1];nl[s2.idx+1]=nl[s2.idx];nl[s2.idx]=tmp;setList(nl,{sheet:Object.assign({},s2,{idx:s2.idx+1})});},
+      sheetEarlier:()=>{const s2=this.state.sheet;const to=vis[vis.indexOf(s2.idx)-1];if(to==null)return;const nl=list.slice();nl.splice(to,0,nl.splice(s2.idx,1)[0]);setList(nl,{sheet:Object.assign({},s2,{idx:to})});},
+      sheetLater:()=>{const s2=this.state.sheet;const to=vis[vis.indexOf(s2.idx)+1];if(to==null)return;const nl=list.slice();nl.splice(to,0,nl.splice(s2.idx,1)[0]);setList(nl,{sheet:Object.assign({},s2,{idx:to})});},
       sheetClose:()=>this.setState({sheet:null}),
       sheetChange:()=>{const s2=this.state.sheet;const it=list[s2.idx];if(!it)return;const sn=st.snd||{};const sid=it.id.split('~')[0];this.setState({sheet:null,addOpen:true,editCard:{page:page.id,idx:s2.idx,id:it.id,sym:sid,label:(s2.label||'').trim()||it.label,cat:page.id,type:xc[it.id]||cls(sid),say:sn['say:'+it.id]||'',url:(it.id==='wow'?(st.wowUrl||WOW_DEFAULT):sn[it.id])||null,sndKind:(sn['nm:'+it.id]||'').split('|')[0]||(it.id==='wow'?'file':''),sndName:(sn['nm:'+it.id]||'').split('|').slice(1).join('|')||(it.id==='wow'?(st.wowName||'Anime WOW'):'')}});},
       editCard:st.editCard||null,redInk:themeId==='dark'?'#F4A79E':'#B23A33',
@@ -155,15 +176,13 @@ class Component extends DCLogic {
       sheetBack:()=>this.setState({sheet:Object.assign({},this.state.sheet,{confirm:false})}),
       sheetDelete:()=>{const s2=this.state.sheet;const nl=list.slice();nl.splice(s2.idx,1);setList(nl,{sheet:null});},
       sheetDeleteNote:shItem&&page.items.some(it=>it[0]===shItem.id)?'This is one of the starting cards. Hiding it keeps it handy; if you delete it, “reset to factory” in settings brings it back.':'This removes the card, its symbol and its sound from this '+DEVNAME+'. Hiding it instead keeps it for later.',
-      gridCols:isKeys?'repeat(9, minmax(0, 1fr))':med?'repeat(5, minmax(0, 1fr))':'repeat(4, minmax(0, 1fr))',gridRows:isKeys?'repeat(4, minmax(0, 1fr))':'none',gridAuto:isKeys?'auto':med?'134px':'208px',
+      gridCols:pg?pg.cols:med?'repeat(5, minmax(0, 1fr))':'repeat(4, minmax(0, 1fr))',gridRows:'none',gridAuto:pg?pg.auto:med?'134px':'208px',
       fadeTop:sc.top?1:0,fadeBot:sc.bot?1:0,
       gridRef:(el)=>{this._grid=el;},
-      onGridScroll:(e)=>{const el=e.currentTarget;const top=el.scrollTop>4;const bot=el.scrollTop+el.clientHeight<el.scrollHeight-4;const cur=this.state&&this.state.scr;if(!cur||cur.page!==page.id||cur.top!==top||cur.bot!==bot)this.setState({scr:{page:page.id,top:top,bot:bot}});},gridGap:isKeys?'10px':'14px',
-      advLabel:adv?'Hide letters and numbers':'Show letters and numbers (advanced)',advPressed:adv?'true':'false',advBg:adv?t.say:t.toggleBg,advFg:adv?t.sayText:t.muted,
-      toggleAdv:()=>this.setState(adv?{adv:false,page:pageId==='abc'?'house':pageId}:{adv:true}),
+      onGridScroll:(e)=>{const el=e.currentTarget;const top=el.scrollTop>4;const bot=el.scrollTop+el.clientHeight<el.scrollHeight-4;const cur=this.state&&this.state.scr;if(!cur||cur.page!==gk||cur.top!==top||cur.bot!==bot)this.setState({scr:{page:gk,top:top,bot:bot}});},gridGap:pg?pg.gap:'14px',
       starterId:starter,starterLabel:LABEL[starter],starterBg:LK(starter).bg,starterRing:LK(starter).ring,starterInk:LK(starter).ink,palId:palId,
       font:{geo:"Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif",round:"'Nunito', system-ui, sans-serif",friendly:"'Fredoka', 'Nunito', system-ui, sans-serif"}[fontId]||"Futura, 'Futura PT', 'Jost', sans-serif",
-      iconL:med?62:88,tileSz:med?'84px':'116px',tileR:med?'22px':'30px',addLabelFs:med?'16px':'19px',iconS:42,iconC:36,iconAdd:48,
+      iconL:pg?pg.icon:med?62:88,tileSz:pg?pg.tile:med?'84px':'116px',tileR:pg?pg.tileR:med?'22px':'30px',addLabelFs:med?'16px':'19px',iconS:42,iconC:36,iconAdd:48,
       stripBg:speaking?t.stripSpeak:t.strip,
       stripRing:speaking?t.ringSpeak:t.stripShadow,
       noStarter:noS,starterHold:!!st.sHold,sayStarter:()=>{if(Date.now()-(this._sDone||0)<700)return;this.say(LABEL[starter]);},sHoldStart:(e)=>{if(e.button)return;clearTimeout(this._sh);this.setState({sHold:true});this._sh=setTimeout(()=>{this._sDone=Date.now();this.setState({sHold:false,noStarter:true});},1000);},sHoldEnd:()=>{clearTimeout(this._sh);if(this.state&&this.state.sHold)this.setState({sHold:false});},
@@ -175,14 +194,16 @@ class Component extends DCLogic {
 const MEDC=()=>store.get('settings',{}).size==='medium';
 Component.tpl = (v, self) => html`<div data-font="${v.fontId}" style="isolation: isolate; --s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; position: relative; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; background: transparent; font-family: ${v.font}; color: ${v.t.text}; overflow: visible">
 
-<div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px">
+<div style="height: 64px; flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 0 16px 0 0">
 ${(v.tabs||[]).map((tab)=>html`
 <button onClick="${tab.pick}" aria-label="${tab.label}" aria-pressed="${tab.pressed}" style="position: relative; z-index: 2; flex: 0 1 108px; min-width: 0; white-space: nowrap; height: ${tab.h}; border-radius: 18px 18px 0 0; background: ${tab.bg}; color: ${tab.fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; font-weight: ${tab.weight}">
 <${Icon} icon=${tab.icon} size=${tab.iconSize}/>
 <span>${tab.label}</span>
 </button>
 `)}
-<div style="flex: 1; min-width: 96px; align-self: stretch; position: relative"><${Peck} dark=${v.isDark}/></div>
+${v.peck?html`<div style="flex: 1"></div>`:null}
+<div key="bird" style="flex: ${v.peck?'none; width: 96px':'1'}; min-width: 96px; align-self: stretch; position: relative"><${Peck} dark=${v.isDark}/></div>
+${v.peckOn?html`<${PeckSwitch} peck=${v.peck} dark=${v.isDark} t=${v.t} go=${v.goPanel}/>`:null}
 <button onClick="${v.toggleTheme}" role="switch" aria-checked="${v.darkOn}" aria-label="Dark theme" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); background: ${v.t.toggleBg}; position: relative; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?0:1}; transform: rotate(${v.darkOn==='true'?'-60deg':'0deg'}) scale(${v.darkOn==='true'?0.6:1}); transition: opacity .3s ease, transform .3s ease"><circle cx="12" cy="12" r="4" style="fill: #F2B632; stroke: #B07D0A; stroke-width: 2px"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" style="fill: none; stroke: #B07D0A; stroke-width: 2px; stroke-linecap: round"></path></svg><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; opacity: ${v.darkOn==='true'?1:0}; transform: rotate(${v.darkOn==='true'?'0deg':'60deg'}) scale(${v.darkOn==='true'?1:0.6}); transition: opacity .3s ease, transform .3s ease"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" style="fill: #FFE08A; stroke: #FFE08A; stroke-width: 2px; stroke-linejoin: round"></path></svg></button>
 <button onPointerDown="${v.editDown}" onPointerUp="${v.editUp}" onPointerLeave="${v.editUp}" onPointerCancel="${v.editUp}" aria-label="Edit cards for grown-ups, press and hold" style="width: 48px; height: 48px; flex: none; margin-bottom: 8px; border-radius: var(--radius-lg); position: relative; display: flex; align-items: center; justify-content: center; background: ${v.t.toggleBg}; touch-action: none; user-select: none; -webkit-user-select: none">
 <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: 0; top: 0"><circle cx="24" cy="24" r="21.5" style="fill: none; stroke: ${v.t.say}; stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 135.1; stroke-dashoffset: ${v.editOffset}; transform: rotate(-90deg); transform-origin: 24px 24px"></circle></svg>
@@ -194,11 +215,12 @@ ${(v.hasNew)?html`<span aria-label="${v.newCount} new cards" style="position: ab
 </button>
 </div>
 
-<div style="position: relative; z-index: 2; flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: var(--radius-xl); background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; gap: 14px">
+<div style="position: relative; z-index: 2; flex: 1; min-height: 0; box-sizing: border-box; padding: 16px; border-radius: 0 var(--radius-xl) var(--radius-xl) var(--radius-xl); background: ${v.t.page}; box-shadow: ${v.t.pageShadow}; display: flex; flex-direction: ${v.peck?'column':'row'}; gap: 14px">
+${v.chips?html`<${Chips} chips=${v.chips} cur=${v.chip} dark=${v.isDark} t=${v.t} pick=${v.pickChip}/>`:null}
 <div style="flex: 1; min-width: 0; min-height: 0; position: relative; display: flex">
 <div ref="${v.gridRef}" onScroll="${v.onGridScroll}" style="flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: ${v.gridCols}; grid-template-rows: ${v.gridRows}; grid-auto-rows: ${v.gridAuto}; align-content: start; gap: ${v.gridGap}; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding: 2px 4px 8px; margin: -2px -4px -8px; opacity: ${v.gridOp}; transform: translateY(${v.gridY}); transition: opacity .16s ease, transform .2s ease">
 ${(v.cards||[]).map((card)=>html`
-<button onClick="${card.tap}" data-snd="${card.editFlag==='1'?null:'1'}" data-di="${card.di}" data-did="${card.did||card.id}" data-dl="${card.dl||card.label}" data-edit="${card.editFlag}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
+<button onClick="${card.tap}" data-snd="${card.editFlag==='1'?null:'1'}" data-di="${card.di}" data-did="${card.did||card.id}" data-dl="${card.dl||card.label}" data-edit="${card.editFlag}" aria-label="${card.aria}" style="position: relative; opacity: ${card.op}; outline: ${card.outline}; outline-offset: -3px; border-radius: ${card.radius}; background: ${card.bg}; color: ${card.fg}; box-shadow: ${v.t.cardShadow}; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: ${v.cardGap}; padding: ${card.pad}; box-sizing: border-box; min-width: 0">
 ${(card.isPic)?html`
 <div style="width: ${v.tileSz}; height: ${v.tileSz}; box-sizing: border-box; border-radius: ${v.tileR}; background: ${card.tint}; box-shadow: ${card.tileRing}; display: flex; align-items: center; justify-content: center">
 <${Icon} icon=${card.sym} size=${v.iconL}/>
@@ -234,14 +256,14 @@ ${(v.showAdd)?html`
 </div>
 </div>
 </div>
-<div style="width: 300px; flex: none; box-sizing: border-box; padding: 10px; border-radius: 22px; background: ${v.t.core}; opacity: ${v.coreOp}; pointer-events: ${v.corePe}; transition: opacity .25s ease; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 7px">
+${v.peck?null:html`<div style="width: 300px; flex: none; box-sizing: border-box; padding: 10px; border-radius: 22px; background: ${v.t.core}; opacity: ${v.coreOp}; pointer-events: ${v.corePe}; transition: opacity .25s ease; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 7px">
 ${(v.core||[]).map((c)=>html`
 <button onClick="${c.tap}" data-snd="1" data-di="${c.drag?'core':''}" data-did="${c.id}" data-dl="${c.label}" aria-label="${c.label}" style="border-radius: 14px; background: ${c.bg}; color: ${c.ink}; box-shadow: ${c.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0">
 <${Icon} icon=${c.id} size=${v.iconC}/>
 <span style="font-size: 14px; font-weight: 600; line-height: 1.1">${c.label}</span>
 </button>
 `)}
-</div>
+</div>`}
 </div>
 
 ${(v.editing)?html`
@@ -251,13 +273,13 @@ ${(v.editing)?html`
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 22px; font-weight: 700">Editing Cards</span>
-<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but don't show on the board.</span>
+<span style="font-size: 15px; line-height: 1.35; color: ${v.t.muted}">${v.peck?'Tap a card to copy it to My Things, or to rename, move or hide it.':'Tap a card to rename, move, hide or delete it. Hidden cards stay here for you but don\'t show on the board.'}</span>
 </div>
-<div role="radiogroup" aria-label="Card size" style="display: flex; flex: none; gap: 6px; padding: 5px; border-radius: 30px; background: ${v.t.track}">${[['big','8 Big'],['medium','15 Medium']].map((o)=>{const on=(store.get('settings',{}).size||'big')===o[0];return html`<button role="radio" aria-checked="${on?'true':'false'}" onClick=${()=>{store.set('settings',Object.assign({},store.get('settings',{}),{size:o[0]}));self.forceUpdate();}} style="height: 48px; padding: 0 18px; border-radius: var(--radius-lg); background: ${on?'var(--ink)':'transparent'}; color: ${on?'var(--inv)':'var(--ink)'}; font-size: 17px; font-weight: 700; white-space: nowrap">${o[1]}</button>`;})}</div>
+<div role="radiogroup" aria-label="Card size" style="display: flex; flex: none; gap: 6px; padding: 5px; border-radius: 30px; background: ${v.t.track}">${(v.peck?[['big','Big'],['medium','Medium']]:[['big','8 Big'],['medium','15 Medium']]).map((o)=>{const on=(store.get('settings',{}).size||'big')===o[0];return html`<button role="radio" aria-checked="${on?'true':'false'}" onClick=${()=>{store.set('settings',Object.assign({},store.get('settings',{}),{size:o[0]}));self.forceUpdate();}} style="height: 48px; padding: 0 18px; border-radius: var(--radius-lg); background: ${on?'var(--ink)':'transparent'}; color: ${on?'var(--inv)':'var(--ink)'}; font-size: 17px; font-weight: 700; white-space: nowrap">${o[1]}</button>`;})}</div>
 <button onClick="${v.doneEdit}" style="height: 84px; flex: none; padding: 0 40px; border-radius: 42px; background: ${v.t.say}; color: ${v.t.sayText}; font-size: 26px; font-weight: 700">Done</button>
 </div>
 `:null}
-${(v.notEditing)?html`
+${(v.notEditing&&!v.peck)?html`
 <div data-drop="strip" style="height: 116px; flex: none; margin-top: 14px; box-sizing: border-box; padding: 12px; border-radius: var(--radius-xl); background: ${v.stripBg}; box-shadow: ${v.stripRing}; display: flex; align-items: center; gap: 10px">
 <div style="display: flex; gap: 8px; padding: 4px; border-radius: 22px; background: ${v.t.track}">
 ${(v.noStarter)?html`<div aria-label="No starter" style="width: 84px; height: 84px; flex: none; box-sizing: border-box; border-radius: var(--radius-md); border: 3px dashed ${v.isDark?'#B8952E':'#E0B730'}; background: ${v.isDark?'rgba(224,183,48,.08)':'rgba(224,183,48,.10)'}"></div>`:html`<button onClick="${v.sayStarter}" onPointerDown="${v.sHoldStart}" onPointerUp="${v.sHoldEnd}" onPointerLeave="${v.sHoldEnd}" onPointerCancel="${v.sHoldEnd}" onContextMenu=${(e)=>e.preventDefault()} data-snd="1" aria-label="${v.starterLabel}" style="position: relative; width: 84px; height: 84px; flex: none; border-radius: var(--radius-md); background: ${v.starterBg}; box-shadow: ${v.starterRing}; color: ${v.starterInk}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
@@ -293,6 +315,7 @@ Say It
 </div>
 `:null}
 
+${v.big?html`<${BigCard} card=${v.big} dark=${v.isDark} t=${v.t} tint=${v.bigTint} close=${v.closeBig}/>`:null}
 
 ${(v.sheetOpen)?html`
 <div class="pk-fade" style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 4; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
@@ -314,18 +337,19 @@ ${(v.sheetMain)?html`
 <button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">Move Later →</button>
 <span style="font-size: 14px; color: var(--muted2); align-self: center">${v.sheetPos}</span>
 </div>
-<button onClick="${v.sheetChange}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Change Symbol, Sound or Category…</button>
+${v.sheetPeck?null:html`<button onClick="${v.sheetChange}" style="height: 44px; align-self: flex-start; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Change Symbol, Sound or Category…</button>`}
 </div>
 </div>
+${v.sheetPeck?html`<${CopyRow} copied=${v.sheetCopied} copy=${v.sheetCopy} info=${v.sheetInfo} onInfo=${v.sheetInfoTap}/>`:null}
 <button onClick="${v.sheetHide}" role="switch" aria-checked="${v.sheetHidden}" style="min-height: 60px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 8px 18px; text-align: left">
-<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Hide from the Board</span><span style="font-size: 14px; color: var(--muted2)">For cards they aren't ready for yet. Nothing is deleted.</span></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">${v.sheetPeck?'Hide from Peck':'Hide from the Board'}</span>${v.sheetPeck?null:html`<span style="font-size: 14px; color: var(--muted2)">For cards they aren't ready for yet. Nothing is deleted.</span>`}</span>
 <span style="width: 56px; height: 32px; flex: none; border-radius: var(--radius-sm); background: ${v.sheetTrack}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${v.sheetSide}"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--card); box-shadow: 0 1px 3px var(--s20)"></span></span>
 </button>
 <div style="display: flex; align-items: center; gap: 12px">
-<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: var(--radius-xl); color: ${v.redInk}; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
+${v.sheetPeck?null:html`<button onClick="${v.sheetAskDelete}" style="height: 52px; padding: 0 18px; border-radius: var(--radius-xl); color: ${v.redInk}; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px">
 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13" style="fill: none; stroke: ${v.redInk}; stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
 Delete Card
-</button>
+</button>`}
 <div style="flex: 1"></div>
 <button onClick="${v.sheetClose}" style="height: 52px; padding: 0 20px; font-size: 18px; color: var(--muted)">Cancel</button>
 <button onClick="${v.sheetSave}" style="height: 56px; padding: 0 30px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; font-size: 20px; font-weight: 700">Save</button>
@@ -372,7 +396,7 @@ ${(v.addOpen)?html`
 `:null}
 ${(v.settingsOpen)?html`
 <div class="pk-fade" style="position: absolute; inset: 0; z-index: 6; opacity: ${v.setOp}; transition: opacity .2s ease">
-<${Settings} onBack=${v.closeSettings} onSet=${v.onSet} themeVal=${v.themePref} themeDark=${v.isDark} advVal=${v.adv} fontVal=${v.fontVal} palVal=${v.palId} wowName=${v.wowName}/>
+<${Settings} onBack=${v.closeSettings} onSet=${v.onSet} themeVal=${v.themePref} themeDark=${v.isDark} fontVal=${v.fontVal} palVal=${v.palId} wowName=${v.wowName}/>
 </div>
 `:null}
 ${(v.wizOn)?html`
@@ -409,5 +433,5 @@ ${(v.wizOn)?html`
 ${v.kgate?html`<${KGate} plan=${v.kgate} cur=${v.kcur} onPick=${v.kgatePick}/>`:null}
 <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 20; pointer-events: none; background: ${v.veilBg}; opacity: ${v.veilOp}; transition: opacity .17s ease"></div>
 </div>`;
-Component.persistKey = "board"; Component.persist = ["theme", "pal", "font", "adv", "ov", "xcls", "snd", "wowName"];
+Component.persistKey = "board"; Component.persist = ["theme", "pal", "font", "panel", "page", "ptab", "chips", "ov", "xcls", "snd", "wowName"];
 export default Component;

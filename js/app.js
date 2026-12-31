@@ -81,7 +81,7 @@ document.addEventListener('click', (e) => {
 }, true);
 onTalk((s) => {
   // iOS reports a voice as started before its sound comes out, so the spinner stays until the sound has finished.
-  document.querySelectorAll('.pk-wait').forEach((el) => { if (el !== tapEl || s.phase === 'idle') el.classList.remove('pk-wait'); });
+  document.querySelectorAll('.pk-wait').forEach((el) => { if ((el !== tapEl && !el.dataset.big) || s.phase === 'idle') el.classList.remove('pk-wait'); });
   if (s.phase !== 'idle' && tapEl) tapEl.classList.add('pk-wait');
   if (s.phase === 'idle') tapEl = null;
 });

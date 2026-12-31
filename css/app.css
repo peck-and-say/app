@@ -74,3 +74,30 @@ button[aria-label="Say the sentence"].pk-wait::after{top:50%;left:24px;right:aut
 
 /* 0.3.7: press-and-hold ring on the strip starter (1 s, steady) */
 .pk-hold path{stroke-dasharray:100;stroke-dashoffset:100;animation:pk-holdr 1s linear forwards}@keyframes pk-holdr{to{stroke-dashoffset:0}}
+
+/* Peck's projector screen */
+.pj{position:absolute;left:0;top:0;z-index:3;pointer-events:none;--fab:#fff;--mat:#3A3632;--metal:linear-gradient(#D6D1C9,#A9A39A);--sh:0 18px 38px rgba(40,30,20,.36),0 4px 10px rgba(40,30,20,.22)}
+html[data-theme=dark] .pj{--fab:#3A4867;--mat:#141C2E;--metal:linear-gradient(#7E8DAF,#56658A);--sh:0 0 0 1.5px #6E7FA6}
+.pj-drop{animation:pj-drop 2.8s both}
+.pj-case{position:absolute;left:-498px;top:-80px;width:466px;height:78px;border-radius:0 0 10px 10px;background:var(--metal);background-size:100% 20px;background-position:bottom;box-shadow:0 3px 8px rgba(40,30,20,.22)}
+html[data-theme=dark] .pj-case{box-shadow:none}
+.pj-clip{position:absolute;left:-496px;top:-6px;width:424px;height:192px;padding:0 12px;clip-path:inset(0 -80px -80px -80px)}
+.pj-sheet{position:relative;height:192px;animation:pj-sheet 2.8s both}
+.pj-face{height:180px;box-sizing:border-box;border:7px solid var(--mat);border-top-width:14px;border-bottom-width:9px;background:var(--fab);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.pj-ver{font-size:17px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pj-bar{position:absolute;left:-6px;right:-6px;bottom:0;height:12px;border-radius:6px;background:var(--metal)}
+.pj-cordclip{position:absolute;left:-64px;top:-6px;width:28px;height:140px;overflow:hidden}
+.pj-cord{position:absolute;left:0;top:0;width:28px;animation:pj-cord 2.8s both}
+.pj-cord i{position:absolute;left:13px;top:-80px;width:2.5px;height:92px;background:var(--muted)}
+.pj-cord b{position:absolute;left:7px;top:11px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:3.5px solid #D9661C}
+.pj-bird{animation:pj-bird 2.8s both}
+.pj-wing{transform-box:view-box;transform-origin:23px 58px}
+.pj-bird .pj-wing{animation:pj-wing 2.8s both}
+@keyframes pj-drop{0%{transform:translateY(-60px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}8%,91%{transform:none;animation-timing-function:ease-in}100%{transform:translateY(-60px)}}
+@keyframes pj-sheet{0%,14%{transform:translateY(-180px);animation-timing-function:cubic-bezier(.35,0,.25,1)}32%{transform:translateY(5px)}35%,76%{transform:none;animation-timing-function:ease-in-out}79%{transform:translateY(6px);animation-timing-function:cubic-bezier(.5,0,.8,.6)}90%,100%{transform:translateY(-180px)}}
+@keyframes pj-cord{0%,14%{transform:translateY(0);animation-timing-function:cubic-bezier(.35,0,.25,1)}32%,76%{transform:translateY(26px);animation-timing-function:ease-in-out}79%{transform:translateY(31px);animation-timing-function:cubic-bezier(.5,0,.8,.6)}90%,100%{transform:translateY(0)}}
+@keyframes pj-bird{0%{transform:none;animation-timing-function:cubic-bezier(.3,.6,.4,1)}9%,14%{transform:translateY(-20px) rotate(-4deg);animation-timing-function:cubic-bezier(.35,0,.25,1)}32%,76%{transform:translateY(6px) rotate(-4deg);animation-timing-function:ease-in-out}79%{transform:translateY(11px) rotate(-6deg)}86%{transform:translateY(-6px) rotate(3deg)}94%,100%{transform:none}}
+@keyframes pj-wing{0%{transform:none}9%,80%{transform:rotate(128deg) scaleY(1.35)}90%,100%{transform:none}}
+
+/* Peck's large card: a bigger "sound is coming" badge, clear of the round corner */
+[data-big].pk-wait::after{top:22px;right:22px;width:28px;height:28px}

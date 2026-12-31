@@ -21,7 +21,7 @@ class Component extends DCLogic {
       s.speak(u);}catch(e){}
   }
   kRemake(eng){clearTimeout(this._kp);if(eng!=='kokoro'||!store.get('kokoro',{}).downloaded)return;this._kp=setTimeout(()=>{if(this.props.onSet)this.props.onSet('kokoroPrepare',true);},1500);}
-  init(key){const p=this.props||{};const m={theme:p.themeVal,font:p.fontVal,adv:p.advVal,pal:p.palVal};return m[key];}
+  init(key){const p=this.props||{};const m={theme:p.themeVal,font:p.fontVal,pal:p.palVal};return m[key];}
   seg(key,opts,def){const st=this.state||{};const ini=this.init(key);const cur=st[key]!=null?st[key]:(ini!=null?ini:def);return opts.map(o=>({label:o[1],pressed:o[0]===cur?'true':'false',bg:o[0]===cur?'var(--ink)':'var(--card)',fg:o[0]===cur?'var(--inv)':'var(--ink)',pick:()=>{const p={};p[key]=o[0];this.setState(p);if(this.props.onSet)this.props.onSet(key,o[0]);}}));}
   renderVals() {
     const st=this.state||{};
@@ -95,7 +95,7 @@ class Component extends DCLogic {
       segSize:this.seg('size',[['big','8 Big Cards'],['medium','15 Medium Cards']],'big'),
       segStrip:this.seg('strip',[['3','3 Cards'],['4','4 Cards'],['5','5 Cards']],'3'),segAdd:this.seg('addMode',[['tap','Tap or Drag'],['drag','Drag Only']],'tap'),
       segHold:this.seg('hold',[['1','1 Second'],['2','2 Seconds'],['3','3 Seconds']],'2'),
-      switches:[sw('adv','Letters and Numbers Tab','Adds the ABC 123 keyboard for spelling and counting. Letters and numbers always use the '+OSV+' voice.',false),sw('starter','Reset Starter on Each Tab','Opens with “I want”, and “I feel” on feelings. A removed starter stays off.',true)]
+      switches:[sw('peck','Peck Panel','Shows the Peck | Say switch: animals, ABC 123 and colors to name. Off keeps the app on Say.',true),sw('starter','Reset Starter on Each Tab','Opens with “I want”, and “I feel” on feelings. A removed starter stays off.',true)]
     };
   }
 }
@@ -342,5 +342,5 @@ ${(v.pinOn)?html`<div class="pk-fade" style="position: absolute; inset: 0; z-ind
 <button onClick="${v.pinCancel}" style="margin-top: 6px; height: 44px; padding: 0 22px; border-radius: 22px; background: var(--card); font-size: 16px; font-weight: 600">Cancel</button>
 </div>`:null}
 </div>`;
-Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "krate", "kpitch", "hold", "strip", "addMode", "starter", "size", "sample", "sec", "stdVoices"];
+Component.persistKey = "settings"; Component.persist = ["voice", "rate", "pitch", "engine", "kvoice", "krate", "kpitch", "hold", "strip", "addMode", "starter", "peck", "size", "sample", "sec", "stdVoices"];
 export default Component;
