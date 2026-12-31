@@ -3,7 +3,7 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
-## Next release (after 0.3.11)
+## 0.3.12 (31-Dec-2026)
 - Settings, Board page (Peck & Say only): "Letters and Numbers Tab" is gone, because ABC 123 now lives on the Peck panel. New switch "Peck Panel" (on by default) shows or hides the Peck | Say switch.
 - Edit Card sheet on Peck cards (Peck & Say only): adds "Copy to My Things", says "Hide from Peck", and has no Delete or Change Symbol.
 - Board header (Peck & Say only): the first tab is flush with the board's left edge, and the board's top-left corner is square. Tapping the bird pulls down a projector screen with the logotype, version and release date (was the "&" balloon). Holding him still opens About.
