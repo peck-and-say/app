@@ -40,7 +40,7 @@ function emit(p) { Object.assign(status, p); listeners.forEach((f) => { try { f(
 // While downloading or making sounds, a full-screen progress card blocks taps (Ross: no half-working board).
 onStatus((s) => {
   if (s.phase === 'loading') showBusy('Downloading Kokoro', 'A one-time download of about 90 MB. Please keep the app open.', (s.pct || 0) / 100, cancel);
-  else if (s.phase === 'preparing') showBusy('Making Card Sounds · ' + s.done + ' of ' + s.total, 'Kokoro is making a sound for each card, so taps play instantly. Please keep the app open.', s.total ? s.done / s.total : 0, cancel);
+  else if (s.phase === 'preparing') showBusy('Making Card Sounds · ' + s.done + ' of ' + s.total, 'Kokoro is making a sound for each card, so cards play instantly. Please keep the app open.', s.total ? s.done / s.total : 0, cancel);
   else hideBusy();
 });
 export function onStatus(f) { listeners.add(f); return () => listeners.delete(f); }

@@ -3,6 +3,16 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.13 (31-Dec-2026)
+Graykit 0.1.11 (wording rule, navy window tint, nested corners). Wording matches Super Solver 0.5.55 where the screens are shared.
+- Settings, update button: "Install Update" (was "Update Ready · Tap to Install").
+- Grown-Ups Only: "Hold the lock for 2 seconds. Letting go early does nothing, so little fingers can't get in." (was "Press and hold the lock… A quick tap does nothing…").
+- Settings › Grown-Up Lock: "Hold Time" (was "Press-and-Hold Time"); Guided Access says "press the top button three times" (was "triple-click").
+- Settings: setting cards go from 20px to 18.7px corners. The sheet, side buttons, text fields and pills are unchanged.
+- The tint behind every window (PIN, Edit Card, About and the rest) is navy in dark, rgba(16,22,36,.45), as in Graykit. Light is unchanged.
+- "Tap or Drag" and its (i) pop-over keep their words: a setting that controls a gesture may name it (Graykit rule).
+- Peck & Say only: "Ready to Record", "Recording…", "The card plays it", "Choose a card to rename, move…", and the same pass over download notes and screen reader labels.
+
 ## 0.3.12 (31-Dec-2026)
 - Settings, Board page (Peck & Say only): "Letters and Numbers Tab" is gone, because ABC 123 now lives on the Peck panel. New switch "Peck Panel" (on by default) shows or hides the Peck | Say switch.
 - Edit Card sheet on Peck cards (Peck & Say only): adds "Copy to My Things", says "Hide from Peck", and has no Delete or Change Symbol.

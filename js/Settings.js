@@ -76,7 +76,7 @@ class Component extends DCLogic {
       kBusy:ks.phase==='loading'||ks.phase==='preparing',
       kLabel:ks.phase==='loading'?('Downloading '+ks.pct+'%'):ks.phase==='preparing'?('Making Sounds '+ks.done+'/'+ks.total):kDone?'Remake Sounds':'Download Kokoro',
       kBtnBg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--card)':'#3D6B4C',kBtnFg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--ink)':'#FFFFFF',
-      kNote:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi and tap download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card.':kDone?('Downloaded · Voice: '+kv+' · Letters and numbers use the '+OSV+' voice.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
+      kNote:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi, then download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card.':kDone?('Downloaded · Voice: '+kv+' · Letters and numbers use the '+OSV+' voice.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
       editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
       resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
@@ -119,7 +119,7 @@ ${n.label}
 <span style="font-size: 14px; font-weight: 600; color: var(--ink)"><span onClick=${()=>self.setState({showFp:!(self.state||{}).showFp})} style="cursor: pointer">Version ${VERSION}${(self.state||{}).showFp?html`<span style="font-weight: 500; color: var(--muted)"> · ${v.build}</span>`:null}</span></span>
 <span>Released ${RELEASED}</span>
 <span>Symbols: OpenMoji, CC BY-SA 4.0</span>
-${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 14px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 16px; border-radius: var(--radius-md); background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Update Ready · Tap to Install</button>`:null}
+${(v.noUpdate)?html`<button onClick="${v.checkUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 14px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600">${v.checkLabel}</button>`:null}${(v.updateReady)?html`<button onClick="${v.applyUpdate}" style="margin-top: 8px; align-self: stretch; height: 40px; padding: 0 16px; border-radius: var(--radius-md); background: #3D6B4C; color: #FFFFFF; font-size: 14px; font-weight: 700">Install Update</button>`:null}
 </div>
 </nav>
 
@@ -138,10 +138,10 @@ ${(v.isSystem)?html``:null}
 </div>
 ${(v.isNeural)?html`
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px">
-<div style="position: relative; padding: 12px 14px 12px 18px; border-radius: var(--radius-md); background: var(--soft); display: flex; align-items: center; gap: 16px">
+<div style="position: relative; padding: 12px 14px 12px 18px; border-radius: var(--radius-set); background: var(--soft); display: flex; align-items: center; gap: 16px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
 <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 17px; font-weight: 700">${v.engineName} <span style="font-weight: 500; color: var(--muted)"><span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #E8B23A; color: #2D2A27; font-size: 12px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px">BETA</span></span></span><button onClick="${v.kInfo}" aria-label="About Kokoro" aria-expanded="${v.kInfoOpen}" style="width: 30px; height: 30px; flex: none; border-radius: 15px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button></span>
-<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this ${DEVNAME} and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so taps play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.</span>
+<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this ${DEVNAME} and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so cards play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.</span>
 ${(v.kNote)?html`<span style="font-size: 14px; font-weight: 600; color: var(--ink)">${v.kNote}</span>`:null}
 </span>
 <button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: var(--radius-lg); background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
@@ -227,7 +227,7 @@ ${(v.segFont||[]).map((o)=>html`
 <button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
-<div style="display: flex; gap: 24px; align-items: baseline; padding: 14px 18px; border-radius: var(--radius-md); background: var(--card); font-family: ${v.fontSample}">
+<div style="display: flex; gap: 24px; align-items: baseline; padding: 14px 18px; border-radius: var(--radius-set); background: var(--card); font-family: ${v.fontSample}">
 <span style="font-size: 34px; font-weight: ${v.sampleW}">apple</span><span style="font-size: 34px; font-weight: ${v.sampleW}">grapes</span><span style="font-size: 34px; font-weight: ${v.sampleW}">I want</span>
 </div>
 <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted2)">${v.fontNote}</p>
@@ -279,12 +279,12 @@ ${(v.segAdd||[]).map((o)=>html`
 </div>
 </div>
 ${(v.switches||[]).map((sw)=>html`
-<button onClick="${sw.toggle}" role="switch" aria-checked="${sw.checked}" style="min-height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px; text-align: left">
+<button onClick="${sw.toggle}" role="switch" aria-checked="${sw.checked}" style="min-height: 64px; border-radius: var(--radius-set); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px; text-align: left">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">${sw.label}</span><span style="font-size: 14px; color: var(--muted2)">${sw.hint}</span></span>
 <span style="width: 56px; height: 32px; flex: none; border-radius: var(--radius-sm); background: ${sw.track}; display: flex; align-items: center; padding: 3px; box-sizing: border-box; justify-content: ${sw.side}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 1px 3px var(--s20)"></span></span>
 </button>
 `)}
-<div style="position: relative; min-height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px">
+<div style="position: relative; min-height: 64px; border-radius: var(--radius-set); background: var(--card); display: flex; align-items: center; gap: 16px; padding: 10px 18px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">“Wow” Card Sound</span><span style="font-size: 14px; color: var(--muted2)">${v.wowStatus}</span></span>
 <label for="st-wow" style="height: 44px; padding: 0 18px; border-radius: 22px; background: var(--ink); color: var(--inv); font-size: 15px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Choose Audio File</label>
 <input id="st-wow" type="file" onChange="${v.onWowFile}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; left: 0; top: 0"/>
@@ -294,17 +294,17 @@ ${(v.switches||[]).map((sw)=>html`
 ${(v.isLock)?html`
 <h2 style="margin: 0; font-size: 26px; font-weight: 700">Grown-Up Lock</h2>
 <div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Press-and-Hold Time</span>
+<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Hold Time</span>
 <div style="display: flex; gap: 8px">
 ${(v.segHold||[]).map((o)=>html`
 <button onClick="${o.pick}" aria-pressed="${o.pressed}" style="height: 48px; padding: 0 22px; border-radius: var(--radius-lg); background: ${o.bg}; color: ${o.fg}; font-size: 17px; font-weight: 600">${o.label}</button>
 `)}
 </div>
 </div>
-<button onClick="${v.changePin}" style="height: 64px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; font-size: 17px; font-weight: 600; text-align: left"><span>Change PIN</span><span style="font-size: 14px; font-weight: 500; color: var(--muted2)">${v.pinNote}</span></button>
-<div style="padding: 16px 18px; border-radius: var(--radius-md); background: var(--soft); display: flex; flex-direction: column; gap: 4px">
+<button onClick="${v.changePin}" style="height: 64px; border-radius: var(--radius-set); background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; font-size: 17px; font-weight: 600; text-align: left"><span>Change PIN</span><span style="font-size: 14px; font-weight: 500; color: var(--muted2)">${v.pinNote}</span></button>
+<div style="padding: 16px 18px; border-radius: var(--radius-set); background: var(--soft); display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 16px; font-weight: 600">Keep Them in the App</span>
-<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Turn on Guided Access in ${DEVSETTINGS} › Accessibility › Guided Access, then triple-click the ${DEVNAME==='iPhone'?'side':'top'} button while the board is open.</span>
+<span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Turn on Guided Access in ${DEVSETTINGS} › Accessibility › Guided Access, then press the ${DEVNAME==='iPhone'?'side':'top'} button three times while the board is open.</span>
 </div>
 `:null}
 
@@ -316,10 +316,10 @@ ${(v.isBackup)?html`
 <label style="height: 56px; padding: 0 28px; border-radius: var(--radius-xl); background: var(--soft); font-size: 18px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Restore from Backup<input type="file" onChange="${v.restoreBackup}" style="display: none"/></label>
 </div>
 <span style="font-size: 14px; color: var(--muted2); display: flex; gap: 10px; align-items: center">${v.backupNote}${(v.bkSaved)?html`<span style="font-weight: 700; color: ${v.greenInk}">Saved ✓</span>`:null}</span>
-${(v.bkReady)?html`<div style="padding: 14px 16px 14px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600">Backup Ready</span><button onClick="${v.shareReady}" style="flex: none; height: 44px; padding: 0 20px; border-radius: 22px; background: #3D6B4C; color: #FFFFFF; font-size: 15px; font-weight: 700">Save File</button></div>`:null}
-${(v.bkAsk)?html`<div style="padding: 14px 16px 14px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Restore This Backup?</span><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">${v.bkNote} · replaces all cards, sounds and settings</span></span><span style="flex: none; display: flex; gap: 8px"><button onClick="${v.bkCancel}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Cancel</button><button onClick="${v.restoreGo}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #C2453B; color: #FFFFFF; font-size: 15px; font-weight: 700">Yes, Restore</button></span></div>`:null}
+${(v.bkReady)?html`<div style="padding: 14px 16px 14px 18px; border-radius: var(--radius-set); background: var(--card); display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600">Backup Ready</span><button onClick="${v.shareReady}" style="flex: none; height: 44px; padding: 0 20px; border-radius: 22px; background: #3D6B4C; color: #FFFFFF; font-size: 15px; font-weight: 700">Save File</button></div>`:null}
+${(v.bkAsk)?html`<div style="padding: 14px 16px 14px 18px; border-radius: var(--radius-set); background: var(--card); display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Restore This Backup?</span><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">${v.bkNote} · replaces all cards, sounds and settings</span></span><span style="flex: none; display: flex; gap: 8px"><button onClick="${v.bkCancel}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600">Cancel</button><button onClick="${v.restoreGo}" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #C2453B; color: #FFFFFF; font-size: 15px; font-weight: 700">Yes, Restore</button></span></div>`:null}
 ${(v.bkErr)?html`<span role="alert" style="font-size: 14px; font-weight: 600; color: ${v.redInk}">${v.bkMsg}</span>`:null}
-<div style="margin-top: 12px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); display: flex; flex-direction: column; gap: 6px">
+<div style="margin-top: 12px; padding: 16px 18px; border-radius: var(--radius-set); background: var(--card); display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 17px; font-weight: 600">Start Fresh</span>
 <span style="font-size: 14px; line-height: 1.45; color: var(--muted)">Save a backup first. None of these can be undone without one.</span>
 ${(v.resets||[]).map((r)=>html`

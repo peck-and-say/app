@@ -41,7 +41,7 @@ export function Chips({chips,cur,dark,t,pick}){
 
 // A tapped card, shown large while its name is said. A tap anywhere puts it away.
 export function BigCard({card,dark,t,tint,close}){
-  return html`<div class="pk-fade" onClick=${close} style="position: absolute; inset: -300px; z-index: 4; background: rgba(40,34,28,${dark?0.5:0.32}); display: flex; align-items: center; justify-content: center">
+  return html`<div class="pk-fade" onClick=${close} style="position: absolute; inset: -300px; z-index: 4; background: ${dark?'rgba(16,22,36,0.5)':'rgba(40,34,28,0.32)'}; display: flex; align-items: center; justify-content: center">
 <div class="pk-rise" data-big="1" ref=${(el)=>{if(el&&talk.phase!=='idle')el.classList.add('pk-wait');}} style="width: 440px; height: 500px; border-radius: 40px; background: ${t.card}; color: ${t.text}; box-shadow: ${dark?'none':'0 24px 60px rgba(40,30,20,.25)'}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
 <div style="width: 340px; height: 340px; border-radius: 40px; background: ${tint}; display: flex; align-items: center; justify-content: center"><${Icon} icon=${card.sym} size="300"/></div>
 <span style="font-size: ${Math.min(52,Math.floor(400/(card.label.length*0.6)))}px; font-weight: 700; line-height: 1; white-space: nowrap">${card.label}</span>

@@ -14,7 +14,7 @@ export default class KGate extends Component {
   render({ plan, cur, onPick }, { info }) {
     const p = plan || {};
     const ready = p.heartToMake ? p.heartReady + ' ready, ' + p.heartToMake + ' to make' : 'all ' + p.total + ' ready';
-    return html`<div class="pk-fade" onClick=${() => onPick('cancel')} style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 30; background: rgba(40,34,28,0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
+    return html`<div class="pk-fade" onClick=${() => onPick('cancel')} style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 30; background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
 <div role="dialog" aria-modal="true" aria-label="Make Kokoro Sounds" onClick=${(e) => e.stopPropagation()} style="position: relative; width: 520px; box-sizing: border-box; padding: 32px; border-radius: var(--radius-xl); background: var(--sheet); color: var(--ink); box-shadow: 0 20px 50px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 16px">
 <div style="position: relative; display: flex; align-items: center; justify-content: center; gap: 10px">
 <div style="font-size: 28px; font-weight: 700">Make Kokoro Sounds</div>
