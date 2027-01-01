@@ -99,7 +99,7 @@ class Component extends DCLogic {
     };
   }
 }
-Component.tpl = (v, self) => html`<div style="--s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; box-sizing: border-box; padding: 24px; display: flex; gap: 20px; background: var(--bg); font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink); overflow: hidden">
+Component.tpl = (v, self) => html`<div data-kb-sheet style="--s05: ${v.tv.s05}; --s06: ${v.tv.s06}; --s07: ${v.tv.s07}; --s08: ${v.tv.s08}; --s25: ${v.tv.s25}; --s08b: ${v.tv.s08b}; --s20: ${v.tv.s20}; --muted2: ${v.tv.muted2}; width: 1133px; height: 744px; box-sizing: border-box; padding: 24px; display: flex; gap: 20px; background: var(--bg); font-family: Futura, 'Futura PT', 'Jost', 'Century Gothic', sans-serif; color: var(--ink); overflow: hidden">
 
 <nav aria-label="Settings sections" style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 6px">
 <button onClick="${v.back}" style="height: 44px; align-self: flex-start; padding: 0 16px 0 10px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: var(--muted)">
@@ -198,12 +198,12 @@ ${(v.noVoices)?html`
 <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted2)"><span>Lower</span><span>Higher</span></div>
 </div>
 </div>
-<div style="display: flex; gap: 12px; align-items: flex-end">
+<div data-kb-show style="display: flex; gap: 12px; align-items: flex-end">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
 <label for="st-sample" style="font-size: 14px; font-weight: 600; color: var(--muted)">Sample Sentence</label>
-<div style="position: relative; display: flex"><input id="st-sample" value="${v.sample}" onInput="${v.onSample}" onBlur="${v.sampleBlur}" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 52px 0 16px; font-size: 20px"/>${(v.sampleHas)?html`<button onPointerDown="${v.keepFocus}" onClick="${v.sampleClear}" aria-label="Clear the sample sentence" style="position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: var(--muted2)"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg></button>`:null}</div>
+<div data-kb-field="Sample Sentence" style="position: relative; display: flex"><input id="st-sample" enterkeyhint="done" value="${v.sample}" onInput="${v.onSample}" onBlur="${v.sampleBlur}" autocomplete="off" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 52px 0 16px; font-size: 20px"/>${(v.sampleHas)?html`<button data-kb-keep onPointerDown="${v.keepFocus}" onClick="${v.sampleClear}" aria-label="Clear the sample sentence" style="position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill: var(--muted2)"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" style="fill: none; stroke: var(--card); stroke-width: 2.2px; stroke-linecap: round"></path></svg></button>`:null}</div>
 </div>
-<button onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
+<button data-kb-keep onPointerDown="${v.keepFocus}" onClick="${v.playSample}" style="height: 52px; padding: 0 24px 0 18px; border-radius: var(--radius-xl); background: #3D6B4C; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700">
 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: #FFFFFF"></path><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" style="fill: none; stroke: #FFFFFF; stroke-width: 2.2px; stroke-linecap: round"></path></svg>
 ${v.hearLabel}
 </button>

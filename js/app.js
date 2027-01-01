@@ -1,5 +1,6 @@
 import { h, render } from './vendor/preact.module.js';
 import Main from './Main.js';
+import { typing, keepSize, watchKeyboard } from './keyboard.js';
 
 // The board is designed at 1133x744, the iPad mini's landscape size. Scale to fit anything else.
 const stage = document.getElementById('stage');
@@ -9,12 +10,13 @@ const probe = document.createElement('div');
 probe.style.cssText = 'position:fixed;top:0;left:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden';
 document.body.appendChild(probe);
 function fit() {
+  if (keepSize()) return;   // the on-screen keyboard is open, or closed without giving the height back
   const top = probe.getBoundingClientRect().height || 0;
   const W = window.innerWidth;
   // Smallest height the browser reports: innerHeight alone can be too tall (bottom cut off on iPhone 16 Pro Max).
   let vh = window.innerHeight;
   const vv = window.visualViewport;
-  if (vv && vv.height) vh = Math.min(vh, vv.height);
+  if (vv && vv.height && !typing()) vh = Math.min(vh, vv.height);
   if (W > vh && screen.width && screen.height) vh = Math.min(vh, Math.min(screen.width, screen.height));
   const H = vh - top;
   const s = Math.min(W / 1133, H / 744);
@@ -25,6 +27,7 @@ window.addEventListener('resize', fit);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
 // iOS can report the old size when orientationchange fires: fit again once it settles.
 window.addEventListener('orientationchange', () => { fit(); setTimeout(fit, 300); });
+watchKeyboard(fit);
 fit();
 
 render(h(Main, {}), stage);

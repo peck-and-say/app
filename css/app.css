@@ -16,9 +16,12 @@ html[data-theme=dark]{--scrim:rgba(16,22,36,.45)}
 /* Setting cards on the Settings sheet: the nested corner rule (Graykit 0.1.10), 28 x 2/3 = 18.7px */
 :root{--radius-set:calc(var(--radius-xl)*2/3)}
 body{background:var(--page-light)}
-/* a page-color layer taller than the screen, so no strip of another color shows at the edges */
-#bg{position:absolute;left:-50px;right:-50px;top:-100px;height:calc(100lvh + 300px);z-index:-1;background:var(--page-light);pointer-events:none}
-html[data-theme=dark] #bg{background:var(--page-dark)}
+/* A page-color layer that paints past the screen, so no strip of another color shows at the edges. It paints past them with a shadow, which doesn't count
+   as page size: anything that reaches past the right or bottom edge lets iOS scroll the page to center the field being typed in, and leave it there. */
+#bg{position:absolute;left:-50px;right:0;top:-100px;bottom:0;z-index:-1;background:var(--page-light);box-shadow:0 0 0 300px var(--page-light);pointer-events:none}
+html[data-theme=dark] #bg{background:var(--page-dark);box-shadow:0 0 0 300px var(--page-dark)}
+/* The stage's windows tint 300 px past it, so it is clipped here for the same reason */
+#view{position:absolute;inset:0;overflow:hidden;overflow:clip}
 #veil{display:none}
 /* Theme change: every color crossfades together, page background included, so no strip or edge changes on its own */
 html.pk-tfade,html.pk-tfade body,html.pk-tfade *,html.pk-tfade *::before,html.pk-tfade *::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease,box-shadow .3s ease,outline-color .3s ease !important}
@@ -106,3 +109,17 @@ html[data-theme=dark] .pj-case{box-shadow:none}
 
 /* Peck's large card: a bigger "sound is coming" badge, clear of the round corner */
 [data-big].pk-wait::after{top:22px;right:22px;width:28px;height:28px}
+
+/* Typing with the on-screen keyboard open: js/keyboard.js */
+[data-kb-sheet]{transition:translate .22s ease-out}
+/* Moves at once, before the keyboard is up: Safari scrolls the page for a field it still finds behind the keyboard. Slides on the way back. */
+.kb [data-kb-sheet][data-kb-on]{translate:0 var(--kb-y,0px);transition:none}
+/* iPhone: the field itself, wide, just above the keyboard, with everything behind it dimmed. Places come from placeBar in js/keyboard.js; --nf-px is one real pixel. */
+.kb-bar #stage :has([data-kb-field][data-kb-on]){overflow:visible !important}
+.kb-bar [data-kb-field][data-kb-on]{position:relative;z-index:9;min-height:var(--nf-gap);min-width:var(--nf-gapw)}
+.kb-bar [data-kb-field][data-kb-on]::before{content:"";position:absolute;left:var(--nf-dx);top:var(--nf-dy);width:var(--nf-dw);height:var(--nf-dh);background:rgba(10,14,24,.62)}
+.kb-bar [data-kb-field][data-kb-on]::after{content:attr(data-kb-field);position:absolute;left:calc(var(--nf-x) + 22*var(--nf-px));top:calc(var(--nf-y) - 24*var(--nf-px));font-size:calc(15*var(--nf-px));font-weight:600;color:#FFFFFF;white-space:nowrap;pointer-events:none}
+.kb-bar [data-kb-field][data-kb-on] > :is(label,svg){visibility:hidden}
+.kb-bar [data-kb-field][data-kb-on] > input{position:absolute;left:var(--nf-x);top:var(--nf-y);width:var(--nf-w) !important;height:calc(52*var(--nf-px)) !important;font-size:calc(22*var(--nf-px)) !important;padding:0 calc(52*var(--nf-px)) 0 calc(20*var(--nf-px)) !important;border:calc(2*var(--nf-px)) solid #5B8FD6 !important;border-radius:calc(26*var(--nf-px)) !important;outline:none}
+.kb-bar [data-kb-field][data-kb-on] > button{left:calc(var(--nf-x) + var(--nf-w) - 48*var(--nf-px));right:auto !important;top:calc(var(--nf-y) + 4*var(--nf-px)) !important;width:calc(44*var(--nf-px)) !important;height:calc(44*var(--nf-px)) !important}
+.kb-bar [data-kb-field][data-kb-on] > button svg{width:calc(22*var(--nf-px));height:calc(22*var(--nf-px))}

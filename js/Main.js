@@ -319,7 +319,7 @@ ${v.big?html`<${BigCard} card=${v.big} dark=${v.isDark} t=${v.t} tint=${v.bigTin
 
 ${(v.sheetOpen)?html`
 <div class="pk-fade" style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 4; background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
-<div class="pk-rise" role="dialog" aria-label="Edit card" style="width: 640px; box-sizing: border-box; padding: 26px 28px 24px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
+<div class="pk-rise" data-kb-sheet role="dialog" aria-label="Edit card" style="width: 640px; box-sizing: border-box; padding: 26px 28px 24px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
 ${(v.sheetMain)?html`
 <div style="display: flex; gap: 24px">
 <div style="width: 170px; height: 190px; flex: none; border-radius: var(--radius-lg); background: var(--card); opacity: ${v.sheetOp}; box-shadow: 0 1px 0 var(--s06), 0 8px 20px var(--s07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
@@ -330,8 +330,10 @@ ${(v.sheetMain)?html`
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <h1 style="margin: 0; font-size: 26px; font-weight: 700">Edit Card</h1>
-<label for="ed-word" style="font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: -6px">Word on the Card</label>
-<input id="ed-word" value="${v.sheetLabel}" onInput="${v.sheetWord}" autocomplete="off" style="height: 50px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px; font-family: inherit; color: var(--ink); outline: none"/>
+<div data-kb-field="Word on the Card" style="display: flex; flex-direction: column; gap: 6px">
+<label for="ed-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
+<input id="ed-word" enterkeyhint="done" value="${v.sheetLabel}" onInput="${v.sheetWord}" autocomplete="off" style="height: 50px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px; font-family: inherit; color: var(--ink); outline: none"/>
+</div>
 <div style="display: flex; gap: 8px">
 <button onClick="${v.sheetEarlier}" aria-disabled="${v.sheetFirst}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetEarlierOp}">← Move Earlier</button>
 <button onClick="${v.sheetLater}" aria-disabled="${v.sheetLast}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; opacity: ${v.sheetLaterOp}">Move Later →</button>
@@ -401,7 +403,7 @@ ${(v.settingsOpen)?html`
 `:null}
 ${(v.wizOn)?html`
 <div class="pk-fade" style="position: absolute; inset: -300px; padding: 300px; box-sizing: border-box; z-index: 8; background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
-<div class="pk-rise" role="dialog" aria-label="${v.wiz.title}" style="width: 760px; box-sizing: border-box; padding: 24px 28px 26px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
+<div class="pk-rise" data-kb-sheet role="dialog" aria-label="${v.wiz.title}" style="width: 760px; box-sizing: border-box; padding: 24px 28px 26px; border-radius: 32px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; align-items: center; gap: 12px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 700">${v.wiz.title}</span><span style="font-size: 14px; font-weight: 600; color: var(--muted)">${v.wiz.step} · Goes at the end of its tab</span></span>
 <button onClick="${v.wiz.close}" aria-label="Close, decide later" style="width: 44px; height: 44px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: var(--muted); stroke-width: 3px; stroke-linecap: round"></path></svg></button>
@@ -415,8 +417,8 @@ ${(v.wizOn)?html`
 <button onClick="${v.wiz.hear}" style="height: 46px; border-radius: 23px; background: var(--soft); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: var(--ink)"></path><path d="M16 8.5a5 5 0 0 1 0 7" style="fill: none; stroke: var(--ink); stroke-width: 2.2px; stroke-linecap: round"></path></svg>Hear It</button>
 </div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; flex-direction: column; gap: 6px"><label for="wz-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
-<input id="wz-word" value="${v.wiz.word}" onInput="${v.wiz.onWord}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 0 16px; font-size: 20px"/></div>
+<div data-kb-field="Word on the Card" style="display: flex; flex-direction: column; gap: 6px"><label for="wz-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
+<input id="wz-word" enterkeyhint="done" value="${v.wiz.word}" onInput="${v.wiz.onWord}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); color: var(--ink); padding: 0 16px; font-size: 20px"/></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: var(--muted)">Tab</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">${(v.wiz.cats||[]).map((c)=>html`<button onClick="${c.pick}" aria-pressed="${c.pressed}" style="height: 40px; padding: 0 15px; border-radius: var(--radius-md); background: ${c.bg}; color: ${c.fg}; font-size: 15px; font-weight: 600">${c.label}</button>`)}</div></div>
 <span style="font-size: 13px; line-height: 1.4; color: var(--muted2)">Skipped cards wait in Add a Card under From Claude.</span>

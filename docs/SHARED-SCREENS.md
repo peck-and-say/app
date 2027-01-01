@@ -3,6 +3,13 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## 0.3.14 (31-Dec-2026)
+Keyboard fix, from Super Solver 0.4.4 to 0.4.7 (js/keyboard.js). No change in looks while the keyboard is closed.
+- The screens keep their size when the on-screen keyboard opens (`keepSize` and `typing` in js/app.js `fit()`), and the page can no longer scroll (`#view` around `#stage`; `#bg` paints past the edges with a shadow).
+- iPad: the window moves up just enough to keep the field above the keyboard, and back when it closes. iPhone: the field opens wide just above the keyboard, with its name above it.
+- Different from Super Solver: a window can have several fields, so only the one in use moves (`data-kb-on`, set by js/keyboard.js). `data-kb-field` holds the name shown on iPhone, `data-kb-show` marks a larger block to keep in view (Hear It, symbol results), `data-kb-keep` marks a button that leaves the keyboard open. The window's buttons stay in place.
+- Fields: Sample Sentence (Settings › Voice), Word on the Card, symbol search and What It Says (Add a Card), Edit Card, New Cards.
+
 ## 0.3.13 (31-Dec-2026)
 Graykit 0.1.11 (wording rule, navy window tint, nested corners). Wording matches Super Solver 0.5.55 where the screens are shared.
 - Settings, update button: "Install Update" (was "Update Ready · Tap to Install").

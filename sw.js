@@ -1,6 +1,6 @@
 // Peck & Say service worker: keeps the whole app on the iPad so it works offline.
 // A new version installs in the background and waits until a grown-up taps "update ready" in settings.
-const VERSION = '0e788da09f-13';
+const VERSION = 'ba7facc5bc-14';
 const CACHE = 'peckandsay-' + VERSION;
 const RUNTIME = 'pk-runtime';
 const FILES = [
@@ -41,6 +41,7 @@ const FILES = [
  "js/busy.js",
  "js/dc.js",
  "js/drag.js",
+ "js/keyboard.js",
  "js/kgate.js",
  "js/kokoro-worker.js",
  "js/kokoro.js",

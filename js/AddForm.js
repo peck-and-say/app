@@ -113,7 +113,7 @@ ${(v.keys||[]).map((k)=>html`
 `:null}
 
 ${(v.isForm)?html`
-<div class="pk-rise" role="dialog" aria-label="Add a card" style="width: 980px; height: 684px; box-sizing: border-box; padding: 22px 28px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 16px">
+<div class="pk-rise" data-kb-sheet role="dialog" aria-label="Add a card" style="width: 980px; height: 684px; box-sizing: border-box; padding: 22px 28px 24px; border-radius: 32px; background: var(--sheet); box-shadow: 0 24px 60px var(--s25); display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; gap: 12px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700; flex: 1">${v.formTitle}</h1>
 <button onClick="${v.cancel}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; background: var(--soft); display: flex; align-items: center; justify-content: center">
@@ -151,13 +151,13 @@ ${v.label}
 </div>
 
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; flex-direction: column; gap: 6px">
+<div data-kb-field="Word on the Card" style="display: flex; flex-direction: column; gap: 6px">
 <label for="ac-word" style="font-size: 14px; font-weight: 600; color: var(--muted)">Word on the Card</label>
-<input id="ac-word" value="${v.word}" onInput="${v.onWord}" placeholder="type a word, like car or mochi" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+<input id="ac-word" enterkeyhint="done" value="${v.word}" onInput="${v.onWord}" placeholder="type a word, like car or mochi" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 6px">
-<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 34px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: var(--muted)">Symbol <span style="font-weight: 500">· Search 2,000+ OpenMoji symbols</span></span><span style="position: relative; display: flex; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 11px"><circle cx="10.5" cy="10.5" r="6.5" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px"></circle><path d="M15.5 15.5L20 20" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px; stroke-linecap: round"></path></svg><input id="ac-sym" value="${v.sqVal}" onInput="${v.onSq}" placeholder="Search symbols" aria-label="Search symbols" autocomplete="off" style="width: 230px; height: 34px; box-sizing: border-box; border-radius: 17px; border: 2px solid var(--line); background: var(--card); padding: 0 12px 0 32px; font-size: 15px"/></span><span onClick="${v.askTap}" aria-hidden="${v.askOpen?'false':'true'}" style="position: absolute; right: 0; top: 40px; z-index: 6; width: 400px; box-sizing: border-box; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 14px; line-height: 1.45; opacity: ${v.askOp}; visibility: ${v.askVis}; transform: translateY(${v.askY}); transition: opacity .18s ease, transform .18s ease, visibility .18s"><b>Not finding it? Ask Claude.</b> In your Peck & Say project, say something like “make a swing card for the Play tab.” Claude draws it in the OpenMoji style for your OK. After Check for Updates in Settings, it waits here under <b>From Claude</b>, ready to add.</span></div>
+<div data-kb-show style="display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; display: flex; align-items: center; gap: 10px; height: 34px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: var(--muted)">Symbol <span style="font-weight: 500">· Search 2,000+ OpenMoji symbols</span></span><span data-kb-field="Search Symbols" style="position: relative; display: flex; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 11px"><circle cx="10.5" cy="10.5" r="6.5" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px"></circle><path d="M15.5 15.5L20 20" style="fill: none; stroke: var(--muted2); stroke-width: 2.4px; stroke-linecap: round"></path></svg><input id="ac-sym" enterkeyhint="search" value="${v.sqVal}" onInput="${v.onSq}" placeholder="Search symbols" aria-label="Search symbols" autocomplete="off" style="width: 230px; height: 34px; box-sizing: border-box; border-radius: 17px; border: 2px solid var(--line); background: var(--card); padding: 0 12px 0 32px; font-size: 15px"/></span><span onClick="${v.askTap}" aria-hidden="${v.askOpen?'false':'true'}" style="position: absolute; right: 0; top: 40px; z-index: 6; width: 400px; box-sizing: border-box; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 14px; line-height: 1.45; opacity: ${v.askOp}; visibility: ${v.askVis}; transform: translateY(${v.askY}); transition: opacity .18s ease, transform .18s ease, visibility .18s"><b>Not finding it? Ask Claude.</b> In your Peck & Say project, say something like “make a swing card for the Play tab.” Claude draws it in the OpenMoji style for your OK. After Check for Updates in Settings, it waits here under <b>From Claude</b>, ready to add.</span></div>
 <div style="height: 92px; display: flex; gap: 10px; overflow-x: auto; align-items: center; padding: 2px">
 ${(v.inbox||[]).map((r)=>html`<button onClick="${r.pick}" aria-label="${r.name}, from Claude" aria-pressed="${r.pressed}" style="position: relative; width: 84px; height: 84px; flex: none; border-radius: var(--radius-md); background: var(--card); box-shadow: ${r.ring}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="position: absolute; top: 5px; right: 5px; height: 16px; padding: 0 6px; border-radius: 8px; background: #3D6B4C; color: #FFFFFF; font-size: 9px; font-weight: 700; letter-spacing: .05em; display: flex; align-items: center">NEW</span><${Icon} icon=${r.id} size=${v.tileSize}/><span style="max-width: 76px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${r.name}</span></button>`)}
 ${(v.results||[]).map((r)=>html`
@@ -203,9 +203,9 @@ ${ty.label}
 </div>
 
 ${(v.isTts)?html`
-<div style="display: flex; flex-direction: column; gap: 6px">
+<div data-kb-field="What It Says" style="display: flex; flex-direction: column; gap: 6px">
 <label for="ac-say" style="font-size: 14px; font-weight: 600; color: var(--muted)">What It Says <span style="font-weight: 500">· Spell it how it sounds if the voice gets it wrong</span></label>
-<input id="ac-say" value="${v.sayText}" onInput="${v.onSay}" placeholder="${v.sayPlaceholder}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
+<input id="ac-say" enterkeyhint="done" value="${v.sayText}" onInput="${v.onSay}" placeholder="${v.sayPlaceholder}" autocomplete="off" style="height: 52px; box-sizing: border-box; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 20px"/>
 <span style="font-size: 13px; color: var(--muted2)">${v.ttsNote}</span>
 </div>
 `:null}
