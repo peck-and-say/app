@@ -20,7 +20,7 @@ class Component extends DCLogic {
       if(id){const v=(s.getVoices()||[]).find(x=>x.voiceURI===id);if(v){u.voice=v;u.lang=v.lang;}}
       s.speak(u);}catch(e){}
   }
-  kRemake(eng){clearTimeout(this._kp);if(eng!=='kokoro'||!store.get('kokoro',{}).downloaded)return;this._kp=setTimeout(()=>{if(this.props.onSet)this.props.onSet('kokoroPrepare',true);},1500);}
+  kRemake(eng){clearTimeout(this._kp);if(eng!=='kokoro'||!KK.downloaded())return;this._kp=setTimeout(()=>{if(this.props.onSet)this.props.onSet('kokoroPrepare',true);},1500);}
   init(key){const p=this.props||{};const m={theme:p.themeVal,font:p.fontVal,pal:p.palVal};return m[key];}
   seg(key,opts,def){const st=this.state||{};const ini=this.init(key);const cur=st[key]!=null?st[key]:(ini!=null?ini:def);return opts.map(o=>({label:o[1],pressed:o[0]===cur?'true':'false',bg:o[0]===cur?'var(--ink)':'var(--card)',fg:o[0]===cur?'var(--inv)':'var(--ink)',pick:()=>{const p={};p[key]=o[0];this.setState(p);if(this.props.onSet)this.props.onSet(key,o[0]);}}));}
   renderVals() {
@@ -35,7 +35,10 @@ class Component extends DCLogic {
     const nav=SECTIONS.map(s=>{const on=s[0]===sec;return {label:s[1],dot:s[2],current:on?'page':'false',bg:on?'var(--card)':'transparent',shadow:on?'0 1px 0 var(--s06), 0 6px 16px var(--s06)':'none',weight:on?700:500,pick:()=>this.setState({sec:s[0]})};});
     const sw=(key,label,hint,def)=>{const ini=this.init(key);const on=st[key]!=null?st[key]:(ini!=null?ini:def);return {label:label,hint:hint,checked:on?'true':'false',track:on?'#3D6B4C':'var(--line)',side:on?'flex-end':'flex-start',toggle:()=>{const p={};p[key]=!on;this.setState(p);if(this.props.onSet)this.props.onSet(key,!on);}};};
     const fid=st.font||this.init('font')||'geo';
-    const eng=st.engine||'system';const ks=KK.status;const kDone=!!store.get('kokoro',{}).downloaded;const kv=st.kvoice||'Heart';
+    const eng=st.engine||'system';const ks=KK.status;const kDone=KK.downloaded();
+    // A device that can't run Kokoro (Safari before 16.4) gets a short note instead of the download, and Speed and Pitch set the built-in voice it uses.
+    const kNo=!KK.supported,kOn=eng==='kokoro'&&!kNo;
+    const kNeeds='Requires '+(DEVNAME==='iPad'?'iPadOS 16.4':DEVNAME==='iPhone'?'iOS 16.4':OSV==='macOS'?'Safari 16.4':'a newer browser')+(DEVNAME==='device'&&OSV!=='macOS'?'.':' or later.');const kv=st.kvoice||'Heart';
     const NV={kokoro:[['Heart','American',1],['Bella','American',1],['Eric','American',1],['Liam','American',1],['Nicole','American'],['Sarah','American'],['Michael','American'],['Adam','American'],['Emma','British'],['Isabella','British'],['George','British']],piper:[['Amy','American'],['Lessac','American'],['Ryan','American'],['Alba','British'],['Alan','British'],['Jenny','British']]};
     return {
       tv:(this.props.themeDark)?{'ink': '#EEF1F6', 'inv': '#1F2A42', 'muted': '#B4BDD0', 'faint': '#8E99B2', 'sheet': '#2A3753', 'bg': '#1F2A42', 'soft': '#3A4867', 'line': '#4A5A7A', 'card': '#34425F', 's05': 'transparent', 's06': 'transparent', 's07': 'transparent', 's08': 'transparent', 's25': 'transparent', 's08b': 'transparent', 's20': 'transparent', 'muted2': '#A3ADC2'}:{'ink': '#2D2A27', 'inv': '#FFFFFF', 'muted': '#615C56', 'faint': '#8B867F', 'sheet': '#F8F6F3', 'bg': '#EDEAE5', 'soft': '#EEEBE6', 'line': '#D9D4CC', 'card': '#FFFFFF', 's05': 'rgba(40,30,20,0.05)', 's06': 'rgba(40,30,20,0.06)', 's07': 'rgba(40,30,20,0.07)', 's08': 'rgba(40,30,20,0.08)', 's25': 'rgba(40,30,20,0.25)', 's08b': 'rgba(0,0,0,0.08)', 's20': 'rgba(0,0,0,0.2)', 'muted2': '#67625C'},
@@ -76,15 +79,15 @@ class Component extends DCLogic {
       kBusy:ks.phase==='loading'||ks.phase==='preparing',
       kLabel:ks.phase==='loading'?('Downloading '+ks.pct+'%'):ks.phase==='preparing'?('Making Sounds '+ks.done+'/'+ks.total):kDone?'Remake Sounds':'Download Kokoro',
       kBtnBg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--card)':'#3D6B4C',kBtnFg:kDone&&ks.phase!=='loading'&&ks.phase!=='preparing'?'var(--ink)':'#FFFFFF',
-      kNote:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi, then download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card.':kDone?('Downloaded · Voice: '+kv+' · Letters and numbers use the '+OSV+' voice.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
+      kNo:kNo,kNote:kNo?kNeeds:ks.phase==='error'?('Download stopped: '+ks.error+'. Check Wi-Fi, then download again.'):ks.phase==='loading'?'Keep this screen open until it finishes.':ks.phase==='preparing'?'Making a sound for every card.':kDone?('Downloaded · Voice: '+kv+' · Letters and numbers use the '+OSV+' voice.'):'',isVoice:sec==='voice',isLook:sec==='look',isBoard:sec==='board',isLock:sec==='lock',isBackup:sec==='backup',
       editCards:()=>{if(this.props.onSet)this.props.onSet('edit',true);},
       resetIdle:!(this.state&&this.state.reset),resetAsking:(this.state&&this.state.reset)==='ask',resetDone:(this.state&&this.state.reset)==='done',
       resetAsk:()=>this.setState({reset:'ask'}),resetCancel:()=>this.setState({reset:null}),resetDo:()=>{this.setState({reset:'done'});if(this.props.onSet)this.props.onSet('factory',true);},
       sampleHas:!!sample,keepFocus:(e)=>e.preventDefault(),sampleClear:()=>{this.setState({sample:''});const i=document.getElementById('st-sample');if(i)i.focus();},sampleBlur:(e)=>{if(!(e.target.value||'').trim())this.setState({sample:'I want mochi'});},
       sample:sample,onSample:(e)=>this.setState({sample:e.target.value}),playSample:()=>{if(eng==='kokoro'&&kDone){this.setState({saying:true});KK.say(sample,KK.VOICES[kv]).then(ok=>{this.setState({saying:false});if(!ok)window.alert('Kokoro could not say that just now. Try again, or switch to '+OSV+' voices.');});}else this.speak(fixWords(sample));},hearLabel:st.saying?'Making…':'Hear It',
       // iOS voices and Kokoro keep their own Speed and Pitch (Ross, 14-Dec-2026): rate/pitch for iOS, krate/kpitch for Kokoro.
-      rate:(eng==='kokoro'?(st.krate||0.5):rate),pitch:(eng==='kokoro'?(st.kpitch||1):pitch),rateLabel:(eng==='kokoro'?(st.krate||0.5):rate).toFixed(2)+'×',pitchLabel:(eng==='kokoro'?(st.kpitch||1):pitch).toFixed(2),
-      onRate:(e)=>{const x=parseFloat(e.target.value);this.setState(eng==='kokoro'?{krate:x}:{rate:x});this.kRemake(eng);},onPitch:(e)=>{const x=parseFloat(e.target.value);this.setState(eng==='kokoro'?{kpitch:x}:{pitch:x});this.kRemake(eng);},
+      rate:(kOn?(st.krate||0.5):rate),pitch:(kOn?(st.kpitch||1):pitch),rateLabel:(kOn?(st.krate||0.5):rate).toFixed(2)+'×',pitchLabel:(kOn?(st.kpitch||1):pitch).toFixed(2),
+      onRate:(e)=>{const x=parseFloat(e.target.value);this.setState(kOn?{krate:x}:{rate:x});this.kRemake(eng);},onPitch:(e)=>{const x=parseFloat(e.target.value);this.setState(kOn?{kpitch:x}:{pitch:x});this.kRemake(eng);},
       kWarn:eng==='kokoro'&&kDone,kWarnOpen:!!st.kWarnOpen,kWarnTap:()=>this.setState({kWarnOpen:!st.kWarnOpen}),voices:voices,noVoices:showStd&&voices.length<=1,voiceCount:all.length,showStd:showStd,stdTrack:showStd?'#3D6B4C':'var(--line)',stdSide:showStd?'flex-end':'flex-start',stdToggle:()=>{const on=!showStd;this.setState({stdVoices:on});if(this.props.onSet)this.props.onSet('stdVoices',on);},
       segTheme:this.seg('theme',[['light','Light'],['dark','Dark'],['auto','Follow System']],'light'),
       segFont:this.seg('font',[['geo','Geometric'],['round','Rounded'],['friendly','Friendly']],'geo'),
@@ -141,12 +144,12 @@ ${(v.isNeural)?html`
 <div style="position: relative; padding: 12px 14px 12px 18px; border-radius: var(--radius-set); background: var(--soft); display: flex; align-items: center; gap: 16px">
 <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
 <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 17px; font-weight: 700">${v.engineName} <span style="font-weight: 500; color: var(--muted)"><span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #E8B23A; color: #2D2A27; font-size: 12px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px">BETA</span></span></span><button onClick="${v.kInfo}" aria-label="About Kokoro" aria-expanded="${v.kInfoOpen}" style="width: 30px; height: 30px; flex: none; border-radius: 15px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" style="fill: none; stroke: var(--muted); stroke-width: 1.8px"></circle><path d="M12 11v6" style="fill: none; stroke: var(--muted); stroke-width: 2.2px; stroke-linecap: round"></path><circle cx="12" cy="7.6" r="1.3" style="fill: var(--muted)"></circle></svg></button></span>
-<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.engineBlurb} Free and open source, runs on this ${DEVNAME} and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so cards play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.</span>
+<span onClick="${v.kInfo}" aria-hidden="${v.kInfoHidden}" style="position: absolute; left: 12px; top: 52px; z-index: 5; opacity: ${v.kInfoOp}; visibility: ${v.kInfoVis}; transform: translateY(${v.kInfoY}); transition: opacity .18s ease, transform .18s ease, visibility .18s; width: 460px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.22); font-size: 15px; line-height: 1.45">${v.kNo?`Kokoro isn't available on this ${DEVNAME}. Cards use the ${OSV} voice.`:html`${v.engineBlurb} Free and open source, runs on this ${DEVNAME} and works offline after a one-time download of about 90 MB (use Wi-Fi). Every card's sound is made once, with a progress screen, so cards play instantly. A new voice, speed or pitch needs the sounds made once for it; going back to one you used before is instant. Letters and numbers always use the ${OSV} voice, because Kokoro can't say single letters clearly.`}</span>
 ${(v.kNote)?html`<span style="font-size: 14px; font-weight: 600; color: var(--ink)">${v.kNote}</span>`:null}
 </span>
-<button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: var(--radius-lg); background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>
+${v.kNo?null:html`<button onClick="${v.kDownload}" disabled="${v.kBusy}" style="height: 48px; flex: none; padding: 0 20px; border-radius: var(--radius-lg); background: ${v.kBtnBg}; color: ${v.kBtnFg}; font-size: 16px; font-weight: 700; white-space: nowrap">${v.kLabel}</button>`}
 </div>
-<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice · Speaker plays a sample · ★ Recommended</span>
+${v.kNo?null:html`<span style="font-size: 14px; font-weight: 600; color: var(--muted)">Choose a Voice · Speaker plays a sample · ★ Recommended</span>
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 52px; gap: 8px; align-content: start; padding: 2px">
 ${(v.neuralVoices||[]).map((nv)=>html`
 <div style="position: relative; display: flex; min-width: 0">
@@ -161,7 +164,7 @@ ${(nv.rec)?html`
 <button onClick="${nv.hear}" aria-label="Hear ${nv.name}" style="position: absolute; right: 6px; top: 6px; bottom: 6px; width: 40px; border-radius: 12px; background: var(--soft); color: var(--ink); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" style="fill: currentColor"></path><path d="M16 8.5a5 5 0 0 1 0 7" style="fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round"></path></svg></button>
 </div>
 `)}
-</div>
+</div>`}
 </div>
 `:null}
 ${(v.isSystem)?html`

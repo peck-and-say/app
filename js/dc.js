@@ -102,7 +102,7 @@ export function speak(text, opt) {
   if (text) talkBegin();
   // Kokoro voices, when a grown-up turned them on and the model is downloaded.
   // Plays a ready-made clip instantly; a word with no clip yet uses the iPad voice now (Kokoro makes its clip for next time).
-  if (!opt && text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
+  if (!opt && text && store.get('settings', {}).engine === 'kokoro' && KK.downloaded()) {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (KK.sayNow(text)) return;
   }
@@ -114,7 +114,7 @@ export function speakParts(parts) {
   parts = parts.map(fixWords);
   const text = parts.filter(Boolean).join(' ').trim();
   if (text) talkBegin();
-  if (text && store.get('settings', {}).engine === 'kokoro' && store.get('kokoro', {}).downloaded) {
+  if (text && store.get('settings', {}).engine === 'kokoro' && KK.downloaded()) {
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (KK.sayParts(parts)) return;
   }

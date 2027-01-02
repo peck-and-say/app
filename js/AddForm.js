@@ -1,5 +1,6 @@
 import { html, DCLogic, store, audio, speak, play } from './dc.js';
 import Icon from './Icon.js';
+import { downloaded as kokoroHere } from './kokoro.js';
 import { OSV, DEVNAME } from './dc.js';
 let OMD=null,INBOX=null;
 const omLoad=()=>OMD?Promise.resolve(OMD):fetch('js/omdata.json').then(r=>r.json()).then(d=>{OMD=d;return d;});
@@ -28,7 +29,7 @@ class Component extends DCLogic {
     const cat=st.cat||'house';
     const type=st.type||'noun';
     const say=st.say||'';
-    const eng=(store.get('settings',{}).engine==='kokoro'&&store.get('kokoro',{}).downloaded)?'kokoro':'ipad';
+    const eng=(store.get('settings',{}).engine==='kokoro'&&kokoroHere())?'kokoro':'ipad';
     const voice=(!st.voice||st.voice==='ipad'||st.voice==='kokoro')?eng:st.voice;
     const recUrl=st.recUrl||null;const recording=!!st.recording;const fileUrl=st.fileUrl||null;
     const sqv=st.sq==null?word:st.sq;const q=sqv.trim().toLowerCase();

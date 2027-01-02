@@ -6,6 +6,7 @@ import Peck from './peck.js';
 import KGate from './kgate.js';
 import { SETS, grid, PeckSwitch, Chips, BigCard, CopyRow } from './PeckPanel.js';
 import { talk } from './dc.js';
+import { downloaded as kokoroHere } from './kokoro.js';
 import { attachDrag } from './drag.js';
 import { speakParts, talkAudio, DEVNAME } from './dc.js';
 const CORE=[['iwant','I want'],['isee','I see'],['ihear','I hear'],['ifeel','I feel'],['more','more'],['help','help'],['stop','stop'],['go','go'],['eat','eat'],['drink','drink'],['play','play'],['open','open'],['like','like'],['big','big'],['little','little'],['alldone','all done'],['yes','yes'],['no','no']];
@@ -56,10 +57,10 @@ class Component extends DCLogic {
   dragMove(a,b){if(this._move)this._move(a,b);}
   stripMove(a,b){const cur=this.cur().slice();if(!cur[a])return;b=Math.min(b,cur.length-1);if(a===b)return;const x=cur.splice(a,1)[0];cur.splice(b,0,x);this.setState({strip:cur});}
   kokoroWords(){const st=this.state||{};const ov=st.ov||{};const sn=st.snd||{};const w=CORE.map(c=>c[1]);PAGES.concat(SETS).forEach(p=>(ov[p.id]||p.items.map(it=>({id:it[0],label:it[1]}))).forEach(it=>{if(it.hidden||sn[it.id]||(it.id==='wow'&&st.wowUrl))return;w.push(sn['say:'+it.id]||it.label);}));return w;}
-  kokoroGate(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!store.get('kokoro',{}).downloaded)return;const words=this.kokoroWords();import('./kokoro.js').then(k=>k.plan(words).then(p=>{if(p.match||!p.toMake){k.prepare(words);return;}this.setState({kgate:p});})).catch(()=>{});}
+  kokoroGate(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!kokoroHere())return;const words=this.kokoroWords();import('./kokoro.js').then(k=>k.plan(words).then(p=>{if(p.match||!p.toMake){k.prepare(words);return;}this.setState({kgate:p});})).catch(()=>{});}
   kSet(patch){store.set('settings',Object.assign({},store.get('settings',{}),patch));try{window.dispatchEvent(new CustomEvent('pk-kset',{detail:patch}));}catch(e){}}
   kgatePick(c){this.setState({kgate:null});if(c==='ready'){this.kSet({kvoice:'Heart',krate:0.5,kpitch:1});this.kokoroPrepare();}else if(c==='keep')this.kokoroPrepare();else if(c==='ios')this.kSet({engine:'system'});}
-  kokoroPrepare(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!store.get('kokoro',{}).downloaded)return;import('./kokoro.js').then(k=>k.prepare(this.kokoroWords())).catch(()=>{});}
+  kokoroPrepare(){const s=store.get('settings',{});if(s.engine!=='kokoro'||!kokoroHere())return;import('./kokoro.js').then(k=>k.prepare(this.kokoroWords())).catch(()=>{});}
   stripN(){return Math.max(3,Math.min(5,parseInt(store.get('settings',{}).strip||'3',10)||3));}
   inboxNew(){const ib=this._inbox||[];const done=store.get('inboxDone',[])||[];const seen=store.get('inboxSeen',[])||[];return ib.filter(c=>done.indexOf(c.id)<0&&seen.indexOf(c.id)<0);}
   inboxAdd(c,hidden){const fin=(symId)=>{const s0=this.state||{};const pg=PAGES.find(p=>p.id===c.cat)||PAGES[PAGES.length-1];const o=Object.assign({},s0.ov||{});const base=o[pg.id]||pg.items.map(it=>({id:it[0],label:it[1],hidden:false}));const nid=base.some(x=>x.id===symId)?symId+'~'+Date.now():symId;o[pg.id]=base.concat([{id:nid,label:c.label,hidden:!!hidden}]);const xcl=Object.assign({},s0.xcls||{});xcl[nid]=c.type||'noun';const d=store.get('inboxDone',[])||[];if(d.indexOf(c.id)<0)store.set('inboxDone',d.concat([c.id]));this.setState({ov:o,xcls:xcl});this.wizNext();setTimeout(()=>this.kokoroPrepare(),300);};this.setState({wizBusy:true});fetch(c.svg).then(r=>{if(!r.ok)throw new Error(r.status);return r.text();}).then(txt=>{const id='u'+Date.now();const all=Object.assign({},store.get('syms',{}));all[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);store.set('syms',all);this.setState({wizBusy:false});fin(id);}).catch(()=>{this.setState({wizBusy:false});window.alert('Could not get that card just now. Check Wi-Fi and try again.');});}

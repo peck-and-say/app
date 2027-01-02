@@ -3,6 +3,9 @@
 Super Solver copies these Peck & Say screens exactly: PIN pad, rotate prompt, Settings, Check for Updates button, version footer.
 Every change to them is listed here, newest first, so the other app can be synced.
 
+## Next release
+- Settings › Voice, Kokoro (Peck & Say only): on a device that can't run Kokoro (Safari before 16.4), the card says "Requires iPadOS 16.4 or later." (iOS or Safari on other devices). The (i) pop-over says "Kokoro isn't available on this iPad. Cards use the iOS voice." The Download button and voice list are hidden, and Speed and Pitch set the iOS voice. Super Solver has no Kokoro, so nothing to copy.
+
 ## 0.3.14 (31-Dec-2026)
 Keyboard fix, from Super Solver 0.4.4 to 0.4.7 (js/keyboard.js). No change in looks while the keyboard is closed.
 - The screens keep their size when the on-screen keyboard opens (`keepSize` and `typing` in js/app.js `fit()`), and the page can no longer scroll (`#view` around `#stage`; `#bg` paints past the edges with a shadow).

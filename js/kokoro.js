@@ -45,8 +45,19 @@ onStatus((s) => {
 });
 export function onStatus(f) { listeners.add(f); return () => listeners.delete(f); }
 
+// Can this device run Kokoro at all? Its engine needs WebAssembly SIMD and its text rules need RegExp lookbehind.
+// Safari has both from 16.4 (iPadOS/iOS 16.4). The bytes are the smallest program that uses a SIMD instruction.
+export const supported = (() => {
+  try {
+    new RegExp('(?<=a)b');
+    return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 30, 1, 28, 0, 65, 0, 253, 15, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 253, 186, 1, 26, 11]));
+  } catch (e) { return false; }
+})();
+// Downloaded and able to run here. (A backup from a newer iPad can say "downloaded" on one that can't run it.)
+export const downloaded = () => supported && !!store.get('kokoro', {}).downloaded;
+
 const cfg = () => store.get('settings', {});
-export const enabled = () => cfg().engine === 'kokoro' && !!store.get('kokoro', {}).downloaded;
+export const enabled = () => cfg().engine === 'kokoro' && downloaded();
 export const voiceId = () => VOICES[cfg().kvoice] || 'af_heart';
 const speed = () => Math.max(0.6, Math.min(1.6, (cfg().krate || 0.5) / 0.5));
 // Kokoro has no pitch setting. Pitch = play the clip faster or slower (higher or lower), and make the clip
